@@ -2,7 +2,7 @@
 
 ## Store-Eintrag (Deutsch)
 
-**App-Name (max. 30):** Ruhepol – MS & Migräne Tagebuch
+**App-Name (max. 30):** Ruhepol – Gesundheitstagebuch
 
 **Kurzbeschreibung (max. 80):** Symptome, Kopfschmerzen und Medikamente ruhig festhalten. Offline & verschlüsselt.
 
@@ -39,7 +39,7 @@ Ruhepol ist kein Medizinprodukt und stellt keine Diagnosen, behandelt, heilt ode
 ## Gesundheits-Apps-Erklärung (Health apps declaration)
 
 Ehrlich auswählen, z. B. *Medizinisch → Krankheits- und Symptommanagement* und *Medikamentenverwaltung*.
-Achtung: Medizinische Apps verlangen bei Google ein **Organisationskonto** (mit D-U-N-S-Nummer).
+Weg (Stand 20.12.2026): **persönliches Konto** (keine Firma vorhanden). Die App als persönliches Gesundheitstagebuch beschreiben, nicht als medizinisches Gerät, und den Hinweis "kein Medizinprodukt" in Beschreibung und App behalten. Risiko: Google kann für Apps zum Krankheitsmanagement ein Organisationskonto (D-U-N-S) verlangen und die App dann ablehnen. Persönliche Konten brauchen vorher einen geschlossenen Test mit 12 Testern über 14 Tage.
 
 ## Berechtigungen
 
