@@ -18,11 +18,15 @@ import java.util.Locale
  * keine Audiodaten das Telefon verlassen. Die App selbst hat keine Internet-Berechtigung.
  */
 class VoiceRecognizer(private val context: Context) {
-    var listening by mutableStateOf(false); private set
-    var partial by mutableStateOf(""); private set
-    var level by mutableFloatStateOf(0f); private set
+    var listening by mutableStateOf(false)
+        private set
+    var partial by mutableStateOf("")
+        private set
+    var level by mutableFloatStateOf(0f)
+        private set
     var error by mutableStateOf<Int?>(null); private set
-    var onDevice by mutableStateOf(false); private set
+    var onDevice by mutableStateOf(false)
+        private set
 
     private var recognizer: SpeechRecognizer? = null
     private var finalText = StringBuilder()

@@ -5,7 +5,6 @@ import android.content.pm.PackageManager
 import android.os.Build
 import android.security.keystore.KeyGenParameterSpec
 import android.security.keystore.KeyProperties
-import android.security.keystore.StrongBoxUnavailableException
 import java.io.File
 import java.security.KeyStore
 import java.security.SecureRandom
@@ -77,7 +76,7 @@ object KeyManager {
         if (hasStrongBox) {
             try {
                 gen.init(spec(true)); return gen.generateKey()
-            } catch (_: StrongBoxUnavailableException) { /* Fallback auf TEE */ }
+            } catch (_: Exception) { /* StrongBox nicht verfügbar: Fallback auf TEE */ }
         }
         gen.init(spec(false))
         return gen.generateKey()

@@ -12,13 +12,14 @@ class RuhepolDb(context: Context, passphrase: ByteArray) : SQLiteOpenHelper(
     companion object {
         const val NAME = "ruhepol.db"
         const val VERSION = 1
+        private val NO_ARGS = arrayOf<String>()
         init { System.loadLibrary("sqlcipher") }
     }
 
     override fun onConfigure(db: SQLiteDatabase) {
         super.onConfigure(db)
         // Gelöschte Inhalte werden mit Nullen überschrieben
-        db.rawQuery("PRAGMA secure_delete = ON", null).use { it.moveToFirst() }
+        db.rawQuery("PRAGMA secure_delete = ON", NO_ARGS).use { it.moveToFirst() }
     }
 
     override fun onCreate(db: SQLiteDatabase) {
@@ -30,7 +31,7 @@ class RuhepolDb(context: Context, passphrase: ByteArray) : SQLiteOpenHelper(
     override fun onUpgrade(db: SQLiteDatabase, oldVersion: Int, newVersion: Int) {}
 
     fun allEntries(): List<Entry> = readableDatabase.rawQuery(
-        "SELECT id, json FROM entries ORDER BY ts DESC", null
+        "SELECT id, json FROM entries ORDER BY ts DESC", NO_ARGS
     ).use { c ->
         buildList { while (c.moveToNext()) add(Json.entryFrom(c.getString(1)).copy(id = c.getLong(0))) }
     }
@@ -48,7 +49,7 @@ class RuhepolDb(context: Context, passphrase: ByteArray) : SQLiteOpenHelper(
 
     fun deleteEntry(id: Long) { writableDatabase.delete("entries", "id = ?", arrayOf(id.toString())) }
 
-    fun allMeds(): List<Medication> = readableDatabase.rawQuery("SELECT id, json FROM medications ORDER BY id", null).use { c ->
+    fun allMeds(): List<Medication> = readableDatabase.rawQuery("SELECT id, json FROM medications ORDER BY id", NO_ARGS).use { c ->
         buildList { while (c.moveToNext()) add(Json.medFrom(c.getString(1)).copy(id = c.getLong(0))) }
     }
 
@@ -65,8 +66,8 @@ class RuhepolDb(context: Context, passphrase: ByteArray) : SQLiteOpenHelper(
         val db = writableDatabase
         db.beginTransaction()
         try {
-            db.delete("entries", null, null)
-            db.delete("medications", null, null)
+            db.delete("entries", null, NO_ARGS)
+            db.delete("medications", null, NO_ARGS)
             entries.forEach { upsert(it.copy(id = 0)) }
             meds.forEach { upsertMed(it.copy(id = 0)) }
             db.setTransactionSuccessful()
