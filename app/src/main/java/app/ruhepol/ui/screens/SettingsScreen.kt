@@ -131,7 +131,7 @@ fun SettingsScreen(vm: AppViewModel, s: AppSettings, nav: NavController, section
             SettingRow(stringResource(R.string.set_reminders), if (s.reminderEnabled && times.isNotEmpty()) times else stringResource(R.string.off), Icons.Outlined.NotificationsActive, onClick = { go("reminders") })
             SettingRow(stringResource(R.string.set_choices), stringResource(R.string.set_choices_sum), Icons.Outlined.Tune, onClick = { go("choices") })
             SettingRow(stringResource(R.string.set_security), stringResource(R.string.set_security_sum), Icons.Outlined.Fingerprint, onClick = { go("security") })
-            SettingRow(stringResource(R.string.set_data), stringResource(R.string.set_data_sum), Icons.Outlined.Description, onClick = { go("data") })
+            SettingRow(stringResource(R.string.set_data), backupHint(s) ?: stringResource(R.string.set_data_sum), Icons.Outlined.Description, onClick = { go("data") })
             SettingRow(stringResource(R.string.set_legal), stringResource(R.string.set_legal_sum), Icons.Outlined.Info, onClick = { go("about") })
         }
 
@@ -214,7 +214,7 @@ fun SettingsScreen(vm: AppViewModel, s: AppSettings, nav: NavController, section
 
         if (section == "data") SectionCard {
             SettingRow(stringResource(R.string.set_export), stringResource(R.string.set_export_sub), Icons.Outlined.Description, onClick = { nav.navigate(Routes.EXPORT) })
-            SettingRow(stringResource(R.string.set_backup), stringResource(R.string.set_backup_sub), Icons.Outlined.Backup, onClick = {
+            SettingRow(stringResource(R.string.set_backup), backupStatus(s) + "\n" + stringResource(R.string.set_backup_sub), Icons.Outlined.Backup, onClick = {
                 backupLauncher.launch("ruhepol-${LocalDate.now()}.ruhepol")
             })
             SettingRow(stringResource(R.string.set_restore), stringResource(R.string.set_restore_sub), Icons.Outlined.Restore, onClick = { restoreLauncher.launch(arrayOf("*/*")) })
@@ -302,6 +302,21 @@ fun PasswordDialog(title: String, text: String, confirm: Boolean, onDismiss: () 
         confirmButton = { TextButton({ onOk(pw.toCharArray()); pw = ""; pw2 = "" }, enabled = valid) { Text(stringResource(R.string.ok)) } },
         dismissButton = { TextButton(onDismiss) { Text(stringResource(R.string.cancel)) } },
     )
+}
+
+/** "Letzte Sicherung: …" für den Bereich Daten. */
+@Composable
+private fun backupStatus(s: AppSettings): String =
+    if (s.lastBackupAt == 0L) stringResource(R.string.backup_never)
+    else stringResource(R.string.backup_last, java.time.Instant.ofEpochMilli(s.lastBackupAt).atZone(java.time.ZoneId.systemDefault()).toLocalDate()
+        .format(java.time.format.DateTimeFormatter.ofLocalizedDate(java.time.format.FormatStyle.MEDIUM)))
+
+/** Sanfter Hinweis in der Übersicht, wenn es Einträge gibt, aber seit 30 Tagen keine Sicherung. */
+@Composable
+private fun backupHint(s: AppSettings): String? {
+    val month = 30L * 24 * 60 * 60 * 1000
+    val due = s.lastEntryAt > 0 && System.currentTimeMillis() - s.lastBackupAt > month
+    return if (due) stringResource(R.string.backup_due) else null
 }
 
 @OptIn(ExperimentalMaterial3Api::class)

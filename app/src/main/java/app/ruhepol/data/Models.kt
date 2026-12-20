@@ -43,6 +43,10 @@ data class Entry(
 ) {
     val date: LocalDate get() = dateTime.toLocalDate()
 
+    /** Nichts angegeben: so ein Eintrag wird nicht gespeichert. */
+    fun isEmpty(): Boolean = wellbeing == 0 && fatigue == 0 && sleepHours == 0f && symptoms.isEmpty() && headache == null &&
+        triggers.isEmpty() && medsTaken.isEmpty() && !relapse && note.isBlank()
+
     /** Macht widersprüchliche Angaben stimmig, bevor gespeichert wird. */
     fun consistent(): Entry {
         val hasHeadSym = symptoms.any { it.key == "headache" || it.key == "migraine" }

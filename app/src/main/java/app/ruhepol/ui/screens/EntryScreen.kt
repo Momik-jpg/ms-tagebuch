@@ -174,7 +174,7 @@ fun EntryScreen(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
             TopAppBar(
-                title = { Text(stringResource(if (id == 0L) R.string.entry_new else R.string.entry_edit)) },
+                title = { Text(stringResource(if (id == 0L) R.string.entry_new else R.string.entry_edit), maxLines = 1, overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis) },
                 navigationIcon = { IconButton(onClick = leave) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.back)) } },
                 actions = {
                     if (id != 0L) IconButton(onClick = { vm.delete(e); leave() }) { Icon(Icons.Rounded.DeleteOutline, stringResource(R.string.delete)) }
@@ -188,7 +188,8 @@ fun EntryScreen(
                     onClick = { vm.save(e.consistent().let { c -> if (settings.triggerApplies("cycle")) c else c.copy(triggers = c.triggers - "cycle") }) { leave() } },
                     modifier = Modifier.fillMaxWidth().navigationBarsPadding().imePadding().padding(horizontal = 20.dp, vertical = 12.dp).height(56.dp),
                     shape = MaterialTheme.shapes.large,
-                ) { Text(stringResource(R.string.save), style = MaterialTheme.typography.titleMedium) }
+                    enabled = !e.isEmpty(),
+                ) { Text(stringResource(if (e.isEmpty()) R.string.save_empty else R.string.save), style = MaterialTheme.typography.titleMedium, maxLines = 1) }
             }
         },
     ) { pad ->

@@ -82,6 +82,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
             }.isSuccess
         }
         password.fill(' ')
+        if (ok) updateSettings { it.copy(lastBackupAt = System.currentTimeMillis()) }
         result(ok)
     }
 

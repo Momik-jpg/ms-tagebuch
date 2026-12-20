@@ -392,4 +392,8 @@
     <string name="set_security_sum">App lock, screenshots</string>
     <string name="set_data_sum">Export, backup, delete</string>
     <string name="set_legal_sum">Privacy, licence, version</string>
+    <string name="backup_never">No backup yet</string>
+    <string name="backup_last">Last backup: %1$s</string>
+    <string name="backup_due">Tip: make a backup again</string>
+    <string name="save_empty">Tap something first</string>
 </resources>

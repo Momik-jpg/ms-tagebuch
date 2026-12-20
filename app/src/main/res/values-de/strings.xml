@@ -391,4 +391,8 @@
     <string name="set_security_sum">App-Sperre, Screenshots</string>
     <string name="set_data_sum">Export, Sicherung, Löschen</string>
     <string name="set_legal_sum">Datenschutz, Lizenz, Version</string>
+    <string name="backup_never">Noch keine Sicherung</string>
+    <string name="backup_last">Letzte Sicherung: %1$s</string>
+    <string name="backup_due">Tipp: wieder einmal sichern</string>
+    <string name="save_empty">Zuerst etwas antippen</string>
 </resources>

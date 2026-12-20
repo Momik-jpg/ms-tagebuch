@@ -391,4 +391,8 @@
     <string name="set_security_sum">Blocco app, screenshot</string>
     <string name="set_data_sum">Esportazione, backup, eliminazione</string>
     <string name="set_legal_sum">Privacy, licenza, versione</string>
+    <string name="backup_never">Ancora nessun backup</string>
+    <string name="backup_last">Ultimo backup: %1$s</string>
+    <string name="backup_due">Consiglio: fai di nuovo un backup</string>
+    <string name="save_empty">Prima tocca qualcosa</string>
 </resources>

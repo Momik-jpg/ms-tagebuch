@@ -203,3 +203,12 @@ _r3 = {
   "set_security_sum":"Blocco app, screenshot", "set_data_sum":"Esportazione, backup, eliminazione", "set_legal_sum":"Privacy, licenza, versione"},
 }
 EN2.update(_r3["EN"]); DE2.update(_r3["DE"]); FR2.update(_r3["FR"]); IT2.update(_r3["IT"])
+
+# Runde 4: Sicherung im Blick, leere Einträge
+_r4 = {
+ "EN": {"backup_never":"No backup yet", "backup_last":"Last backup: %1$s", "backup_due":"Tip: make a backup again", "save_empty":"Tap something first"},
+ "DE": {"backup_never":"Noch keine Sicherung", "backup_last":"Letzte Sicherung: %1$s", "backup_due":"Tipp: wieder einmal sichern", "save_empty":"Zuerst etwas antippen"},
+ "FR": {"backup_never":"Aucune sauvegarde pour l'instant", "backup_last":"Dernière sauvegarde : %1$s", "backup_due":"Conseil : refaites une sauvegarde", "save_empty":"Touchez d'abord un élément"},
+ "IT": {"backup_never":"Ancora nessun backup", "backup_last":"Ultimo backup: %1$s", "backup_due":"Consiglio: fai di nuovo un backup", "save_empty":"Prima tocca qualcosa"},
+}
+EN2.update(_r4["EN"]); DE2.update(_r4["DE"]); FR2.update(_r4["FR"]); IT2.update(_r4["IT"])

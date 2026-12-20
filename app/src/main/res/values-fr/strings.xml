@@ -391,4 +391,8 @@
     <string name="set_security_sum">Verrouillage, captures d\'écran</string>
     <string name="set_data_sum">Export, sauvegarde, suppression</string>
     <string name="set_legal_sum">Confidentialité, licence, version</string>
+    <string name="backup_never">Aucune sauvegarde pour l\'instant</string>
+    <string name="backup_last">Dernière sauvegarde : %1$s</string>
+    <string name="backup_due">Conseil : refaites une sauvegarde</string>
+    <string name="save_empty">Touchez d\'abord un élément</string>
 </resources>
