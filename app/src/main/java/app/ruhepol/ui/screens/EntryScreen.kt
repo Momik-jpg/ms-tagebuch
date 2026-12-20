@@ -207,7 +207,8 @@ fun EntryScreen(
             // Symptome
             SectionCard(title = stringResource(R.string.q_symptoms), subtitle = stringResource(R.string.q_symptoms_sub)) {
                 SymptomCategory.entries.forEach { cat ->
-                    val defs = Catalog.symptoms.filter { it.category == cat }
+                    val defs = Catalog.symptoms.filter { d -> d.category == cat && (d.key !in settings.hiddenSymptoms || e.symptoms.any { it.key == d.key }) }
+                    if (defs.isEmpty()) return@forEach
                     Text(stringResource(cat.label), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
                         modifier = Modifier.padding(top = 6.dp, bottom = 8.dp))
                     PillFlow {
@@ -281,7 +282,7 @@ fun EntryScreen(
             // Auslöser
             SectionCard(title = stringResource(R.string.q_triggers), subtitle = stringResource(R.string.q_triggers_sub)) {
                 PillFlow {
-                    Catalog.triggers.forEach { t ->
+                    Catalog.triggers.filter { it.key !in settings.hiddenTriggers || it.key in e.triggers }.forEach { t ->
                         val sel = t.key in e.triggers
                         Pill(stringResource(t.label), sel, { e = e.copy(triggers = if (sel) e.triggers - t.key else e.triggers + t.key) },
                             accent = MaterialTheme.colorScheme.secondary)

@@ -308,4 +308,9 @@
     <string name="slot_night">Night</string>
     <string name="slot_night_sub">%1$s · only if you are using your phone</string>
     <string name="notif_night_text">Still awake? A short entry is enough.</string>
+    <string name="set_choices">Selection</string>
+    <string name="set_choices_symptoms">Symptoms &amp; triggers</string>
+    <string name="set_choices_symptoms_sub">Choose what appears in the selection</string>
+    <string name="choices_intro">Switch off what never applies to you. Speech input still recognises everything.</string>
+    <string name="choices_reset">Show everything again</string>
 </resources>

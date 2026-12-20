@@ -307,4 +307,9 @@
     <string name="slot_night">Nuit</string>
     <string name="slot_night_sub">%1$s · seulement si vous utilisez votre téléphone</string>
     <string name="notif_night_text">Encore éveillé·e ? Une courte note suffit.</string>
+    <string name="set_choices">Sélection</string>
+    <string name="set_choices_symptoms">Symptômes &amp; déclencheurs</string>
+    <string name="set_choices_symptoms_sub">Choisissez ce qui apparaît dans la sélection</string>
+    <string name="choices_intro">Désactivez ce qui ne vous concerne jamais. La saisie vocale reconnaît quand même tout.</string>
+    <string name="choices_reset">Tout afficher à nouveau</string>
 </resources>

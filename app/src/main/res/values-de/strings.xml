@@ -307,4 +307,9 @@
     <string name="slot_night">Nacht</string>
     <string name="slot_night_sub">%1$s · nur wenn du das Handy gerade benutzt</string>
     <string name="notif_night_text">Noch wach? Ein kurzer Eintrag genügt.</string>
+    <string name="set_choices">Auswahl</string>
+    <string name="set_choices_symptoms">Symptome &amp; Auslöser</string>
+    <string name="set_choices_symptoms_sub">Wähle, was in der Auswahl erscheint</string>
+    <string name="choices_intro">Schalte aus, was bei dir nie vorkommt. Die Spracheingabe erkennt trotzdem alles.</string>
+    <string name="choices_reset">Wieder alles anzeigen</string>
 </resources>

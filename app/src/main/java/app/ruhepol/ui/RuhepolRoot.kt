@@ -62,6 +62,7 @@ object Routes {
     const val PRIVACY = "privacy"
     const val MEDS = "meds"
     const val EXPORT = "export"
+    const val CUSTOMIZE = "customize"
     fun entry(id: Long = 0, date: String = "", mood: Int = 0, voice: Boolean = false, head: Boolean = false) =
         "entry?id=$id&date=$date&mood=$mood&voice=$voice&head=$head"
     fun day(date: String) = "day/$date"
@@ -152,6 +153,7 @@ fun RuhepolRoot(vm: AppViewModel, settings: AppSettings, locked: Boolean, onUnlo
                 }
                 composable(Routes.PRIVACY) { PrivacyScreen { nav.popBackStack() } }
                 composable(Routes.MEDS) { MedicationsScreen(meds, vm) { nav.popBackStack() } }
+                composable(Routes.CUSTOMIZE) { app.ruhepol.ui.screens.CustomizeScreen(vm, settings, onMeds = { nav.navigate(Routes.MEDS) }) { nav.popBackStack() } }
                 composable(Routes.EXPORT) { ExportScreen(vm, entries) { nav.popBackStack() } }
             }
         }

@@ -35,6 +35,9 @@ data class AppSettings(
     val showHeadache: Boolean = true,
     val lastEntryDay: String = "",
     val lastEntryAt: Long = 0L,
+    /** Symptome und Auslöser, die man in der Auswahl nicht sehen möchte. */
+    val hiddenSymptoms: Set<String> = emptySet(),
+    val hiddenTriggers: Set<String> = emptySet(),
 ) {
     fun isOn(slot: ReminderSlot) = slotOn[slot] ?: true
     fun minutes(slot: ReminderSlot) = slotMinutes[slot] ?: slot.defaultMinutes
@@ -55,6 +58,8 @@ class SettingsStore(private val context: Context) {
         fun slotOn(sl: ReminderSlot) = booleanPreferencesKey("slot_on_${sl.key}")
         fun slotMin(sl: ReminderSlot) = intPreferencesKey("slot_min_${sl.key}")
         val lastAt = androidx.datastore.preferences.core.longPreferencesKey("last_at")
+        val hiddenSym = androidx.datastore.preferences.core.stringSetPreferencesKey("hidden_sym")
+        val hiddenTrg = androidx.datastore.preferences.core.stringSetPreferencesKey("hidden_trg")
         val remMissing = booleanPreferencesKey("rem_missing")
         val med = booleanPreferencesKey("med_rem")
         val medH = intPreferencesKey("med_h")
@@ -84,6 +89,8 @@ class SettingsStore(private val context: Context) {
         showHeadache = this[K.headache] ?: true,
         lastEntryDay = this[K.lastDay] ?: "",
         lastEntryAt = this[K.lastAt] ?: 0L,
+        hiddenSymptoms = this[K.hiddenSym] ?: emptySet(),
+        hiddenTriggers = this[K.hiddenTrg] ?: emptySet(),
     )
 
     suspend fun update(transform: (AppSettings) -> AppSettings) {
@@ -98,6 +105,8 @@ class SettingsStore(private val context: Context) {
             p[K.rem] = s.reminderEnabled
             ReminderSlot.entries.forEach { sl -> p[K.slotOn(sl)] = s.isOn(sl); p[K.slotMin(sl)] = s.minutes(sl) }
             p[K.lastAt] = s.lastEntryAt
+            p[K.hiddenSym] = s.hiddenSymptoms
+            p[K.hiddenTrg] = s.hiddenTriggers
             p[K.remMissing] = s.reminderOnlyIfMissing
             p[K.med] = s.medReminderEnabled
             p[K.medH] = s.medReminderHour

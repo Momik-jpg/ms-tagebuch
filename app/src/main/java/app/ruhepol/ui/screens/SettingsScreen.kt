@@ -38,6 +38,7 @@ import androidx.compose.material.icons.outlined.Psychology
 import androidx.compose.material.icons.outlined.Restore
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Spa
+import androidx.compose.material.icons.outlined.Tune
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -157,7 +158,8 @@ fun SettingsScreen(vm: AppViewModel, s: AppSettings, nav: NavController) {
             TextButton({ Reminders.showDiary(ctx) }) { Text(stringResource(R.string.set_test_notification)) }
         }
 
-        SectionCard(title = stringResource(R.string.set_meds)) {
+        SectionCard(title = stringResource(R.string.set_choices)) {
+            SettingRow(stringResource(R.string.set_choices_symptoms), stringResource(R.string.set_choices_symptoms_sub), Icons.Outlined.Tune, onClick = { nav.navigate(Routes.CUSTOMIZE) })
             SettingRow(stringResource(R.string.set_meds_manage), stringResource(R.string.set_meds_manage_sub), Icons.Outlined.Medication, onClick = { nav.navigate(Routes.MEDS) })
         }
 
