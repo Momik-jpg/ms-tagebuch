@@ -32,7 +32,7 @@ object SpeechParser {
         "tingling" to listOf("kribbel", "ameisenlaufen", "prickel", "tingl", "pins and needles", "fourmill", "picote", "formicol"),
         "numbness" to listOf("taub", "gefühllos", "pelzig", "numb", "engourd", "insensib", "intorpid", "insensibil"),
         "nerve_pain" to listOf("nervenschmerz", "brennen", "brennend", "nerve pain", "burning", "douleur neuro", "brûlure", "dolore neuro", "bruciore"),
-        "pain" to listOf("schmerz", "weh tut", "tut weh", "pain", "hurt", "ache", "douleur", "mal au", "mal aux", "dolore", "fa male"),
+        "pain" to listOf("schmerz", "weh tut", "tut weh", "tat weh", "hat weh getan", "weh getan", "pain", "hurt", "ache", "douleur", "mal au", "mal aux", "dolore", "fa male"),
         "lhermitte" to listOf("lhermitte", "stromschlag", "elektrisch", "electric shock", "décharge électrique", "scossa"),
         "heat" to listOf("hitzeempfindlich", "uhthoff", "heat sensitiv", "sensible à la chaleur", "sensibile al caldo"),
         "weakness" to listOf("schwäche", "schwach", "kraftlosigkeit", "weak", "faibless", "faible", "debolezz", "debole"),
@@ -47,7 +47,7 @@ object SpeechParser {
         "double" to listOf("doppelbild", "doppelt sehen", "double vision", "seeing double", "vision double", "diplopi", "vista doppia"),
         "eye_pain" to listOf("augenschmerz", "auge tut weh", "eye pain", "douleur à l'œil", "douleur oculaire", "dolore all'occhio", "dolore oculare"),
         "migraine" to listOf("migräne", "migraine", "emicrania"),
-        "headache" to listOf("kopfschmerz", "kopfweh", "schädel brummt", "headache", "head hurts", "mal de tête", "mal à la tête", "céphal", "mal di testa"),
+        "headache" to listOf("kopfschmerz", "kopfweh", "chopfweh", "schädel brummt", "brummschädel", "schädelweh", "headache", "head hurts", "mal de tête", "mal à la tête", "céphal", "mal di testa"),
         "nausea" to listOf("übel", "übelkeit", "erbrech", "nausea", "nauseous", "sick to my stomach", "vomit", "nausée", "vomi", "vomit"),
         "light" to listOf("lichtempfindlich", "licht stört", "blendet", "light sensitiv", "sensitive to light", "photophob", "sensible à la lumière", "fotofob", "sensibile alla luce"),
         "concentration" to listOf("konzentration", "unkonzentriert", "nebel im kopf", "brain fog", "concentrat", "focus", "brouillard", "concentrazione", "nebbia"),
@@ -58,6 +58,30 @@ object SpeechParser {
         "bladder" to listOf("blase", "harndrang", "wasserlassen", "inkontinenz", "pinkeln", "bladder", "urin", "vessie", "vescica"),
         "bowel" to listOf("darm", "verstopf", "durchfall", "bowel", "constipat", "diarrh", "intestin", "stitic"),
         "sexual" to listOf("sexuell", "libido", "sexual", "sexuel", "sessual"),
+        "presyncope" to listOf("schwarz vor augen", "schwarz vor den augen", "schwarz vor dem auge", "fast ohnmächtig", "beinahe ohnmächtig",
+            "fast umgekippt", "beinahe umgekippt", "präsynkope", "sterne gesehen", "kreislauf", "nearly fainted", "almost fainted", "almost passed out",
+            "lightheaded", "light-headed", "went black", "presyncope", "presque évanoui", "voile noir", "failli m'évanouir", "tête qui tourne",
+            "quasi svenuto", "quasi svenuta", "vista nera", "stavo per svenire"),
+        "syncope" to listOf("ohnmacht", "ohnmächtig", "umgekippt", "zusammengeklappt", "zusammengebrochen", "bewusstlos", "bewusstsein verloren",
+            "kollabiert", "synkope", "fainted", "passed out", "lost consciousness", "unconscious", "syncope", "évanoui", "perdu connaissance",
+            "svenut", "perso i sensi", "perso conoscenza", "sincope"),
+        "absence" to listOf("absence", "absenz", "kurz weg", "war weg", "weggetreten", "ins leere gestarrt", "ins leere geschaut", "blackout",
+            "black out", "filmriss", "kurz abwesend", "abwesend gewesen", "moment vergessen", "kurz nicht da", "nicht mehr gewusst", "zoned out",
+            "blanked out", "staring spell", "absent", "trou noir", "absente", "assenza", "vuoto di memoria"),
+        "seizure" to listOf("epilep", "anfall gehabt", "krampfanfall", "epi-anfall", "epi anfall", "grand mal", "krampfte am ganzen", "gekrampft",
+            "seizure", "convulsion", "crise d'épilepsie", "crise épilept", "convuls", "crisi epilett", "attacco epilett"),
+    )
+
+    /** Umgangssprachliche Formulierungen, die sich nicht als einzelnes Wort fassen lassen. */
+    private val PATTERNS: Map<String, List<Regex>> = mapOf(
+        "headache" to listOf(
+            Regex("\\b(kopf|schädel|chopf|grind)\\b.{0,40}\\b(weh|schmerz|schmerzt|schmerzte|brummt|brummte|dröhnt|dröhnte|hämmert|pocht|platzt)"),
+            Regex("\\b(weh|schmerz\\w*)\\b.{0,25}\\b(am|im) (kopf|schädel)"),
+            Regex("\\bmy head\\b.{0,30}\\b(hurt|ache|pound|throb|kill)"),
+            Regex("\\bmal (à la|a la) tête|\\bla tête.{0,20}\\b(fait mal|me fait|tape)"),
+            Regex("\\b(la )?testa.{0,25}\\b(fa male|faceva male|scoppia|duole)"),
+        ),
+        "seizure" to listOf(Regex("\\b(epileptisch\\w*|epi)\\b.{0,15}\\banfall|\\banfall\\b.{0,20}\\b(gehabt|bekommen|zuckungen|gekrampft)")),
     )
 
     private val TRIGGERS: Map<String, List<String>> = linkedMapOf(
@@ -110,8 +134,13 @@ object SpeechParser {
         val found = linkedMapOf<String, SymptomEntry>()
         for (clause in clauses) {
             for ((key, stems) in SYMPTOMS) {
-                val idx = stems.firstNotNullOfOrNull { s -> clause.indexOf(s).takeIf { it >= 0 } } ?: continue
+                val idx = stems.firstNotNullOfOrNull { s -> clause.indexOf(s).takeIf { it >= 0 } }
+                    ?: PATTERNS[key]?.firstNotNullOfOrNull { it.find(clause)?.range?.first }
+                    ?: continue
                 if (isNegated(clause, idx)) continue
+                if (key == "syncope" && SYMPTOMS.getValue("presyncope").any { clause.contains(it) }) continue
+                if (key == "presyncope" && clause.contains("kreislauf") && !Regex("kreislauf\\w*\\s*(probleme|zusammen|schwach|weg|kollaps)").containsMatchIn(clause)) continue
+                if (key == "headache" || key == "migraine") found.remove("pain")
                 if (key == "pain" && (found.containsKey("headache") || found.containsKey("migraine") || found.containsKey("nerve_pain") || found.containsKey("eye_pain"))) continue
                 if (key == "pain" && SYMPTOMS.getValue("headache").any { clause.contains(it) }) continue
                 val intensity = intensityOf(clause)
@@ -122,10 +151,16 @@ object SpeechParser {
         }
 
         // Kopfschmerz / Migräne
-        val headClauses = clauses.filter { c -> (SYMPTOMS.getValue("headache") + SYMPTOMS.getValue("migraine")).any { c.contains(it) } }
+        fun isHead(c: String) = (SYMPTOMS.getValue("headache") + SYMPTOMS.getValue("migraine")).any { c.contains(it) } ||
+            PATTERNS.getValue("headache").any { it.containsMatchIn(c) }
+        val headIdx = clauses.indices.filter { isHead(clauses[it]) }
+        val headClauses = headIdx.map { clauses[it] }
         val headache = if (found.containsKey("headache") || found.containsKey("migraine")) {
             val hc = headClauses.joinToString(" ")
-            val pain = scaleOf(hc) ?: when (intensityOf(hc)) { 3 -> 8; 1 -> 3; else -> 5 }
+            // Skala auch im nächsten Satzteil suchen: "Kopf tat extrem weh, sicher 10 von 10"
+            val following = headIdx.flatMap { i -> listOfNotNull(clauses.getOrNull(i + 1), clauses.getOrNull(i + 2)) }.filter { mentionedSymptoms(it).isEmpty() }
+            val pain = scaleOf(hc) ?: following.firstNotNullOfOrNull { scaleOf(it) }
+                ?: when { UNBEARABLE.any { hc.contains(it) } -> 10; intensityOf(hc) == 3 -> 8; intensityOf(hc) == 1 -> 3; else -> 5 }
             val loc = when {
                 BOTH.any { hc.contains(it) } -> "both"
                 LEFT.any { hc.contains(it) } -> "left"
@@ -147,9 +182,10 @@ object SpeechParser {
         } else null
 
         // Schmerzskala auf die Symptome übertragen ("Kribbeln 7 von 10")
-        clauses.forEach { c ->
-            val sc = scaleOf(c) ?: return@forEach
-            found.values.filter { s -> SYMPTOMS.getValue(s.key).any { c.contains(it) } }.forEach { s ->
+        clauses.forEachIndexed { i, c ->
+            val sc = scaleOf(c) ?: return@forEachIndexed
+            val here = mentionedSymptoms(c).ifEmpty { if (i > 0) mentionedSymptoms(clauses[i - 1]) else emptySet() }
+            found.values.filter { it.key in here }.forEach { s ->
                 found[s.key] = s.copy(intensity = when { sc >= 7 -> 3; sc >= 4 -> 2; else -> 1 })
             }
         }
@@ -173,6 +209,11 @@ object SpeechParser {
             relapse = relapse,
         )
     }
+
+    private val UNBEARABLE = listOf("unerträglich", "nicht auszuhalten", "kaum auszuhalten", "schlimmste", "unbearable", "worst", "insupportable", "insopportabile")
+
+    private fun mentionedSymptoms(c: String): Set<String> =
+        SYMPTOMS.filter { (k, stems) -> stems.any { c.contains(it) } || PATTERNS[k]?.any { it.containsMatchIn(c) } == true }.keys
 
     private fun normalizeNumbers(t: String): String =
         t.split(Regex("(?<=\\s)|(?=\\s)")).joinToString("") { w -> NUMBER_WORDS[w]?.toString() ?: w }
@@ -229,20 +270,41 @@ object SpeechParser {
     }
 
     private fun wellbeingOf(clauses: List<String>): Int {
-        val pats = listOf(
-            5 to listOf("sehr gut", "super", "prima", "ausgezeichnet", "great", "excellent", "very good", "fantastic", "très bien", "excellent", "benissimo", "ottimo", "molto bene"),
-            1 to listOf("sehr schlecht", "furchtbar", "miserabel", "katastrophal", "terrible", "awful", "horrible", "very bad", "très mal", "malissimo", "terribile", "molto male"),
-            2 to listOf("schlecht", "nicht gut", "mies", "bad", "not good", "poor", "mal", "pas bien", "male", "non bene"),
-            3 to listOf("geht so", "mittel", "okay", "ok", "so lala", "es geht", "so-so", "alright", "fine", "comme ci", "ça va", "così così", "insomma"),
+        // Eindeutige Redewendungen: zählen auch ohne "mir geht es …"
+        val phrases = listOf(
+            3 to listOf("geht so", "es geht so", "so lala", "so la la", "es hat schlimmere tage", "es gab schon schlimmere tage", "hatte schon schlimmere tage",
+                "schon schlimmer gehabt", "war schon schlimmer", "schlimmere tage gehabt", "gibt schlimmere tage", "durchzogen", "mittelmässig", "mittelmäßig",
+                "nicht so schlecht", "nicht schlecht", "could be worse", "had worse days", "had worse", "so-so", "so so", "comme ci comme ça", "pas terrible",
+                "così così", "potrebbe andare peggio", "ho avuto giorni peggiori", "j'ai connu pire"),
+            1 to listOf("sehr schlecht", "furchtbar", "miserabel", "katastrophal", "beschissen", "scheisse", "scheiße", "zum vergessen", "horrortag",
+                "schrecklich", "schlimmster tag", "terrible", "awful", "horrible", "very bad", "worst day", "très mal", "malissimo", "terribile", "molto male", "orribile"),
+            2 to listOf("nicht so gut", "nicht gut", "nicht so toll", "eher schlecht", "ziemlich schlecht", "schlechter tag", "mieser tag", "schwieriger tag",
+                "harter tag", "not great", "not good", "bad day", "rough day", "hard day", "pas bien", "mauvaise journée", "non bene", "brutta giornata", "giornata difficile"),
+            5 to listOf("sehr gut", "super", "prima", "ausgezeichnet", "mega gut", "richtig gut", "bestens", "wunderbar", "great", "excellent", "very good",
+                "fantastic", "très bien", "génial", "benissimo", "ottimo", "molto bene"),
+            4 to listOf("ziemlich gut", "recht gut", "eigentlich gut", "guter tag", "gut gegangen", "geht gut", "geht mir gut", "geht es gut", "pretty good",
+                "good day", "doing well", "feel good", "feeling good", "bonne journée", "ça va bien", "va bene", "sto bene", "bella giornata"),
+        )
+        val single = listOf(
+            2 to listOf("schlecht", "mies", "bad", "poor", "mal", "male"),
+            3 to listOf("mittel", "okay", "ok", "es geht", "alright", "fine", "ça va", "insomma"),
             4 to listOf("gut", "good", "well", "bien", "bene"),
         )
-        val feelWords = listOf("geht", "fühl", "befind", "tag", "zwäg", "feel", "day", "doing", "sens", "journée", "va ", "sento", "giornata", "sto ")
+        val feelWords = listOf("geht", "fühl", "befind", "tag", "zwäg", "feel", "day", "doing", "sens", "journée", "va ", "sento", "giornata", "sto ", "war ")
+        fun has(c: String, w: String) = Regex("(^|\\s)${Regex.escape(w)}(\\s|$)").containsMatchIn(c)
+        for (c in clauses) {
+            if (SLEEP_WORDS.any { c.contains(it) }) continue
+            for ((score, words) in phrases) {
+                // "super müde" ist kein guter Tag: positive Wörter nur ohne Symptom im selben Satzteil
+                if (score >= 4 && mentionedSymptoms(c).isNotEmpty()) continue
+                if (words.any { has(c, it) }) return score
+            }
+        }
         for (c in clauses) {
             if (SLEEP_WORDS.any { c.contains(it) }) continue
             if (feelWords.none { c.contains(it) }) continue
-            for ((score, words) in pats) {
-                if (words.any { w -> Regex("(^|\\s)${Regex.escape(w)}(\\s|$)").containsMatchIn(c) }) return score
-            }
+            if (mentionedSymptoms(c).isNotEmpty()) continue
+            for ((score, words) in single) if (words.any { has(c, it) }) return score
         }
         return 0
     }

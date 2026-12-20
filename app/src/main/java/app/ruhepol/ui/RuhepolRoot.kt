@@ -6,7 +6,10 @@ import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.ui.Alignment
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.CalendarMonth
@@ -67,11 +70,11 @@ object Routes {
 @Composable
 fun RuhepolRoot(vm: AppViewModel, settings: AppSettings, locked: Boolean, onUnlock: () -> Unit, openEntryRequest: Int) {
     if (!settings.onboarded) {
-        OnboardingScreen(vm, settings)
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) { Box(Modifier.widthIn(max = 640.dp)) { OnboardingScreen(vm, settings) } }
         return
     }
     if (locked) {
-        LockScreen(onUnlock)
+        Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { Box(Modifier.widthIn(max = 640.dp)) { LockScreen(onUnlock) } }
         return
     }
 
@@ -89,7 +92,6 @@ fun RuhepolRoot(vm: AppViewModel, settings: AppSettings, locked: Boolean, onUnlo
     val tabs = listOf(
         Tab(Routes.TODAY, R.string.tab_today, Icons.Outlined.WbTwilight),
         Tab(Routes.CALENDAR, R.string.tab_calendar, Icons.Outlined.CalendarMonth),
-        Tab(Routes.INSIGHTS, R.string.tab_insights, Icons.Outlined.Insights),
         Tab(Routes.SETTINGS, R.string.tab_settings, Icons.Outlined.Settings),
     )
     val showBar = tabs.any { it.route == route }
@@ -115,15 +117,17 @@ fun RuhepolRoot(vm: AppViewModel, settings: AppSettings, locked: Boolean, onUnlo
             }
         },
     ) { pad ->
-        Box(Modifier.fillMaxSize().padding(bottom = if (showBar) pad.calculateBottomPadding() else 0.dp)) {
+        // Auf Tablets und im Querformat bleibt der Inhalt mittig und angenehm schmal.
+        Box(Modifier.fillMaxSize().padding(bottom = if (showBar) pad.calculateBottomPadding() else 0.dp), contentAlignment = Alignment.TopCenter) {
             NavHost(
                 nav, startDestination = Routes.TODAY,
+                modifier = Modifier.fillMaxHeight().widthIn(max = 720.dp),
                 enterTransition = { if (dur == 0) EnterTransition.None else fadeIn(tween(dur)) },
                 exitTransition = { if (dur == 0) ExitTransition.None else fadeOut(tween(dur)) },
             ) {
                 composable(Routes.TODAY) { TodayScreen(entries, settings, nav) }
                 composable(Routes.CALENDAR) { CalendarScreen(entries, nav) }
-                composable(Routes.INSIGHTS) { InsightsScreen(entries) }
+                composable(Routes.INSIGHTS) { InsightsScreen(entries) { nav.popBackStack() } }
                 composable(Routes.SETTINGS) { SettingsScreen(vm, settings, nav) }
                 composable(
                     Routes.ENTRY,

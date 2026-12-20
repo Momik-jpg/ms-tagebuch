@@ -40,6 +40,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import app.ruhepol.R
 import app.ruhepol.data.Catalog
 import app.ruhepol.data.Entry
@@ -51,7 +52,7 @@ import java.time.LocalDate
  * Bewusst schlicht: Übersicht über das Erfasste, keine Interpretation oder Diagnose.
  */
 @Composable
-fun InsightsScreen(entries: List<Entry>) {
+fun InsightsScreen(entries: List<Entry>, onBack: (() -> Unit)? = null) {
     val ctx = LocalContext.current
     var range by rememberSaveable { mutableIntStateOf(1) }
     val days = listOf(30, 90, 365)[range]
@@ -63,7 +64,12 @@ fun InsightsScreen(entries: List<Entry>) {
         Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars).verticalScroll(rememberScrollState()).padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Text(stringResource(R.string.tab_insights), style = MaterialTheme.typography.headlineMedium, modifier = Modifier.padding(top = 12.dp))
+        androidx.compose.foundation.layout.Row(Modifier.padding(top = 12.dp), verticalAlignment = androidx.compose.ui.Alignment.CenterVertically) {
+            if (onBack != null) androidx.compose.material3.IconButton(onClick = onBack) {
+                androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.back))
+            }
+            Text(stringResource(R.string.tab_insights), style = MaterialTheme.typography.headlineMedium)
+        }
         SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
             listOf(R.string.range_30, R.string.range_90, R.string.range_365).forEachIndexed { i, l ->
                 SegmentedButton(range == i, { range = i }, SegmentedButtonDefaults.itemShape(i, 3)) { Text(stringResource(l)) }

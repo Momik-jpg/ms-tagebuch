@@ -13,6 +13,11 @@ import kotlinx.coroutines.flow.map
 
 enum class ThemeMode { SYSTEM, LIGHT, DARK }
 
+/** Erinnerungszeiten über den Tag. Die Nacht-Erinnerung kommt nur, wenn das Handy gerade benutzt wird. */
+enum class ReminderSlot(val key: String, val defaultMinutes: Int) {
+    MORNING("m", 7 * 60), NOON("n", 12 * 60), EVENING("e", 18 * 60), NIGHT("x", 22 * 60);
+}
+
 data class AppSettings(
     val onboarded: Boolean = false,
     val consentVersion: Int = 0,
@@ -21,15 +26,19 @@ data class AppSettings(
     val largeText: Boolean = false,
     val appLock: Boolean = false,
     val reminderEnabled: Boolean = true,
-    val reminderHour: Int = 20,
-    val reminderMinute: Int = 0,
+    val slotOn: Map<ReminderSlot, Boolean> = ReminderSlot.entries.associateWith { true },
+    val slotMinutes: Map<ReminderSlot, Int> = ReminderSlot.entries.associateWith { it.defaultMinutes },
     val reminderOnlyIfMissing: Boolean = true,
     val medReminderEnabled: Boolean = false,
     val medReminderHour: Int = 8,
     val medReminderMinute: Int = 0,
     val showHeadache: Boolean = true,
     val lastEntryDay: String = "",
-)
+    val lastEntryAt: Long = 0L,
+) {
+    fun isOn(slot: ReminderSlot) = slotOn[slot] ?: true
+    fun minutes(slot: ReminderSlot) = slotMinutes[slot] ?: slot.defaultMinutes
+}
 
 // Nur Einstellungen – keine Gesundheitsdaten. Diese liegen ausschliesslich in der verschlüsselten DB.
 private val Context.dataStore by preferencesDataStore(name = "settings")
@@ -43,8 +52,9 @@ class SettingsStore(private val context: Context) {
         val large = booleanPreferencesKey("large_text")
         val lock = booleanPreferencesKey("app_lock")
         val rem = booleanPreferencesKey("rem")
-        val remH = intPreferencesKey("rem_h")
-        val remM = intPreferencesKey("rem_m")
+        fun slotOn(sl: ReminderSlot) = booleanPreferencesKey("slot_on_${sl.key}")
+        fun slotMin(sl: ReminderSlot) = intPreferencesKey("slot_min_${sl.key}")
+        val lastAt = androidx.datastore.preferences.core.longPreferencesKey("last_at")
         val remMissing = booleanPreferencesKey("rem_missing")
         val med = booleanPreferencesKey("med_rem")
         val medH = intPreferencesKey("med_h")
@@ -65,14 +75,15 @@ class SettingsStore(private val context: Context) {
         largeText = this[K.large] ?: false,
         appLock = this[K.lock] ?: false,
         reminderEnabled = this[K.rem] ?: true,
-        reminderHour = this[K.remH] ?: 20,
-        reminderMinute = this[K.remM] ?: 0,
+        slotOn = ReminderSlot.entries.associateWith { this[K.slotOn(it)] ?: true },
+        slotMinutes = ReminderSlot.entries.associateWith { this[K.slotMin(it)] ?: it.defaultMinutes },
         reminderOnlyIfMissing = this[K.remMissing] ?: true,
         medReminderEnabled = this[K.med] ?: false,
         medReminderHour = this[K.medH] ?: 8,
         medReminderMinute = this[K.medM] ?: 0,
         showHeadache = this[K.headache] ?: true,
         lastEntryDay = this[K.lastDay] ?: "",
+        lastEntryAt = this[K.lastAt] ?: 0L,
     )
 
     suspend fun update(transform: (AppSettings) -> AppSettings) {
@@ -85,8 +96,8 @@ class SettingsStore(private val context: Context) {
             p[K.large] = s.largeText
             p[K.lock] = s.appLock
             p[K.rem] = s.reminderEnabled
-            p[K.remH] = s.reminderHour
-            p[K.remM] = s.reminderMinute
+            ReminderSlot.entries.forEach { sl -> p[K.slotOn(sl)] = s.isOn(sl); p[K.slotMin(sl)] = s.minutes(sl) }
+            p[K.lastAt] = s.lastEntryAt
             p[K.remMissing] = s.reminderOnlyIfMissing
             p[K.med] = s.medReminderEnabled
             p[K.medH] = s.medReminderHour

@@ -68,6 +68,7 @@ enum class SymptomCategory(@StringRes val label: Int) {
     HEAD(R.string.cat_head),
     MIND(R.string.cat_mind),
     BODY(R.string.cat_body),
+    CONSCIOUSNESS(R.string.cat_consciousness),
 }
 
 data class SymptomDef(
@@ -109,6 +110,10 @@ object Catalog {
         SymptomDef("bladder", R.string.sym_bladder, SymptomCategory.BODY),
         SymptomDef("bowel", R.string.sym_bowel, SymptomCategory.BODY),
         SymptomDef("sexual", R.string.sym_sexual, SymptomCategory.BODY),
+        SymptomDef("absence", R.string.sym_absence, SymptomCategory.CONSCIOUSNESS),
+        SymptomDef("presyncope", R.string.sym_presyncope, SymptomCategory.CONSCIOUSNESS),
+        SymptomDef("syncope", R.string.sym_syncope, SymptomCategory.CONSCIOUSNESS),
+        SymptomDef("seizure", R.string.sym_seizure, SymptomCategory.CONSCIOUSNESS),
     )
     val symptomByKey = symptoms.associateBy { it.key }
 

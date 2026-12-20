@@ -65,6 +65,7 @@ import app.ruhepol.BuildConfig
 import app.ruhepol.MainActivity
 import app.ruhepol.R
 import app.ruhepol.data.AppSettings
+import app.ruhepol.data.ReminderSlot
 import app.ruhepol.data.ThemeMode
 import app.ruhepol.reminder.Reminders
 import app.ruhepol.ui.AppViewModel
@@ -129,7 +130,23 @@ fun SettingsScreen(vm: AppViewModel, s: AppSettings, nav: NavController) {
                 vm.updateSettings { it.copy(reminderEnabled = v) }
             }
             if (s.reminderEnabled) {
-                SettingRow(stringResource(R.string.set_time), "%02d:%02d".format(s.reminderHour, s.reminderMinute), Icons.Outlined.Schedule, onClick = { timeDialog = 1 })
+                val slotNames = mapOf(
+                    ReminderSlot.MORNING to R.string.slot_morning, ReminderSlot.NOON to R.string.slot_noon,
+                    ReminderSlot.EVENING to R.string.slot_evening, ReminderSlot.NIGHT to R.string.slot_night,
+                )
+                ReminderSlot.entries.forEach { sl ->
+                    val m = s.minutes(sl)
+                    val time = "%02d:%02d".format(m / 60, m % 60)
+                    SettingRow(
+                        stringResource(slotNames.getValue(sl)),
+                        if (sl == ReminderSlot.NIGHT) stringResource(R.string.slot_night_sub, time) else time,
+                        Icons.Outlined.Schedule, onClick = { timeDialog = 10 + sl.ordinal },
+                    ) {
+                        androidx.compose.material3.Switch(checked = s.isOn(sl), onCheckedChange = { v ->
+                            vm.updateSettings { it.copy(slotOn = it.slotOn + (sl to v)) }
+                        })
+                    }
+                }
                 SwitchRow(stringResource(R.string.set_only_missing), stringResource(R.string.set_only_missing_sub), null, s.reminderOnlyIfMissing) { v -> vm.updateSettings { it.copy(reminderOnlyIfMissing = v) } }
             }
             SwitchRow(stringResource(R.string.set_med_reminder), null, Icons.Outlined.Medication, s.medReminderEnabled) { v ->
@@ -173,14 +190,18 @@ fun SettingsScreen(vm: AppViewModel, s: AppSettings, nav: NavController) {
     }
 
     timeDialog?.let { which ->
+        val slot = ReminderSlot.entries.getOrNull(which - 10)
         val st = rememberTimePickerState(
-            if (which == 1) s.reminderHour else s.medReminderHour,
-            if (which == 1) s.reminderMinute else s.medReminderMinute, is24Hour = true,
+            slot?.let { s.minutes(it) / 60 } ?: s.medReminderHour,
+            slot?.let { s.minutes(it) % 60 } ?: s.medReminderMinute, is24Hour = true,
         )
         AlertDialog(
             onDismissRequest = { timeDialog = null },
             confirmButton = { TextButton({
-                vm.updateSettings { if (which == 1) it.copy(reminderHour = st.hour, reminderMinute = st.minute) else it.copy(medReminderHour = st.hour, medReminderMinute = st.minute) }
+                vm.updateSettings {
+                    if (slot != null) it.copy(slotMinutes = it.slotMinutes + (slot to st.hour * 60 + st.minute))
+                    else it.copy(medReminderHour = st.hour, medReminderMinute = st.minute)
+                }
                 timeDialog = null
             }) { Text(stringResource(R.string.ok)) } },
             dismissButton = { TextButton({ timeDialog = null }) { Text(stringResource(R.string.cancel)) } },

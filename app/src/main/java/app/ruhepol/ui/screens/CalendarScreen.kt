@@ -55,6 +55,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
+import androidx.compose.material.icons.outlined.Insights
 import app.ruhepol.R
 import app.ruhepol.data.Entry
 import app.ruhepol.ui.AppViewModel
@@ -82,7 +83,14 @@ fun CalendarScreen(entries: List<Entry>, nav: NavController) {
         Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars).verticalScroll(rememberScrollState()).padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Text(stringResource(R.string.tab_calendar), style = MaterialTheme.typography.headlineMedium, modifier = Modifier.padding(top = 12.dp))
+        Row(Modifier.padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+            Text(stringResource(R.string.tab_calendar), style = MaterialTheme.typography.headlineMedium, modifier = Modifier.weight(1f))
+            androidx.compose.material3.FilledTonalButton(onClick = { nav.navigate(Routes.INSIGHTS) }) {
+                Icon(androidx.compose.material.icons.Icons.Outlined.Insights, null, Modifier.size(18.dp))
+                Spacer(Modifier.width(8.dp))
+                Text(stringResource(R.string.tab_insights))
+            }
+        }
         SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
             SegmentedButton(!yearView, { yearView = false }, SegmentedButtonDefaults.itemShape(0, 2)) { Text(stringResource(R.string.view_month)) }
             SegmentedButton(yearView, { yearView = true }, SegmentedButtonDefaults.itemShape(1, 2)) { Text(stringResource(R.string.view_year)) }

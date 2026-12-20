@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Bolt
@@ -74,33 +75,29 @@ fun TodayScreen(entries: List<Entry>, settings: AppSettings, nav: NavController)
                 Text(greeting, style = MaterialTheme.typography.headlineLarge, color = MaterialTheme.colorScheme.onBackground)
             }
         }
+        // Ein grosser Knopf: einfach erzählen
         item {
-            SectionCard(title = stringResource(R.string.today_question)) {
-                MoodSelector(0, onChange = { v -> nav.navigate(Routes.entry(mood = v)) })
+            Surface(
+                onClick = { nav.navigate(Routes.entry(voice = true)) },
+                shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.primary,
+                contentColor = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.fillMaxWidth(),
+            ) {
+                Row(Modifier.padding(horizontal = 24.dp, vertical = 28.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.size(64.dp).clip(CircleShape).background(MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.16f)), contentAlignment = Alignment.Center) {
+                        Icon(Icons.Rounded.Mic, null, Modifier.size(34.dp))
+                    }
+                    Spacer(Modifier.width(18.dp))
+                    Column {
+                        Text(stringResource(R.string.today_speak), style = MaterialTheme.typography.titleLarge)
+                        Text(stringResource(R.string.today_speak_sub), style = MaterialTheme.typography.bodyMedium)
+                    }
+                }
             }
         }
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                BigAction(Modifier.weight(1f), Icons.Rounded.Mic, stringResource(R.string.action_speak), stringResource(R.string.action_speak_sub),
-                    MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.onPrimaryContainer) { nav.navigate(Routes.entry(voice = true)) }
-                BigAction(Modifier.weight(1f), Icons.Rounded.EditNote, stringResource(R.string.action_write), stringResource(R.string.action_write_sub),
-                    MaterialTheme.colorScheme.secondaryContainer, MaterialTheme.colorScheme.onSecondaryContainer) { nav.navigate(Routes.entry()) }
-            }
-        }
-        if (settings.showHeadache) item {
-            Surface(
-                onClick = { nav.navigate(Routes.entry(head = true)) },
-                shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.tertiaryContainer,
-                modifier = Modifier.fillMaxWidth(),
-            ) {
-                Row(Modifier.padding(horizontal = 20.dp, vertical = 16.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Rounded.Bolt, null, tint = MaterialTheme.colorScheme.onTertiaryContainer)
-                    Spacer(Modifier.width(14.dp))
-                    Column {
-                        Text(stringResource(R.string.action_attack), style = MaterialTheme.typography.titleSmall, color = MaterialTheme.colorScheme.onTertiaryContainer)
-                        Text(stringResource(R.string.action_attack_sub), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onTertiaryContainer.copy(alpha = 0.8f))
-                    }
-                }
+                SmallAction(Modifier.weight(1f), Icons.Rounded.EditNote, stringResource(R.string.action_write)) { nav.navigate(Routes.entry()) }
+                if (settings.showHeadache) SmallAction(Modifier.weight(1f), Icons.Rounded.Bolt, stringResource(R.string.action_attack_short)) { nav.navigate(Routes.entry(head = true)) }
             }
         }
         item { WeekStrip(entries, nav) }
@@ -117,15 +114,13 @@ fun TodayScreen(entries: List<Entry>, settings: AppSettings, nav: NavController)
 }
 
 @Composable
-private fun BigAction(modifier: Modifier, icon: ImageVector, title: String, sub: String, bg: Color, fg: Color, onClick: () -> Unit) {
-    Surface(onClick = onClick, modifier = modifier.heightIn(min = 132.dp), shape = MaterialTheme.shapes.large, color = bg) {
-        Column(Modifier.padding(20.dp)) {
-            Box(Modifier.size(44.dp).clip(RoundedCornerShape(14.dp)).background(fg.copy(alpha = 0.1f)), contentAlignment = Alignment.Center) {
-                Icon(icon, null, tint = fg)
-            }
-            Spacer(Modifier.height(14.dp))
-            Text(title, style = MaterialTheme.typography.titleMedium, color = fg)
-            Text(sub, style = MaterialTheme.typography.bodySmall, color = fg.copy(alpha = 0.75f))
+private fun SmallAction(modifier: Modifier, icon: ImageVector, title: String, onClick: () -> Unit) {
+    Surface(onClick = onClick, modifier = modifier.heightIn(min = 64.dp), shape = MaterialTheme.shapes.large,
+        color = MaterialTheme.colorScheme.surfaceContainerHigh, contentColor = MaterialTheme.colorScheme.onSurface) {
+        Row(Modifier.padding(horizontal = 16.dp, vertical = 14.dp), verticalAlignment = Alignment.CenterVertically) {
+            Icon(icon, null, tint = MaterialTheme.colorScheme.primary)
+            Spacer(Modifier.width(10.dp))
+            Text(title, style = MaterialTheme.typography.titleSmall)
         }
     }
 }
@@ -161,7 +156,7 @@ fun EntryCard(e: Entry, onClick: () -> Unit) {
     val ctx = LocalContext.current
     val burden = LocalBurden.current
     val ex = remember { app.ruhepol.export.Exporter(ctx) }
-    Surface(onClick = onClick, shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainerLow, modifier = Modifier.fillMaxWidth()) {
+    Surface(onClick = onClick, shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainerLow, contentColor = MaterialTheme.colorScheme.onSurface, modifier = Modifier.fillMaxWidth()) {
         Row(Modifier.padding(18.dp)) {
             Box(Modifier.padding(top = 4.dp).size(12.dp).clip(RoundedCornerShape(6.dp)).background(burden.of(e.burden())))
             Spacer(Modifier.width(14.dp))

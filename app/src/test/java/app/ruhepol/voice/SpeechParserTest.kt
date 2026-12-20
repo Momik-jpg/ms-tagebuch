@@ -52,4 +52,39 @@ class SpeechParserTest {
         assertTrue(SpeechParser.parse("Ich glaube, ich habe einen Schub").relapse)
         assertFalse(SpeechParser.parse("Kein Schub").relapse)
     }
+
+    @Test fun colloquialHeadacheWithScaleInNextClause() {
+        val r = SpeechParser.parse("Mein Kopf tat heute extrem weh, nachher extrem, also 10 von 10")
+        assertNotNull(r.headache)
+        assertEquals(10, r.headache!!.pain)
+        assertTrue(r.symptoms.any { it.key == "headache" && it.intensity == 3 })
+        assertFalse(r.symptoms.any { it.key == "pain" })
+    }
+
+    @Test fun colloquialWellbeing() {
+        assertEquals(3, SpeechParser.parse("Es geht so, es hat schlimmere Tage").wellbeing)
+        assertEquals(2, SpeechParser.parse("Heute war ein harter Tag").wellbeing)
+        assertEquals(0, SpeechParser.parse("Ich bin super müde").wellbeing)
+        assertEquals(4, SpeechParser.parse("Mir geht es eigentlich gut").wellbeing)
+    }
+
+    @Test fun consciousnessSymptoms() {
+        val a = SpeechParser.parse("Ich war heute kurz weg und habe einen Moment vergessen")
+        assertTrue(a.symptoms.any { it.key == "absence" })
+        val p = SpeechParser.parse("Beim Aufstehen wurde mir schwarz vor Augen, fast ohnmächtig")
+        assertTrue(p.symptoms.any { it.key == "presyncope" })
+        assertFalse(p.symptoms.any { it.key == "syncope" })
+        val s = SpeechParser.parse("Ich bin in der Küche umgekippt")
+        assertTrue(s.symptoms.any { it.key == "syncope" })
+        val e = SpeechParser.parse("Ich hatte heute morgen einen epileptischen Anfall")
+        assertTrue(e.symptoms.any { it.key == "seizure" })
+        val n = SpeechParser.parse("Keine Ohnmacht, kein Anfall")
+        assertFalse(n.symptoms.any { it.key == "syncope" || it.key == "seizure" })
+    }
+
+    @Test fun spasticityAndStress() {
+        val r = SpeechParser.parse("Starke Spastiken in den Beinen, viel Stress bei der Arbeit")
+        assertTrue(r.symptoms.any { it.key == "spasticity" && it.intensity == 3 })
+        assertTrue("stress" in r.triggers)
+    }
 }

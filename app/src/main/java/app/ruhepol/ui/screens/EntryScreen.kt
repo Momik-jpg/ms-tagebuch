@@ -26,7 +26,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
-import androidx.compose.material.icons.rounded.AutoAwesome
+import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.CalendarToday
 import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.ExpandLess
@@ -128,6 +128,7 @@ fun EntryScreen(
     var pickDate by remember { mutableStateOf(false) }
     var pickTime by remember { mutableStateOf(false) }
     var recognized by remember { mutableStateOf<SpeechParser.Result?>(null) }
+    var showDetails by rememberSaveable { mutableStateOf(id != 0L && !startVoice) }
 
     // ---- Sprache ----
     val voice = remember { VoiceRecognizer(ctx) }
@@ -140,10 +141,10 @@ fun EntryScreen(
         if (r.sleepHours > 0 || r.fatigue > 0) showMore = true
     }
     val micPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
-        if (granted) voice.start(::applyVoice)
+        if (granted) voice.start { applyVoice(it) }
     }
     fun startVoiceInput() {
-        if (ContextCompat.checkSelfPermission(ctx, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) voice.start(::applyVoice)
+        if (ContextCompat.checkSelfPermission(ctx, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) voice.start { applyVoice(it) }
         else micPermission.launch(Manifest.permission.RECORD_AUDIO)
     }
     LaunchedEffect(startVoice) { if (startVoice && voice.available) startVoiceInput() }
@@ -184,12 +185,24 @@ fun EntryScreen(
                 Pill(e.dateTime.format(DateTimeFormatter.ofPattern("HH:mm")), false, { pickTime = true }, leading = Icons.Rounded.Schedule)
             }
 
-            // Spracheingabe
-            if (voice.available) VoiceCard(voice, onStart = ::startVoiceInput, recognized = recognized, onDismiss = { recognized = null })
+            // 1. Sprechen: der einfachste Weg
+            if (voice.available) VoiceHero(voice, onStart = ::startVoiceInput, recognized = recognized)
 
+            // 2. Was erkannt wurde – antippen zum Entfernen
+            Summary(e) { e = it }
+
+            // 3. Eine einzige Frage
             SectionCard(title = stringResource(R.string.q_wellbeing)) {
                 MoodSelector(e.wellbeing, { e = e.copy(wellbeing = it) })
             }
+
+            // 4. Alles andere nur auf Wunsch
+            TextButton(onClick = { showDetails = !showDetails }, modifier = Modifier.fillMaxWidth()) {
+                Icon(if (showDetails) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore, null)
+                Spacer(Modifier.width(8.dp))
+                Text(stringResource(if (showDetails) R.string.details_hide else R.string.details_show), style = MaterialTheme.typography.titleSmall)
+            }
+            AnimatedVisibility(showDetails) { Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
 
             // Symptome
             SectionCard(title = stringResource(R.string.q_symptoms), subtitle = stringResource(R.string.q_symptoms_sub)) {
@@ -315,6 +328,7 @@ fun EntryScreen(
                 e.note, { e = e.copy(note = it) }, label = { Text(stringResource(R.string.col_note)) },
                 modifier = Modifier.fillMaxWidth(), minLines = 3, shape = MaterialTheme.shapes.medium,
             )
+            } }
             Spacer(Modifier.height(24.dp))
         }
     }
@@ -376,51 +390,82 @@ private fun merge(e: Entry, r: SpeechParser.Result, text: String): Entry {
         fatigue = if (r.fatigue > 0) r.fatigue else e.fatigue,
         sleepHours = if (r.sleepHours > 0) r.sleepHours else e.sleepHours,
         relapse = e.relapse || r.relapse,
-        note = listOf(e.note, text).filter { it.isNotBlank() }.joinToString("\n"),
         voiceTranscript = listOf(e.voiceTranscript, text).filter { it.isNotBlank() }.joinToString("\n"),
     )
 }
 
 @Composable
-private fun VoiceCard(voice: VoiceRecognizer, onStart: () -> Unit, recognized: SpeechParser.Result?, onDismiss: () -> Unit) {
-    val pulse by animateFloatAsState(1f + voice.level * 0.25f, label = "pulse")
-    SectionCard {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(contentAlignment = Alignment.Center) {
-                if (voice.listening) Box(Modifier.size(64.dp).scale(pulse).clip(CircleShape).background(MaterialTheme.colorScheme.primary.copy(alpha = 0.18f)))
+private fun VoiceHero(voice: VoiceRecognizer, onStart: () -> Unit, recognized: SpeechParser.Result?) {
+    val pulse by animateFloatAsState(1f + voice.level * 0.35f, label = "pulse")
+    Surface(shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.primaryContainer,
+        contentColor = MaterialTheme.colorScheme.onPrimaryContainer, modifier = Modifier.fillMaxWidth()) {
+        Column(Modifier.padding(24.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+            Text(stringResource(if (voice.listening) R.string.voice_listening else R.string.voice_title),
+                style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
+            Spacer(Modifier.height(18.dp))
+            Box(contentAlignment = Alignment.Center, modifier = Modifier.size(120.dp)) {
+                if (voice.listening) Box(Modifier.size(104.dp).scale(pulse).clip(CircleShape).background(MaterialTheme.colorScheme.primary.copy(alpha = 0.22f)))
                 FilledIconButton(
                     onClick = { if (voice.listening) voice.finish() else onStart() },
-                    modifier = Modifier.size(56.dp),
-                    colors = IconButtonDefaults.filledIconButtonColors(containerColor = MaterialTheme.colorScheme.primary),
-                ) { Icon(if (voice.listening) Icons.Rounded.Stop else Icons.Rounded.Mic, stringResource(R.string.action_speak), Modifier.size(28.dp)) }
+                    modifier = Modifier.size(88.dp),
+                    colors = IconButtonDefaults.filledIconButtonColors(containerColor = MaterialTheme.colorScheme.primary, contentColor = MaterialTheme.colorScheme.onPrimary),
+                ) { Icon(if (voice.listening) Icons.Rounded.Stop else Icons.Rounded.Mic,
+                    stringResource(if (voice.listening) R.string.voice_done else R.string.action_speak), Modifier.size(40.dp)) }
             }
-            Spacer(Modifier.width(16.dp))
-            Column(Modifier.weight(1f)) {
-                Text(stringResource(if (voice.listening) R.string.voice_listening else R.string.voice_title), style = MaterialTheme.typography.titleSmall)
-                Text(
-                    voice.partial.ifBlank { stringResource(R.string.voice_hint) },
-                    style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 4,
-                )
-            }
-        }
-        voice.error?.let {
-            Spacer(Modifier.height(8.dp))
-            Text(stringResource(R.string.voice_error), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.error)
-        }
-        AnimatedVisibility(recognized != null && !voice.listening) {
-            val r = recognized ?: return@AnimatedVisibility
-            Column(Modifier.padding(top = 12.dp)) {
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Rounded.AutoAwesome, null, Modifier.size(18.dp), tint = MaterialTheme.colorScheme.primary)
-                    Spacer(Modifier.width(8.dp))
-                    Text(
-                        if (r.isEmpty) stringResource(R.string.voice_nothing) else stringResource(R.string.voice_found, r.symptoms.size + r.triggers.size + (if (r.headache != null) 1 else 0)),
-                        style = MaterialTheme.typography.bodySmall, modifier = Modifier.weight(1f),
-                    )
-                    TextButton(onDismiss) { Text(stringResource(R.string.ok)) }
+            Spacer(Modifier.height(14.dp))
+            if (voice.listening) {
+                Text(voice.text.ifBlank { "…" }, style = MaterialTheme.typography.bodyLarge, textAlign = TextAlign.Center)
+                Spacer(Modifier.height(12.dp))
+                Button(onClick = { voice.finish() }, shape = MaterialTheme.shapes.large) {
+                    Text(stringResource(R.string.voice_done), style = MaterialTheme.typography.titleMedium)
                 }
-                Text(stringResource(if (voice.onDevice) R.string.voice_on_device else R.string.voice_service), style = MaterialTheme.typography.labelSmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Start)
+            } else {
+                Text(
+                    when {
+                        recognized == null -> stringResource(R.string.voice_hint)
+                        recognized.isEmpty -> stringResource(R.string.voice_nothing)
+                        else -> stringResource(R.string.voice_found_simple)
+                    },
+                    style = MaterialTheme.typography.bodyMedium, textAlign = TextAlign.Center,
+                )
+                if (recognized != null) {
+                    Spacer(Modifier.height(4.dp))
+                    Text(stringResource(R.string.voice_again), style = MaterialTheme.typography.labelLarge, textAlign = TextAlign.Center)
+                }
+            }
+            voice.error?.let {
+                Spacer(Modifier.height(8.dp))
+                Text(stringResource(R.string.voice_error), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error, textAlign = TextAlign.Center)
+            }
+        }
+    }
+}
+
+/** Übersicht über alles, was eingetragen ist. Antippen entfernt eine Angabe wieder. */
+@Composable
+private fun Summary(e: Entry, onChange: (Entry) -> Unit) {
+    val items = mutableListOf<Pair<String, () -> Unit>>()
+    val moods = listOf(R.string.mood_1, R.string.mood_2, R.string.mood_3, R.string.mood_4, R.string.mood_5).map { stringResource(it) }
+    val ints = listOf(stringResource(R.string.int_mild), stringResource(R.string.int_moderate), stringResource(R.string.int_strong))
+    if (e.wellbeing in 1..5) items += moods[e.wellbeing - 1] to { onChange(e.copy(wellbeing = 0)) }
+    e.headache?.takeIf { it.pain > 0 }?.let { h ->
+        items += stringResource(R.string.summary_headache, h.pain) to { onChange(e.copy(headache = null, symptoms = e.symptoms.filterNot { it.key == "headache" || it.key == "migraine" })) }
+    }
+    e.symptoms.filterNot { e.headache != null && (it.key == "headache" || it.key == "migraine") }.forEach { s ->
+        val label = Catalog.symptomByKey[s.key]?.let { stringResource(it.label) } ?: s.key
+        items += "$label · ${ints[(s.intensity - 1).coerceIn(0, 2)]}" to { onChange(e.copy(symptoms = e.symptoms.filterNot { it.key == s.key })) }
+    }
+    e.triggers.forEach { t ->
+        val label = Catalog.triggerByKey[t]?.let { stringResource(it.label) } ?: t
+        items += label to { onChange(e.copy(triggers = e.triggers - t)) }
+    }
+    if (e.sleepHours > 0) items += stringResource(R.string.summary_sleep, if (e.sleepHours % 1f == 0f) e.sleepHours.toInt().toString() else e.sleepHours.toString()) to { onChange(e.copy(sleepHours = 0f)) }
+    if (e.relapse) items += stringResource(R.string.summary_relapse) to { onChange(e.copy(relapse = false)) }
+    if (items.isEmpty()) return
+    SectionCard(title = stringResource(R.string.summary_title), subtitle = stringResource(R.string.summary_sub)) {
+        PillFlow {
+            items.forEach { (label, remove) ->
+                Pill(label, false, remove, leading = Icons.Rounded.Close)
             }
         }
     }
@@ -428,7 +473,7 @@ private fun VoiceCard(voice: VoiceRecognizer, onStart: () -> Unit, recognized: S
 
 @Composable
 private fun Collapsible(title: String, open: Boolean, onToggle: (Boolean) -> Unit, content: @Composable () -> Unit) {
-    Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainerLow, modifier = Modifier.fillMaxWidth()) {
+    Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainerLow, contentColor = MaterialTheme.colorScheme.onSurface, modifier = Modifier.fillMaxWidth()) {
         Column {
             Row(
                 Modifier.fillMaxWidth().clip(MaterialTheme.shapes.large).clickable { onToggle(!open) }.padding(20.dp),

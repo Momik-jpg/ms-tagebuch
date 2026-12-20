@@ -56,7 +56,7 @@ class Repository(private val context: Context, private val settings: SettingsSto
 
     private suspend fun markToday() {
         val hasToday = _entries.value.any { it.date == LocalDate.now() }
-        if (hasToday) settings.update { it.copy(lastEntryDay = LocalDate.now().toString()) }
+        if (hasToday) settings.update { it.copy(lastEntryDay = LocalDate.now().toString(), lastEntryAt = System.currentTimeMillis()) }
     }
 
     /** Löscht alle Daten unwiderruflich (Recht auf Löschung, Art. 17 DSGVO / Art. 32 DSG). */

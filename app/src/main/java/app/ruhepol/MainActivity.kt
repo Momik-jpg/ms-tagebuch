@@ -11,7 +11,11 @@ import androidx.activity.viewModels
 import androidx.appcompat.app.AppCompatActivity
 import androidx.biometric.BiometricManager
 import androidx.biometric.BiometricPrompt
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.ui.Modifier
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -63,6 +67,8 @@ class MainActivity : AppCompatActivity() {
                 calm = s?.calmMode ?: false,
                 largeText = s?.largeText ?: false,
             ) {
+                // Alles liegt auf einer Fläche mit passender Textfarbe: so gibt es nie dunklen Text auf dunklem Grund.
+                Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background, contentColor = MaterialTheme.colorScheme.onBackground) {
                 if (s != null) {
                     val locked = s.appLock && !unlocked
                     LaunchedEffect(locked) { if (!locked) vm.open() }
@@ -74,6 +80,7 @@ class MainActivity : AppCompatActivity() {
                         openEntryRequest = openEntryRequest,
                     )
                     LaunchedEffect(Unit) { if (s.appLock && !unlocked) promptUnlock() }
+                }
                 }
             }
         }

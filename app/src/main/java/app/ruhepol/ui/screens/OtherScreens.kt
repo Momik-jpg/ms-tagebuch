@@ -261,7 +261,7 @@ fun OnboardingScreen(vm: AppViewModel, s: AppSettings) {
             else -> {
                 Text(stringResource(R.string.ob3_title), style = MaterialTheme.typography.headlineLarge)
                 Spacer(Modifier.height(16.dp))
-                Text(stringResource(R.string.ob3_text, "%02d:%02d".format(s.reminderHour, s.reminderMinute)), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(stringResource(R.string.ob3_text), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
         Spacer(Modifier.height(40.dp))
