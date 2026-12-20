@@ -43,6 +43,19 @@ data class Entry(
 ) {
     val date: LocalDate get() = dateTime.toLocalDate()
 
+    /** Macht widersprüchliche Angaben stimmig, bevor gespeichert wird. */
+    fun consistent(): Entry {
+        val hasHeadSym = symptoms.any { it.key == "headache" || it.key == "migraine" }
+        val h = headache?.let { if (it.acuteMed.isBlank()) it.copy(medEffect = 0) else it }
+            ?.takeIf { hasHeadSym || it.pain > 0 }
+        val syms = if (h != null && h.pain > 0 && !hasHeadSym) symptoms + SymptomEntry("headache", if (h.pain >= 7) 3 else if (h.pain >= 4) 2 else 1) else symptoms
+        return copy(
+            headache = h,
+            symptoms = syms,
+            sleepQuality = if (sleepHours <= 0f) 0 else sleepQuality,
+        )
+    }
+
     /** 0 = gut, 3 = stark belastet. Für Kalender- und Jahresfarben. */
     fun burden(): Int {
         val maxSym = symptoms.maxOfOrNull { it.intensity } ?: 0
@@ -131,6 +144,7 @@ object Catalog {
         TriggerDef("cycle", R.string.trg_cycle),
         TriggerDef("noise", R.string.trg_noise),
         TriggerDef("dehydration", R.string.trg_dehydration),
+        TriggerDef("medication", R.string.trg_medication),
     )
     val triggerByKey = triggers.associateBy { it.key }
 }

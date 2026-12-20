@@ -13,6 +13,9 @@ import kotlinx.coroutines.flow.map
 
 enum class ThemeMode { SYSTEM, LIGHT, DARK }
 
+/** Nur dafür, passende Auswahl zu zeigen (z. B. Periode). Freiwillig. */
+enum class Sex { UNSET, FEMALE, MALE, DIVERSE }
+
 /** Erinnerungszeiten über den Tag. Die Nacht-Erinnerung kommt nur, wenn das Handy gerade benutzt wird. */
 enum class ReminderSlot(val key: String, val defaultMinutes: Int) {
     MORNING("m", 7 * 60), NOON("n", 12 * 60), EVENING("e", 18 * 60), NIGHT("x", 22 * 60);
@@ -38,7 +41,12 @@ data class AppSettings(
     /** Symptome und Auslöser, die man in der Auswahl nicht sehen möchte. */
     val hiddenSymptoms: Set<String> = emptySet(),
     val hiddenTriggers: Set<String> = emptySet(),
+    val sex: Sex = Sex.UNSET,
+    /** Screenshots sind aus Datenschutzgründen standardmässig gesperrt. */
+    val allowScreenshots: Boolean = false,
 ) {
+    /** Auslöser, die für diese Person in Frage kommen. */
+    fun triggerApplies(key: String) = !(key == "cycle" && sex == Sex.MALE)
     fun isOn(slot: ReminderSlot) = slotOn[slot] ?: true
     fun minutes(slot: ReminderSlot) = slotMinutes[slot] ?: slot.defaultMinutes
 }
@@ -60,6 +68,8 @@ class SettingsStore(private val context: Context) {
         val lastAt = androidx.datastore.preferences.core.longPreferencesKey("last_at")
         val hiddenSym = androidx.datastore.preferences.core.stringSetPreferencesKey("hidden_sym")
         val hiddenTrg = androidx.datastore.preferences.core.stringSetPreferencesKey("hidden_trg")
+        val sex = stringPreferencesKey("sex")
+        val shots = booleanPreferencesKey("allow_screenshots")
         val remMissing = booleanPreferencesKey("rem_missing")
         val med = booleanPreferencesKey("med_rem")
         val medH = intPreferencesKey("med_h")
@@ -91,6 +101,8 @@ class SettingsStore(private val context: Context) {
         lastEntryAt = this[K.lastAt] ?: 0L,
         hiddenSymptoms = this[K.hiddenSym] ?: emptySet(),
         hiddenTriggers = this[K.hiddenTrg] ?: emptySet(),
+        sex = runCatching { Sex.valueOf(this[K.sex] ?: "UNSET") }.getOrDefault(Sex.UNSET),
+        allowScreenshots = this[K.shots] ?: false,
     )
 
     suspend fun update(transform: (AppSettings) -> AppSettings) {
@@ -107,6 +119,8 @@ class SettingsStore(private val context: Context) {
             p[K.lastAt] = s.lastEntryAt
             p[K.hiddenSym] = s.hiddenSymptoms
             p[K.hiddenTrg] = s.hiddenTriggers
+            p[K.sex] = s.sex.name
+            p[K.shots] = s.allowScreenshots
             p[K.remMissing] = s.reminderOnlyIfMissing
             p[K.med] = s.medReminderEnabled
             p[K.medH] = s.medReminderHour

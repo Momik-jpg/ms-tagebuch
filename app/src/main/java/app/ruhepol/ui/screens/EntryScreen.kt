@@ -168,7 +168,7 @@ fun EntryScreen(
         bottomBar = {
             Surface(color = MaterialTheme.colorScheme.background) {
                 Button(
-                    onClick = { vm.save(e) { onDone() } },
+                    onClick = { vm.save(e.consistent().let { c -> if (settings.triggerApplies("cycle")) c else c.copy(triggers = c.triggers - "cycle") }) { onDone() } },
                     modifier = Modifier.fillMaxWidth().navigationBarsPadding().imePadding().padding(horizontal = 20.dp, vertical = 12.dp).height(56.dp),
                     shape = MaterialTheme.shapes.large,
                 ) { Text(stringResource(R.string.save), style = MaterialTheme.typography.titleMedium) }
@@ -215,8 +215,11 @@ fun EntryScreen(
                         defs.forEach { d ->
                             val sel = e.symptoms.any { it.key == d.key }
                             Pill(stringResource(d.label), sel, {
-                                e = if (sel) e.copy(symptoms = e.symptoms.filterNot { it.key == d.key })
-                                else e.copy(symptoms = e.symptoms + SymptomEntry(d.key))
+                                e = if (sel) {
+                                    val rest = e.symptoms.filterNot { it.key == d.key }
+                                    // Ohne Kopfschmerz/Migräne gibt es auch keine Kopfschmerz-Details mehr
+                                    e.copy(symptoms = rest, headache = if (rest.none { it.key == "headache" || it.key == "migraine" }) null else e.headache)
+                                } else e.copy(symptoms = e.symptoms + SymptomEntry(d.key))
                                 if (!sel && (d.key == "headache" || d.key == "migraine") && settings.showHeadache) showHead = true
                             })
                         }
@@ -251,7 +254,11 @@ fun EntryScreen(
             // Kopfschmerz / Migräne
             if (settings.showHeadache) Collapsible(stringResource(R.string.q_headache), showHead, { showHead = it }) {
                 val h = e.headache ?: Headache()
-                fun upd(f: (Headache) -> Headache) { e = e.copy(headache = f(h)) }
+                fun upd(f: (Headache) -> Headache) {
+                    val nh = f(h)
+                    val hasSym = e.symptoms.any { it.key == "headache" || it.key == "migraine" }
+                    e = e.copy(headache = nh, symptoms = if (!hasSym && nh.pain > 0) e.symptoms + SymptomEntry("headache") else e.symptoms)
+                }
                 Text(stringResource(R.string.head_pain, h.pain), style = MaterialTheme.typography.bodyLarge)
                 Slider(value = h.pain.toFloat(), onValueChange = { v -> upd { it.copy(pain = v.toInt()) } }, valueRange = 0f..10f, steps = 9)
                 Text(stringResource(R.string.head_location), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(vertical = 8.dp))
@@ -282,7 +289,7 @@ fun EntryScreen(
             // Auslöser
             SectionCard(title = stringResource(R.string.q_triggers), subtitle = stringResource(R.string.q_triggers_sub)) {
                 PillFlow {
-                    Catalog.triggers.filter { it.key !in settings.hiddenTriggers || it.key in e.triggers }.forEach { t ->
+                    Catalog.triggers.filter { settings.triggerApplies(it.key) && (it.key !in settings.hiddenTriggers || it.key in e.triggers) }.forEach { t ->
                         val sel = t.key in e.triggers
                         Pill(stringResource(t.label), sel, { e = e.copy(triggers = if (sel) e.triggers - t.key else e.triggers + t.key) },
                             accent = MaterialTheme.colorScheme.secondary)
@@ -309,9 +316,15 @@ fun EntryScreen(
                 Text(stringResource(R.string.fatigue_scale), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp))
                 Spacer(Modifier.height(16.dp))
                 Text(stringResource(R.string.q_sleep, if (e.sleepHours % 1f == 0f) e.sleepHours.toInt().toString() else e.sleepHours.toString()), style = MaterialTheme.typography.bodyLarge)
-                Slider(value = e.sleepHours, onValueChange = { v -> e = e.copy(sleepHours = (v * 2).toInt() / 2f) }, valueRange = 0f..14f, steps = 27)
-                Text(stringResource(R.string.q_sleep_quality), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(vertical = 8.dp))
-                LevelSegments((1..5).map { it.toString() }, e.sleepQuality, { e = e.copy(sleepQuality = it) })
+                Slider(value = e.sleepHours, onValueChange = { v ->
+                    val hours = (v * 2).toInt() / 2f
+                    e = e.copy(sleepHours = hours, sleepQuality = if (hours <= 0f) 0 else e.sleepQuality)
+                }, valueRange = 0f..14f, steps = 27)
+                // Schlafqualität ergibt nur Sinn, wenn überhaupt geschlafen wurde
+                if (e.sleepHours > 0f) {
+                    Text(stringResource(R.string.q_sleep_quality), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(vertical = 8.dp))
+                    LevelSegments((1..5).map { it.toString() }, e.sleepQuality, { e = e.copy(sleepQuality = it) })
+                }
             }
 
             // Schub

@@ -58,7 +58,7 @@ fun CustomizeScreen(vm: AppViewModel, s: AppSettings, onMeds: () -> Unit, onBack
         }
 
         SectionCard(title = stringResource(R.string.q_triggers)) {
-            Catalog.triggers.forEach { t ->
+            Catalog.triggers.filter { s.triggerApplies(it.key) }.forEach { t ->
                 SwitchRow(stringResource(t.label), null, null, t.key !in s.hiddenTriggers) { on ->
                     vm.updateSettings { it.copy(hiddenTriggers = if (on) it.hiddenTriggers - t.key else it.hiddenTriggers + t.key) }
                 }

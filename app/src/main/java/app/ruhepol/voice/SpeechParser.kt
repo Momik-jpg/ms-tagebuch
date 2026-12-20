@@ -96,6 +96,8 @@ object SpeechParser {
         "alcohol" to listOf("alkohol", "wein ", "weisswein", "rotwein", "bier ", "alcohol", "wine", "beer", "alcool", "vin ", "vino", "birra"),
         "cycle" to listOf("periode", "menstruation", "meine tage", "regelblutung", "period", "menstrua", "règles", "ciclo", "mestru"),
         "noise" to listOf("lärm", "laut", "noise", "loud", "bruit", "rumore"),
+        "medication" to listOf("nebenwirkung", "vom medikament", "von den medikamenten", "wegen der tablette", "neues medikament",
+            "side effect", "from the medication", "effet secondaire", "effets secondaires", "effetto collaterale", "effetti collaterali"),
         "dehydration" to listOf("zu wenig getrunken", "wenig getrunken", "durst", "dehydrat", "didn't drink", "thirsty", "pas assez bu", "poco bevuto", "disidrat"),
     )
 

@@ -313,4 +313,12 @@
     <string name="set_choices_symptoms_sub">Choose what appears in the selection</string>
     <string name="choices_intro">Switch off what never applies to you. Speech input still recognises everything.</string>
     <string name="choices_reset">Show everything again</string>
+    <string name="trg_medication">Medication / side effect</string>
+    <string name="set_screenshots">Allow screenshots</string>
+    <string name="set_screenshots_sub">Off by default, so nobody can capture your data unnoticed. Screenshots end up in your gallery and possibly in a cloud.</string>
+    <string name="set_sex">Sex</string>
+    <string name="set_sex_sub">Optional. Only used to show what fits you, e.g. the menstrual cycle.</string>
+    <string name="sex_female">Female</string>
+    <string name="sex_male">Male</string>
+    <string name="sex_diverse">Diverse</string>
 </resources>

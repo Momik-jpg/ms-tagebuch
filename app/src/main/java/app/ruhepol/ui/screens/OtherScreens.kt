@@ -262,6 +262,11 @@ fun OnboardingScreen(vm: AppViewModel, s: AppSettings) {
                 Text(stringResource(R.string.ob3_title), style = MaterialTheme.typography.headlineLarge)
                 Spacer(Modifier.height(16.dp))
                 Text(stringResource(R.string.ob3_text), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Spacer(Modifier.height(28.dp))
+                Text(stringResource(R.string.set_sex), style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.set_sex_sub), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Spacer(Modifier.height(10.dp))
+                SexSelector(s.sex) { v -> vm.updateSettings { it.copy(sex = v) } }
             }
         }
         Spacer(Modifier.height(40.dp))

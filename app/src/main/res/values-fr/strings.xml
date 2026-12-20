@@ -312,4 +312,12 @@
     <string name="set_choices_symptoms_sub">Choisissez ce qui apparaît dans la sélection</string>
     <string name="choices_intro">Désactivez ce qui ne vous concerne jamais. La saisie vocale reconnaît quand même tout.</string>
     <string name="choices_reset">Tout afficher à nouveau</string>
+    <string name="trg_medication">Médicament / effet secondaire</string>
+    <string name="set_screenshots">Autoriser les captures d\'écran</string>
+    <string name="set_screenshots_sub">Désactivé par défaut pour que personne ne capture vos données à votre insu. Les captures vont dans la galerie et parfois dans un cloud.</string>
+    <string name="set_sex">Sexe</string>
+    <string name="set_sex_sub">Facultatif. Sert uniquement à afficher ce qui vous concerne, p. ex. le cycle.</string>
+    <string name="sex_female">Femme</string>
+    <string name="sex_male">Homme</string>
+    <string name="sex_diverse">Divers</string>
 </resources>

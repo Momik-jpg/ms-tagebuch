@@ -39,6 +39,7 @@ import androidx.compose.material.icons.outlined.Restore
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Spa
 import androidx.compose.material.icons.outlined.Tune
+import androidx.compose.material.icons.outlined.Screenshot
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -159,11 +160,19 @@ fun SettingsScreen(vm: AppViewModel, s: AppSettings, nav: NavController) {
         }
 
         SectionCard(title = stringResource(R.string.set_choices)) {
+            Text(stringResource(R.string.set_sex), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
+            Text(stringResource(R.string.set_sex_sub), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Spacer(Modifier.height(8.dp))
+            SexSelector(s.sex) { v -> vm.updateSettings { it.copy(sex = v) } }
+            Spacer(Modifier.height(8.dp))
             SettingRow(stringResource(R.string.set_choices_symptoms), stringResource(R.string.set_choices_symptoms_sub), Icons.Outlined.Tune, onClick = { nav.navigate(Routes.CUSTOMIZE) })
             SettingRow(stringResource(R.string.set_meds_manage), stringResource(R.string.set_meds_manage_sub), Icons.Outlined.Medication, onClick = { nav.navigate(Routes.MEDS) })
         }
 
         SectionCard(title = stringResource(R.string.set_security), subtitle = stringResource(R.string.set_security_sub)) {
+            SwitchRow(stringResource(R.string.set_screenshots), stringResource(R.string.set_screenshots_sub), Icons.Outlined.Screenshot, s.allowScreenshots) { v ->
+                vm.updateSettings { it.copy(allowScreenshots = v) }
+            }
             SwitchRow(stringResource(R.string.set_lock), stringResource(R.string.set_lock_sub), Icons.Outlined.Fingerprint, s.appLock) { v ->
                 val act = ctx.findActivity()
                 if (v) {
@@ -265,4 +274,17 @@ fun PasswordDialog(title: String, text: String, confirm: Boolean, onDismiss: () 
         confirmButton = { TextButton({ onOk(pw.toCharArray()); pw = ""; pw2 = "" }, enabled = valid) { Text(stringResource(R.string.ok)) } },
         dismissButton = { TextButton(onDismiss) { Text(stringResource(R.string.cancel)) } },
     )
+}
+
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun SexSelector(value: app.ruhepol.data.Sex, onChange: (app.ruhepol.data.Sex) -> Unit) {
+    val opts = listOf(app.ruhepol.data.Sex.FEMALE to R.string.sex_female, app.ruhepol.data.Sex.MALE to R.string.sex_male, app.ruhepol.data.Sex.DIVERSE to R.string.sex_diverse)
+    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+        opts.forEachIndexed { i, (v, l) ->
+            SegmentedButton(value == v, { onChange(if (value == v) app.ruhepol.data.Sex.UNSET else v) }, SegmentedButtonDefaults.itemShape(i, opts.size)) {
+                Text(stringResource(l), maxLines = 1)
+            }
+        }
+    }
 }

@@ -312,4 +312,12 @@
     <string name="set_choices_symptoms_sub">Wähle, was in der Auswahl erscheint</string>
     <string name="choices_intro">Schalte aus, was bei dir nie vorkommt. Die Spracheingabe erkennt trotzdem alles.</string>
     <string name="choices_reset">Wieder alles anzeigen</string>
+    <string name="trg_medication">Medikament / Nebenwirkung</string>
+    <string name="set_screenshots">Screenshots erlauben</string>
+    <string name="set_screenshots_sub">Standardmässig aus, damit niemand unbemerkt deine Daten festhält. Screenshots landen in der Galerie und eventuell in einer Cloud.</string>
+    <string name="set_sex">Geschlecht</string>
+    <string name="set_sex_sub">Freiwillig. Nur damit passende Auswahl erscheint, z. B. der Zyklus.</string>
+    <string name="sex_female">Weiblich</string>
+    <string name="sex_male">Männlich</string>
+    <string name="sex_diverse">Divers</string>
 </resources>

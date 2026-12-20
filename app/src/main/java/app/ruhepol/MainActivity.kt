@@ -72,6 +72,7 @@ class MainActivity : AppCompatActivity() {
                 if (s != null) {
                     val locked = s.appLock && !unlocked
                     LaunchedEffect(locked) { if (!locked) vm.open() }
+                    LaunchedEffect(s.allowScreenshots) { applyScreenshotPolicy(s.allowScreenshots) }
                     RuhepolRoot(
                         vm = vm,
                         settings = s,
@@ -84,6 +85,13 @@ class MainActivity : AppCompatActivity() {
                 }
             }
         }
+    }
+
+    /** Screenshots nur, wenn man es in den Einstellungen bewusst erlaubt. Die Sperre bleibt aktiv, solange die App gesperrt ist. */
+    private fun applyScreenshotPolicy(allow: Boolean) {
+        if (allow) window.clearFlags(WindowManager.LayoutParams.FLAG_SECURE)
+        else window.setFlags(WindowManager.LayoutParams.FLAG_SECURE, WindowManager.LayoutParams.FLAG_SECURE)
+        if (Build.VERSION.SDK_INT >= 33) setRecentsScreenshotEnabled(allow)
     }
 
     override fun onNewIntent(intent: Intent) {
