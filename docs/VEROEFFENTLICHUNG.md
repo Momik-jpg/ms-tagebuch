@@ -67,3 +67,10 @@ Tipp: Mit einem **Organisationskonto** (Firma/Verein mit D-U-N-S) entfällt der 
 - Swissmedic, Software als Medizinprodukt: https://www.swissmedic.ch
 - eHealth Suisse, Leitfaden App-Entwickler: https://www.e-health-suisse.ch/upload/documents/Leitfaden_App_Entwickler.pdf
 - OWASP Mobile Security: https://cheatsheetseries.owasp.org/cheatsheets/Mobile_Application_Security_Cheat_Sheet.html
+
+## Testversion als Update
+
+Die Testversion (`app.ruhepol.debug`) wird in GitHub Actions mit einem festen Testschlüssel signiert.
+Er liegt nur als GitHub-Secret vor (`RUHEPOL_TEST_KEYSTORE_B64`, `RUHEPOL_TEST_KEYSTORE_PASSWORD`), nie im Repo.
+Die Versionsnummer steigt mit jedem Build, darum installiert sich jede neue Testversion als Update.
+Für den Play Store wird ein eigener, separater Schlüssel verwendet.
