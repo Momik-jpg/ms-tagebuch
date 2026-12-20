@@ -4,7 +4,7 @@ FR_PRIV = """Dernière mise à jour : décembre 2026
 Ruhepol enregistre tout ce que vous saisissez uniquement sur cet appareil, de façon chiffrée. L'app n'a pas d'autorisation Internet, pas de compte, pas de publicité, pas de pistage ni d'outils d'analyse ou de rapports de plantage. L'éditeur de l'app n'a aucun accès à vos données.
 
 2. Responsable
-[Nom, adresse et e-mail de l'éditeur. À compléter avant la publication.]
+Momik, Aarau, Suisse – momik69420@gmail.com
 Comme les données ne quittent jamais votre appareil, vous seul·e décidez de leur usage.
 
 3. Quelles données
@@ -44,7 +44,7 @@ IT_PRIV = """Ultimo aggiornamento: dicembre 2026
 Ruhepol salva tutto ciò che inserisci solo su questo dispositivo, in forma cifrata. L'app non ha autorizzazione Internet, account, pubblicità, tracciamento né strumenti di analisi o segnalazione di arresti anomali. L'editore dell'app non ha accesso ai tuoi dati.
 
 2. Titolare
-[Nome, indirizzo ed e-mail dell'editore. Da completare prima della pubblicazione.]
+Momik, Aarau, Svizzera – momik69420@gmail.com
 Poiché i dati non lasciano mai il tuo dispositivo, decidi solo tu cosa farne.
 
 3. Quali dati

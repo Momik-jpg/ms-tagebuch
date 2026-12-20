@@ -90,7 +90,7 @@ EN = {
 Ruhepol stores everything you enter only on this device, encrypted. The app has no internet permission, no user account, no advertising, no tracking and no analytics or crash reporting tools. The publisher of the app has no access to your data.
 
 2. Controller
-[Name, address and e-mail of the publisher. Fill in before publishing.]
+Momik, Aarau, Switzerland – momik69420@gmail.com
 Because the data never leaves your device, you alone decide what happens to it.
 
 3. Which data
@@ -218,7 +218,7 @@ DE = {
 Ruhepol speichert alles, was du eingibst, ausschliesslich verschlüsselt auf diesem Gerät. Die App hat keine Internet-Berechtigung, kein Benutzerkonto, keine Werbung, kein Tracking und keine Analyse- oder Absturzmelde-Dienste. Der Herausgeber der App hat keinen Zugriff auf deine Daten.
 
 2. Verantwortlich
-[Name, Adresse und E-Mail des Herausgebers. Vor der Veröffentlichung eintragen.]
+Momik, Aarau, Schweiz – momik69420@gmail.com
 Da die Daten dein Gerät nie verlassen, entscheidest allein du, was mit ihnen geschieht.
 
 3. Welche Daten
