@@ -160,10 +160,19 @@ fun EntryScreen(
     val micPermission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         if (granted) voice.start { applyVoice(it) }
     }
+    // Vor der Mikrofon-Berechtigung erklären, wofür sie dient (Google-Play-Regel für Gesundheits-Apps)
+    var micInfo by remember { mutableStateOf(false) }
     fun startVoiceInput() {
         if (ContextCompat.checkSelfPermission(ctx, Manifest.permission.RECORD_AUDIO) == PackageManager.PERMISSION_GRANTED) voice.start { applyVoice(it) }
-        else micPermission.launch(Manifest.permission.RECORD_AUDIO)
+        else micInfo = true
     }
+    if (micInfo) AlertDialog(
+        onDismissRequest = { micInfo = false },
+        title = { Text(stringResource(R.string.mic_info_title)) },
+        text = { Text(stringResource(R.string.mic_info_text)) },
+        confirmButton = { TextButton({ micInfo = false; micPermission.launch(Manifest.permission.RECORD_AUDIO) }) { Text(stringResource(R.string.next)) } },
+        dismissButton = { TextButton({ micInfo = false }) { Text(stringResource(R.string.cancel)) } },
+    )
     LaunchedEffect(startVoice) { if (startVoice && voice.available) startVoiceInput() }
 
     val burden = LocalBurden.current

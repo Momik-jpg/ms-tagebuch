@@ -36,8 +36,14 @@ jobs:
         run: ./gradlew --no-daemon testDebugUnitTest
       - name: Build debug APK
         run: ./gradlew --no-daemon assembleDebug
-      - name: Build release (R8 check, unsigned)
-        run: ./gradlew --no-daemon assembleRelease
+      - name: Build release APK + Play bundle (AAB)
+        # Für Google Play: mit dem Upload-Schlüssel signiert (Play App Signing verwaltet den eigentlichen App-Schlüssel)
+        run: |
+          if [ -n "$RUHEPOL_TEST_KEYSTORE" ]; then
+            export RUHEPOL_KEYSTORE="$RUHEPOL_TEST_KEYSTORE" RUHEPOL_KEYSTORE_PASSWORD="$RUHEPOL_TEST_KEYSTORE_PASSWORD" \
+                   RUHEPOL_KEY_ALIAS=ruhepoltest RUHEPOL_KEY_PASSWORD="$RUHEPOL_TEST_KEYSTORE_PASSWORD"
+          fi
+          ./gradlew --no-daemon assembleRelease bundleRelease
       - name: Verify no INTERNET permission
         run: |
           AAPT=$(ls $ANDROID_HOME/build-tools/*/aapt2 | tail -1)
@@ -53,8 +59,9 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           cp app/build/outputs/apk/debug/app-debug.apk Ruhepol-test.apk
+          cp app/build/outputs/bundle/release/app-release.aab Ruhepol-play.aab
           gh release delete test-build --yes --cleanup-tag || true
-          gh release create test-build Ruhepol-test.apk --prerelease \
+          gh release create test-build Ruhepol-test.apk Ruhepol-play.aab --prerelease \
             --target "${{ github.event.pull_request.head.sha || github.sha }}" \
             --title "Ruhepol Testversion" \
             --notes "Testversion zum Ausprobieren. (c) Momik – proprietäre Lizenz, Weitergabe verboten. Offizielle Quelle: https://github.com/Momik-jpg/ms-tagebuch"

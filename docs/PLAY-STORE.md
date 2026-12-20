@@ -1,0 +1,57 @@
+# Google Play: Texte und Antworten für die Play Console
+
+## Store-Eintrag (Deutsch)
+
+**App-Name (max. 30):** Ruhepol – MS & Migräne Tagebuch
+
+**Kurzbeschreibung (max. 80):** Symptome, Kopfschmerzen und Medikamente ruhig festhalten. Offline & verschlüsselt.
+
+**Beschreibung:**
+Ruhepol ist ein ruhiges, einfaches Tagebuch für Menschen mit Multipler Sklerose, Migräne oder Epilepsie.
+
+• Antippen statt tippen: Befinden, Symptome, Stärke und Seite in Sekunden
+• Kopfschmerz- und Migräne-Tagebuch mit Schmerzstärke, Dauer, Aura und Akutmedikament
+• Regelmässige Medikamente zählen automatisch, nur Ausgelassenes antippen
+• Liste der in der Schweiz üblichen MS-, Migräne- und Epilepsie-Medikamente
+• Kalender, Jahresübersicht und Auswertung
+• Export als PDF, Word, Excel und CSV für die Sprechstunde
+• Erinnerungen um 7, 12 und 18 Uhr
+• Hell, dunkel, hoher Kontrast, grosse Schrift
+• Optionale Spracheingabe
+
+Datenschutz: Keine Internet-Berechtigung, kein Konto, keine Werbung, kein Tracking. Alle Daten bleiben verschlüsselt (AES-256) auf deinem Handy.
+
+Ruhepol ist kein Medizinprodukt und stellt keine Diagnosen, behandelt, heilt oder verhindert keine Krankheit. Besprich Beschwerden immer mit deiner Ärztin oder deinem Arzt.
+
+## Store listing (English)
+
+**Name:** Ruhepol – MS & Migraine Diary
+**Short:** Track symptoms, headaches and medication calmly. Offline & encrypted.
+**Disclaimer (required):** Ruhepol is not a medical device and does not diagnose, treat, cure, or prevent any medical condition. Always consult a healthcare professional.
+
+## Datensicherheit (Data safety)
+
+- Erhebt die App Nutzerdaten? **Nein** (keine Daten verlassen das Gerät, keine INTERNET-Berechtigung).
+- Werden Daten geteilt? **Nein**.
+- Verschlüsselung bei der Übertragung: nicht zutreffend (keine Übertragung).
+- Löschung: In der App unter Einstellungen → Daten → Alle Daten löschen.
+
+## Gesundheits-Apps-Erklärung (Health apps declaration)
+
+Ehrlich auswählen, z. B. *Medizinisch → Krankheits- und Symptommanagement* und *Medikamentenverwaltung*.
+Achtung: Medizinische Apps verlangen bei Google ein **Organisationskonto** (mit D-U-N-S-Nummer).
+
+## Berechtigungen
+
+- `RECORD_AUDIO`: nur für die optionale Spracheingabe; Hinweis-Dialog vor der Abfrage ist eingebaut.
+- `POST_NOTIFICATIONS`, `RECEIVE_BOOT_COMPLETED`: Erinnerungen.
+- `USE_BIOMETRIC`: App-Sperre.
+
+## Inhaltsbewertung (IARC)
+
+Kategorie Gesundheit/Referenz, keine Gewalt, keine Nutzerinteraktion, kein Teilen des Standorts, keine Käufe → erwartet: ab 0 / PEGI 3.
+
+## Build
+
+`Ruhepol-play.aab` aus dem GitHub-Release *test-build* hochladen. Signiert mit dem Upload-Schlüssel (GitHub-Secret);
+in der Play Console **Play App Signing** aktiviert lassen.

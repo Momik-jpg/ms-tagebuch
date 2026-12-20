@@ -103,7 +103,7 @@ Your explicit consent (Art. 6 para. 7 FADP, Art. 9 para. 2 let. a GDPR), which y
 • Database encrypted with AES-256 (SQLCipher).
 • The key is generated randomly and protected by the Android Keystore (hardware-backed where available).
 • No automatic cloud backup by Android.
-• Screenshots and previews in the app switcher are blocked.
+• Screenshots and previews in the app switcher are blocked by default (can be allowed in the settings).
 • Optional app lock with fingerprint, face or device PIN.
 • Reminders never show health information.
 
@@ -231,7 +231,7 @@ Deine ausdrückliche Einwilligung (Art. 6 Abs. 7 DSG, Art. 9 Abs. 2 lit. a DSGVO
 • Datenbank mit AES-256 verschlüsselt (SQLCipher).
 • Der Schlüssel wird zufällig erzeugt und durch den Android Keystore geschützt (wo vorhanden hardwaregestützt).
 • Keine automatische Cloud-Sicherung durch Android.
-• Bildschirmfotos und die Vorschau im App-Wechsler sind blockiert.
+• Bildschirmfotos und die Vorschau im App-Wechsler sind standardmässig blockiert (in den Einstellungen erlaubbar).
 • Optionale App-Sperre mit Fingerabdruck, Gesicht oder Geräte-PIN.
 • Erinnerungen zeigen nie Gesundheitsinformationen an.
 

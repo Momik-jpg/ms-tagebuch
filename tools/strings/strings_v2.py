@@ -237,3 +237,12 @@ _r5 = {
   "plan_title":"Piano farmaci (regolari, contati come presi):", "plan_none_missed":"Nessun farmaco regolare saltato.", "plan_missed":"Saltati:"},
 }
 EN2.update(_r5["EN"]); DE2.update(_r5["DE"]); FR2.update(_r5["FR"]); IT2.update(_r5["IT"])
+
+# Runde 6: Mikrofon-Hinweis vor der Berechtigung
+_r6 = {
+ "EN": {"mic_info_title":"Microphone for voice input", "mic_info_text":"Ruhepol uses the microphone only while you speak, to turn your words into text for your diary. No audio is stored. The recognised text stays encrypted on your phone. You can always enter everything by tapping instead."},
+ "DE": {"mic_info_title":"Mikrofon für die Spracheingabe", "mic_info_text":"Ruhepol nutzt das Mikrofon nur, solange du sprichst, um deine Worte als Text ins Tagebuch zu übernehmen. Es wird kein Ton gespeichert. Der erkannte Text bleibt verschlüsselt auf deinem Handy. Du kannst alles auch einfach antippen."},
+ "FR": {"mic_info_title":"Micro pour la saisie vocale", "mic_info_text":"Ruhepol utilise le micro uniquement pendant que vous parlez, pour transformer vos mots en texte dans votre journal. Aucun son n'est enregistré. Le texte reconnu reste chiffré sur votre téléphone. Vous pouvez aussi tout saisir en touchant."},
+ "IT": {"mic_info_title":"Microfono per la dettatura", "mic_info_text":"Ruhepol usa il microfono solo mentre parli, per trasformare le tue parole in testo nel diario. Nessun audio viene salvato. Il testo riconosciuto resta cifrato sul telefono. Puoi anche inserire tutto toccando."},
+}
+EN2.update(_r6["EN"]); DE2.update(_r6["DE"]); FR2.update(_r6["FR"]); IT2.update(_r6["IT"])

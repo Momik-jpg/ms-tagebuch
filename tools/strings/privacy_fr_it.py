@@ -17,7 +17,7 @@ Votre consentement explicite (art. 6 al. 7 LPD, art. 9 al. 2 let. a RGPD), donn�
 • Base de données chiffrée en AES-256 (SQLCipher).
 • Clé générée aléatoirement et protégée par l'Android Keystore (matériel si disponible).
 • Pas de sauvegarde cloud automatique par Android.
-• Captures d'écran et aperçus bloqués.
+• Captures d'écran et aperçus bloqués par défaut (autorisables dans les réglages).
 • Verrouillage optionnel par empreinte, visage ou code.
 • Les rappels n'affichent jamais d'informations de santé.
 
@@ -57,7 +57,7 @@ Il tuo consenso esplicito (art. 6 cpv. 7 LPD, art. 9 par. 2 lett. a GDPR), dato 
 • Database cifrato con AES-256 (SQLCipher).
 • Chiave generata casualmente e protetta dall'Android Keystore (hardware se disponibile).
 • Nessun backup automatico nel cloud da parte di Android.
-• Screenshot e anteprime bloccati.
+• Screenshot e anteprime bloccati di default (consentibili nelle impostazioni).
 • Blocco opzionale con impronta, volto o PIN.
 • I promemoria non mostrano mai informazioni sanitarie.
 
