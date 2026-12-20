@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -35,3 +35,14 @@ jobs:
         with:
           name: ruhepol-debug-apk
           path: app/build/outputs/apk/debug/app-debug.apk
+      - name: Publish test APK as pre-release (direct download)
+        if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp app/build/outputs/apk/debug/app-debug.apk Ruhepol-test.apk
+          gh release delete test-build --yes --cleanup-tag || true
+          gh release create test-build Ruhepol-test.apk --prerelease \
+            --target "${{ github.event.pull_request.head.sha || github.sha }}" \
+            --title "Ruhepol Testversion" \
+            --notes "Testversion zum Ausprobieren. (c) Momik – proprietäre Lizenz, Weitergabe verboten. Offizielle Quelle: https://github.com/Momik-jpg/ms-tagebuch"
