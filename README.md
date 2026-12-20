@@ -1,5 +1,9 @@
 # Ruhepol – MS- und Migräne-Tagebuch für Android
 
+> **© 2026 Momik · Alle Rechte vorbehalten · Proprietäre Lizenz, siehe [LICENSE](LICENSE).**
+> Weitergabe, Veröffentlichung veränderter Fassungen und jede kommerzielle Nutzung sind verboten.
+> Teilen nur über den offiziellen Link: **https://github.com/Momik-jpg/ms-tagebuch**
+
 Ein ruhiges, sehr einfach bedienbares Symptomtagebuch für Menschen mit Multipler Sklerose
 und/oder Migräne. Alle Daten bleiben **verschlüsselt auf dem Handy**. Die App hat keine
 Internet-Berechtigung.
