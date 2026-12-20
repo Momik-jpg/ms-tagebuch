@@ -1,5 +1,16 @@
 package app.ruhepol.ui.screens
 
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.rounded.DeleteOutline
+import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.remember
+import app.ruhepol.data.DrugFreq
+import app.ruhepol.ui.components.Pill
+import app.ruhepol.ui.components.PillFlow
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -32,7 +43,49 @@ fun MsDrug.toMedication(ctx: android.content.Context) = Medication(
     name = name,
     dose = listOf(dose, ctx.getString(form.label)).filter { it.isNotBlank() }.joinToString(" · "),
     schedule = ctx.getString(freq.label),
+    amount = "1",
 )
+
+private val AMOUNTS = listOf("½", "1", "1½", "2", "3", "4")
+private val COMMON_FREQ = listOf(DrugFreq.DAILY, DrugFreq.TWICE_DAILY, DrugFreq.THREE_DAILY, DrugFreq.WEEKLY, DrugFreq.AS_NEEDED)
+
+/**
+ * Ein Medikament anlegen oder ändern: Menge pro Einnahme und Häufigkeit per Antippen,
+ * Stärke und Zeitpunkt bei Bedarf als Text. Scrollt auf kleinen Bildschirmen.
+ */
+@Composable
+fun MedEditDialog(m: Medication, onSave: (Medication) -> Unit, onDelete: (() -> Unit)?, onDismiss: () -> Unit) {
+    var name by remember(m) { mutableStateOf(m.name) }
+    var dose by remember(m) { mutableStateOf(m.dose) }
+    var sched by remember(m) { mutableStateOf(m.schedule) }
+    var amount by remember(m) { mutableStateOf(m.amount) }
+    val freqLabels = COMMON_FREQ.map { stringResource(it.label) }
+    AlertDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(if (m.id == 0L) R.string.meds_add else R.string.meds_edit)) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                OutlinedTextField(name, { name = it }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.meds_name)) }, singleLine = true)
+                Text(stringResource(R.string.meds_amount), style = MaterialTheme.typography.titleSmall)
+                PillFlow { AMOUNTS.forEach { a -> Pill(a, amount == a, { amount = if (amount == a) "" else a }) } }
+                OutlinedTextField(dose, { dose = it }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.meds_dose)) }, singleLine = true)
+                Text(stringResource(R.string.meds_how_often), style = MaterialTheme.typography.titleSmall)
+                PillFlow { freqLabels.forEach { f -> Pill(f, sched == f, { sched = if (sched == f) "" else f }) } }
+                OutlinedTextField(sched, { sched = it }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.meds_schedule)) }, singleLine = true)
+                if (onDelete != null) TextButton(onDelete) {
+                    Icon(Icons.Rounded.DeleteOutline, null, tint = MaterialTheme.colorScheme.error); Spacer(Modifier.width(6.dp))
+                    Text(stringResource(R.string.meds_remove), color = MaterialTheme.colorScheme.error)
+                }
+            }
+        },
+        confirmButton = {
+            TextButton({ onSave(m.copy(name = name.trim(), dose = dose.trim(), schedule = sched.trim(), amount = amount)) }, enabled = name.isNotBlank()) {
+                Text(stringResource(R.string.save))
+            }
+        },
+        dismissButton = { TextButton(onDismiss) { Text(stringResource(R.string.cancel)) } },
+    )
+}
 
 /** Alphabetische Liste mit Suche. Ausgewählte Medikamente sind abgehakt. */
 @Composable

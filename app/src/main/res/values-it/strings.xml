@@ -120,7 +120,7 @@
     <string name="meds_add">Aggiungi farmaco</string>
     <string name="meds_edit">Modifica farmaco</string>
     <string name="meds_name">Nome</string>
-    <string name="meds_dose">Dose (es. 20 mg)</string>
+    <string name="meds_dose">Dosaggio (ad es. 250 mg)</string>
     <string name="meds_schedule">Quando (es. al mattino)</string>
     <string name="meds_empty">Nessun farmaco registrato.</string>
     <string name="meds_intro">Aggiungi qui i tuoi farmaci abituali. In ogni voce potrai spuntarli con un tocco.</string>
@@ -377,4 +377,18 @@
     <string name="purpose_migraine_acute">attacco di mal di testa</string>
     <string name="purpose_migraine_prevent">prevenzione emicrania</string>
     <string name="purpose_supplement">integratore</string>
+    <string name="voice_small">Parla</string>
+    <string name="today_add">Nuova voce</string>
+    <string name="today_add_sub">Tocca ciò che vale, fatto in meno di un minuto</string>
+    <string name="meds_none_yet">Ancora nessun farmaco. Aggiungili una volta, poi spuntali qui.</string>
+    <string name="meds_edit_list">Aggiungi o modifica farmaci</string>
+    <string name="meds_amount">Quanto per assunzione</string>
+    <string name="meds_how_often">Quanto spesso</string>
+    <string name="meds_remove">Rimuovi farmaco</string>
+    <string name="off">Disattivato</string>
+    <string name="set_appearance_sum">Tema, dimensione testo, contrasto</string>
+    <string name="set_choices_sum">Sintomi, fattori scatenanti, farmaci, su di te</string>
+    <string name="set_security_sum">Blocco app, screenshot</string>
+    <string name="set_data_sum">Esportazione, backup, eliminazione</string>
+    <string name="set_legal_sum">Privacy, licenza, versione</string>
 </resources>

@@ -113,6 +113,7 @@ fun EntryScreen(
     startVoice: Boolean,
     focusHeadache: Boolean,
     onDone: () -> Unit,
+    onEditMeds: () -> Unit = {},
 ) {
     val ctx = LocalContext.current
     val initial = remember(id) {
@@ -123,7 +124,11 @@ fun EntryScreen(
                 symptoms = if (focusHeadache) listOf(SymptomEntry("headache", 2)) else emptyList())
         }
     }
-    var e by remember(id) { mutableStateOf(initial) }
+    var e by remember(id) { mutableStateOf(vm.drafts.remove(id) ?: initial) }
+    var finished by remember { mutableStateOf(false) }
+    val leave: () -> Unit = { finished = true; onDone() }
+    DisposableEffect(id) { onDispose { if (!finished) vm.drafts[id] = e } }
+    androidx.activity.compose.BackHandler { leave() }
     var showHead by rememberSaveable { mutableStateOf(focusHeadache || initial.headache != null) }
     var showMore by rememberSaveable { mutableStateOf(initial.sleepHours > 0 || initial.fatigue > 0) }
     var pickDate by remember { mutableStateOf(false) }
@@ -170,9 +175,9 @@ fun EntryScreen(
         topBar = {
             TopAppBar(
                 title = { Text(stringResource(if (id == 0L) R.string.entry_new else R.string.entry_edit)) },
-                navigationIcon = { IconButton(onClick = onDone) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.back)) } },
+                navigationIcon = { IconButton(onClick = leave) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.back)) } },
                 actions = {
-                    if (id != 0L) IconButton(onClick = { vm.delete(e); onDone() }) { Icon(Icons.Rounded.DeleteOutline, stringResource(R.string.delete)) }
+                    if (id != 0L) IconButton(onClick = { vm.delete(e); leave() }) { Icon(Icons.Rounded.DeleteOutline, stringResource(R.string.delete)) }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
             )
@@ -180,7 +185,7 @@ fun EntryScreen(
         bottomBar = {
             Surface(color = MaterialTheme.colorScheme.background) {
                 Button(
-                    onClick = { vm.save(e.consistent().let { c -> if (settings.triggerApplies("cycle")) c else c.copy(triggers = c.triggers - "cycle") }) { onDone() } },
+                    onClick = { vm.save(e.consistent().let { c -> if (settings.triggerApplies("cycle")) c else c.copy(triggers = c.triggers - "cycle") }) { leave() } },
                     modifier = Modifier.fillMaxWidth().navigationBarsPadding().imePadding().padding(horizontal = 20.dp, vertical = 12.dp).height(56.dp),
                     shape = MaterialTheme.shapes.large,
                 ) { Text(stringResource(R.string.save), style = MaterialTheme.typography.titleMedium) }
@@ -192,17 +197,18 @@ fun EntryScreen(
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             // Datum & Zeit
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            PillFlow {
                 Pill(e.date.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)), false, { pickDate = true }, leading = Icons.Rounded.CalendarToday)
                 Pill(e.dateTime.format(DateTimeFormatter.ofPattern("HH:mm")), false, { pickTime = true }, leading = Icons.Rounded.Schedule)
+                // Sprechen ist nur ein Zusatz: Antippen bleibt der Hauptweg
+                if (voice.available && !voice.listening) Pill(stringResource(R.string.voice_small), false, ::startVoiceInput, leading = Icons.Rounded.Mic)
             }
 
-            // 1. Sprechen: der einfachste Weg
-            if (voice.available) VoiceHero(voice, onStart = ::startVoiceInput, recognized = recognized)
+            if (voice.listening || recognized != null || voice.error != null) VoiceHero(voice, onStart = ::startVoiceInput, recognized = recognized)
 
-            // 2. Was erkannt wurde – antippen zum Entfernen
+            // Nach dem Sprechen: was erkannt wurde – antippen zum Entfernen
             val summaryLabels = summaryItems(e) { e = it }
-            Summary(summaryLabels)
+            if (recognized != null && !voice.listening) Summary(summaryLabels)
             val heard = stringResource(R.string.readback_prefix)
             val nothing = stringResource(R.string.voice_nothing)
             LaunchedEffect(speakNow) {
@@ -213,14 +219,6 @@ fun EntryScreen(
             SectionCard(title = stringResource(R.string.q_wellbeing)) {
                 MoodSelector(e.wellbeing, { e = e.copy(wellbeing = it) })
             }
-
-            // 4. Alles andere nur auf Wunsch
-            TextButton(onClick = { showDetails = !showDetails }, modifier = Modifier.fillMaxWidth()) {
-                Icon(if (showDetails) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore, null)
-                Spacer(Modifier.width(8.dp))
-                Text(stringResource(if (showDetails) R.string.details_hide else R.string.details_show), style = MaterialTheme.typography.titleSmall)
-            }
-            AnimatedVisibility(showDetails) { Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
 
             // Symptome
             SectionCard(title = stringResource(R.string.q_symptoms), subtitle = stringResource(R.string.q_symptoms_sub)) {
@@ -258,7 +256,7 @@ fun EntryScreen(
                     if (def?.hasSide == true) {
                         Spacer(Modifier.height(8.dp))
                         val sides = listOf(Side.LEFT to R.string.side_left, Side.RIGHT to R.string.side_right, Side.BOTH to R.string.side_both)
-                        Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        PillFlow {
                             sides.forEach { (side, label) ->
                                 Pill(stringResource(label), s.side == side, {
                                     e = e.copy(symptoms = e.symptoms.map { if (it.key == s.key) it.copy(side = if (it.side == side) Side.NONE else side) else it })
@@ -269,8 +267,8 @@ fun EntryScreen(
                 }
             }
 
-            // Kopfschmerz / Migräne
-            if (settings.showHeadache) Collapsible(stringResource(R.string.q_headache), showHead, { showHead = it }) {
+            // Kopfschmerz / Migräne: nur wenn ausgewählt
+            if (settings.showHeadache && e.symptoms.any { it.key == "headache" || it.key == "migraine" }) Collapsible(stringResource(R.string.q_headache), showHead, { showHead = it }) {
                 val h = e.headache ?: Headache()
                 fun upd(f: (Headache) -> Headache) {
                     val nh = f(h)
@@ -309,6 +307,14 @@ fun EntryScreen(
                 }
             }
 
+            // Alles andere nur auf Wunsch
+            TextButton(onClick = { showDetails = !showDetails }, modifier = Modifier.fillMaxWidth()) {
+                Icon(if (showDetails) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore, null)
+                Spacer(Modifier.width(8.dp))
+                Text(stringResource(if (showDetails) R.string.details_hide else R.string.details_show), style = MaterialTheme.typography.titleSmall)
+            }
+            AnimatedVisibility(showDetails) { Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+
             // Auslöser
             SectionCard(title = stringResource(R.string.q_triggers), subtitle = stringResource(R.string.q_triggers_sub)) {
                 PillFlow {
@@ -322,7 +328,8 @@ fun EntryScreen(
 
             // Medikamente
             val activeMeds = meds.filter { it.active }
-            if (activeMeds.isNotEmpty()) SectionCard(title = stringResource(R.string.q_meds)) {
+            SectionCard(title = stringResource(R.string.q_meds)) {
+                if (activeMeds.isEmpty()) Text(stringResource(R.string.meds_none_yet), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 PillFlow {
                     activeMeds.forEach { m ->
                         val label = listOf(m.name, m.dose).filter { it.isNotBlank() }.joinToString(" ")
@@ -330,6 +337,7 @@ fun EntryScreen(
                         Pill(label, sel, { e = e.copy(medsTaken = if (sel) e.medsTaken - label else e.medsTaken + label) }, accent = MaterialTheme.colorScheme.tertiary)
                     }
                 }
+                TextButton(onClick = onEditMeds) { Text(stringResource(R.string.meds_edit_list)) }
             }
 
             // Schlaf & Energie

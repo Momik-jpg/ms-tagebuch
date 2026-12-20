@@ -72,7 +72,15 @@ data class Medication(
     val dose: String = "",
     val schedule: String = "",
     val active: Boolean = true,
-)
+    /** Wie viel pro Einnahme, z. B. "1" oder "½" (Stück/Spritze). */
+    val amount: String = "",
+) {
+    /** Kurzbeschreibung für Listen: "1 × 250 mg · 2× täglich". */
+    fun summary(): String = listOf(
+        listOf(amount.takeIf { it.isNotBlank() }?.let { "$it ×" }, dose.ifBlank { null }).filterNotNull().joinToString(" "),
+        schedule,
+    ).filter { it.isNotBlank() }.joinToString(" · ")
+}
 
 enum class SymptomCategory(@StringRes val label: Int) {
     SENSATION(R.string.cat_sensation),

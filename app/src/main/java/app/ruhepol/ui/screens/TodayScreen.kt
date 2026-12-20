@@ -6,6 +6,8 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
@@ -75,28 +77,28 @@ fun TodayScreen(entries: List<Entry>, settings: AppSettings, nav: NavController)
                 Text(greeting, style = MaterialTheme.typography.headlineLarge, color = MaterialTheme.colorScheme.onBackground)
             }
         }
-        // Ein grosser Knopf: einfach erzählen
+        // Ein grosser Knopf: Eintrag machen (antippen)
         item {
             Surface(
-                onClick = { nav.navigate(Routes.entry(voice = true)) },
+                onClick = { nav.navigate(Routes.entry()) },
                 shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.primary,
                 contentColor = MaterialTheme.colorScheme.onPrimary, modifier = Modifier.fillMaxWidth(),
             ) {
-                Row(Modifier.padding(horizontal = 24.dp, vertical = 28.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Box(Modifier.size(64.dp).clip(CircleShape).background(MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.16f)), contentAlignment = Alignment.Center) {
-                        Icon(Icons.Rounded.Mic, null, Modifier.size(34.dp))
+                Row(Modifier.padding(horizontal = 20.dp, vertical = 24.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Box(Modifier.size(56.dp).clip(CircleShape).background(MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.16f)), contentAlignment = Alignment.Center) {
+                        Icon(Icons.Rounded.EditNote, null, Modifier.size(34.dp))
                     }
                     Spacer(Modifier.width(18.dp))
                     Column {
-                        Text(stringResource(R.string.today_speak), style = MaterialTheme.typography.titleLarge)
-                        Text(stringResource(R.string.today_speak_sub), style = MaterialTheme.typography.bodyMedium)
+                        Text(stringResource(R.string.today_add), style = MaterialTheme.typography.titleLarge)
+                        Text(stringResource(R.string.today_add_sub), style = MaterialTheme.typography.bodyMedium)
                     }
                 }
             }
         }
         item {
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                SmallAction(Modifier.weight(1f), Icons.Rounded.EditNote, stringResource(R.string.action_write)) { nav.navigate(Routes.entry()) }
+                SmallAction(Modifier.weight(1f), Icons.Rounded.Mic, stringResource(R.string.voice_small)) { nav.navigate(Routes.entry(voice = true)) }
                 if (settings.showHeadache) SmallAction(Modifier.weight(1f), Icons.Rounded.Bolt, stringResource(R.string.action_attack_short)) { nav.navigate(Routes.entry(head = true)) }
             }
         }
@@ -132,17 +134,18 @@ private fun WeekStrip(entries: List<Entry>, nav: NavController) {
     val byDay = remember(entries) { entries.groupBy { it.date }.mapValues { (_, v) -> v.maxOf { it.burden() } } }
     val locale = Locale.getDefault()
     SectionCard(title = stringResource(R.string.last_7_days)) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+        // Jede Spalte teilt sich die Breite: kein Überlauf auf schmalen Handys
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
             (6 downTo 0).forEach { back ->
                 val d = today.minusDays(back.toLong())
                 Column(
-                    Modifier.clip(RoundedCornerShape(12.dp)).clickable { nav.navigate(Routes.day(d.toString())) }.padding(4.dp),
+                    Modifier.weight(1f).clip(RoundedCornerShape(12.dp)).clickable { nav.navigate(Routes.day(d.toString())) }.padding(4.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     Text(d.dayOfWeek.getDisplayName(TextStyle.NARROW, locale), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     Spacer(Modifier.height(6.dp))
-                    Box(Modifier.size(32.dp).clip(RoundedCornerShape(10.dp)).background(burden.of(byDay[d])), contentAlignment = Alignment.Center) {
-                        Text(d.dayOfMonth.toString(), style = MaterialTheme.typography.labelSmall, textAlign = TextAlign.Center,
+                    Box(Modifier.widthIn(max = 36.dp).fillMaxWidth().aspectRatio(1f).clip(RoundedCornerShape(10.dp)).background(burden.of(byDay[d])), contentAlignment = Alignment.Center) {
+                        Text(d.dayOfMonth.toString(), style = MaterialTheme.typography.labelSmall, textAlign = TextAlign.Center, maxLines = 1, softWrap = false,
                             color = MaterialTheme.colorScheme.onSurface.copy(alpha = if (d == today) 1f else 0.7f))
                     }
                 }

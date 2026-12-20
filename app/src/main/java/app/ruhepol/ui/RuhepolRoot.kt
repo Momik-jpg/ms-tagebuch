@@ -63,6 +63,8 @@ object Routes {
     const val MEDS = "meds"
     const val EXPORT = "export"
     const val CUSTOMIZE = "customize"
+    const val SETTINGS_SECTION = "settings/{section}"
+    fun settings(section: String) = "settings/$section"
     fun entry(id: Long = 0, date: String = "", mood: Int = 0, voice: Boolean = false, head: Boolean = false) =
         "entry?id=$id&date=$date&mood=$mood&voice=$voice&head=$head"
     fun day(date: String) = "day/$date"
@@ -142,6 +144,9 @@ fun RuhepolRoot(vm: AppViewModel, settings: AppSettings, locked: Boolean, onUnlo
                 composable(Routes.CALENDAR) { CalendarScreen(entries, nav) }
                 composable(Routes.INSIGHTS) { InsightsScreen(entries) { nav.popBackStack() } }
                 composable(Routes.SETTINGS) { SettingsScreen(vm, settings, nav) }
+                composable(Routes.SETTINGS_SECTION, arguments = listOf(navArgument("section") { type = NavType.StringType })) { b ->
+                    SettingsScreen(vm, settings, nav, b.arguments?.getString("section"))
+                }
                 composable(
                     Routes.ENTRY,
                     arguments = listOf(
@@ -158,6 +163,7 @@ fun RuhepolRoot(vm: AppViewModel, settings: AppSettings, locked: Boolean, onUnlo
                         id = a.getLong("id"), date = a.getString("date").orEmpty(), mood = a.getInt("mood"),
                         startVoice = a.getBoolean("voice"), focusHeadache = a.getBoolean("head"),
                         onDone = { nav.popBackStack() },
+                        onEditMeds = { nav.navigate(Routes.MEDS) },
                     )
                 }
                 composable(Routes.DAY, arguments = listOf(navArgument("date") { type = NavType.StringType })) { b ->

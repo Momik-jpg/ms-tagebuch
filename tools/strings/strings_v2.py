@@ -174,3 +174,32 @@ _new = {
   "purpose_pain":"dolore neuropatico","purpose_bladder":"vescica","purpose_migraine_acute":"attacco di mal di testa","purpose_migraine_prevent":"prevenzione emicrania","purpose_supplement":"integratore"},
 }
 EN2.update(_new["EN"]); DE2.update(_new["DE"]); FR2.update(_new["FR"]); IT2.update(_new["IT"])
+
+# Runde 3: Antippen zuerst, Android-Einstellungen, Dosis pro Medikament
+_r3 = {
+ "EN": {"voice_small":"Speak", "today_add":"New entry", "today_add_sub":"Tap what applies, done in under a minute",
+  "meds_none_yet":"No medications yet. Add them once, then just tick them here.", "meds_edit_list":"Add or change medications",
+  "meds_amount":"How much each time", "meds_how_often":"How often", "meds_remove":"Remove medication",
+  "meds_dose":"Strength (e.g. 250 mg)", "off":"Off",
+  "set_appearance_sum":"Theme, text size, contrast", "set_choices_sum":"Symptoms, triggers, medications, about you",
+  "set_security_sum":"App lock, screenshots", "set_data_sum":"Export, backup, delete", "set_legal_sum":"Privacy, licence, version"},
+ "DE": {"voice_small":"Sprechen", "today_add":"Neuer Eintrag", "today_add_sub":"Antippen, was zutrifft. In unter einer Minute fertig",
+  "meds_none_yet":"Noch keine Medikamente. Einmal hinzufügen, danach hier nur noch abhaken.", "meds_edit_list":"Medikamente hinzufügen oder ändern",
+  "meds_amount":"Wie viel pro Einnahme", "meds_how_often":"Wie oft", "meds_remove":"Medikament entfernen",
+  "meds_dose":"Stärke (z. B. 250 mg)", "off":"Aus",
+  "set_appearance_sum":"Design, Schriftgrösse, Kontrast", "set_choices_sum":"Symptome, Auslöser, Medikamente, über dich",
+  "set_security_sum":"App-Sperre, Screenshots", "set_data_sum":"Export, Sicherung, Löschen", "set_legal_sum":"Datenschutz, Lizenz, Version"},
+ "FR": {"voice_small":"Parler", "today_add":"Nouvelle entrée", "today_add_sub":"Touchez ce qui s'applique, c'est fait en moins d'une minute",
+  "meds_none_yet":"Aucun médicament pour l'instant. Ajoutez-les une fois, puis cochez-les ici.", "meds_edit_list":"Ajouter ou modifier des médicaments",
+  "meds_amount":"Quantité par prise", "meds_how_often":"Fréquence", "meds_remove":"Retirer le médicament",
+  "meds_dose":"Dosage (p. ex. 250 mg)", "off":"Désactivé",
+  "set_appearance_sum":"Thème, taille du texte, contraste", "set_choices_sum":"Symptômes, déclencheurs, médicaments, vous",
+  "set_security_sum":"Verrouillage, captures d'écran", "set_data_sum":"Export, sauvegarde, suppression", "set_legal_sum":"Confidentialité, licence, version"},
+ "IT": {"voice_small":"Parla", "today_add":"Nuova voce", "today_add_sub":"Tocca ciò che vale, fatto in meno di un minuto",
+  "meds_none_yet":"Ancora nessun farmaco. Aggiungili una volta, poi spuntali qui.", "meds_edit_list":"Aggiungi o modifica farmaci",
+  "meds_amount":"Quanto per assunzione", "meds_how_often":"Quanto spesso", "meds_remove":"Rimuovi farmaco",
+  "meds_dose":"Dosaggio (ad es. 250 mg)", "off":"Disattivato",
+  "set_appearance_sum":"Tema, dimensione testo, contrasto", "set_choices_sum":"Sintomi, fattori scatenanti, farmaci, su di te",
+  "set_security_sum":"Blocco app, screenshot", "set_data_sum":"Esportazione, backup, eliminazione", "set_legal_sum":"Privacy, licenza, versione"},
+}
+EN2.update(_r3["EN"]); DE2.update(_r3["DE"]); FR2.update(_r3["FR"]); IT2.update(_r3["IT"])

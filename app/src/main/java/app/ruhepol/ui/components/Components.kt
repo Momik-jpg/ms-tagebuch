@@ -69,12 +69,10 @@ fun SectionCard(
         Column(Modifier.padding(20.dp)) {
             if (title != null) {
                 Text(title, style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSurface)
-                if (subtitle != null) {
-                    Spacer(Modifier.height(2.dp))
-                    Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                }
-                Spacer(Modifier.height(14.dp))
+                if (subtitle != null) Spacer(Modifier.height(2.dp))
             }
+            if (subtitle != null) Text(subtitle, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (title != null || subtitle != null) Spacer(Modifier.height(14.dp))
             content()
         }
     }
@@ -131,18 +129,19 @@ fun MoodSelector(value: Int, onChange: (Int) -> Unit, modifier: Modifier = Modif
     val labels = listOf(R.string.mood_1, R.string.mood_2, R.string.mood_3, R.string.mood_4, R.string.mood_5).map { stringResource(it) }
     val haptic = LocalHapticFeedback.current
     Column(modifier) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
+        // Teilt sich die Breite: passt auch auf sehr schmale Handys (320 dp) ohne Überlauf
+        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             icons.forEachIndexed { i, icon ->
                 val v = i + 1
                 val sel = value == v
                 val bg by animateColorAsState(if (sel) MaterialTheme.colorScheme.primaryContainer else Color.Transparent, label = "mood")
                 Box(
-                    Modifier.size(56.dp).clip(CircleShape).background(bg)
+                    Modifier.weight(1f).heightIn(min = 52.dp).clip(RoundedCornerShape(18.dp)).background(bg)
                         .clickable(role = Role.RadioButton) { haptic.performHapticFeedback(HapticFeedbackType.TextHandleMove); onChange(if (sel) 0 else v) }
                         .semantics { contentDescription = labels[i]; selected = sel },
                     contentAlignment = Alignment.Center,
                 ) {
-                    Icon(icon, null, Modifier.size(34.dp),
+                    Icon(icon, null, Modifier.size(32.dp),
                         tint = if (sel) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant)
                 }
             }

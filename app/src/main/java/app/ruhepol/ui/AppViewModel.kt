@@ -45,6 +45,9 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
 
     fun delete(id: Long) = viewModelScope.launch { repo.delete(id) }
 
+    /** Angefangene Einträge bleiben erhalten, wenn man kurz zu den Medikamenten wechselt (nur im Speicher). */
+    val drafts = mutableMapOf<Long, Entry>()
+
     /** Gelöschter Eintrag, der sich kurz rückgängig machen lässt (statt Nachfrage-Dialog). */
     private var lastDeleted: Entry? = null
     val deletedEvents = kotlinx.coroutines.flow.MutableSharedFlow<Unit>(extraBufferCapacity = 1)

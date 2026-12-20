@@ -20,9 +20,6 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -68,11 +65,11 @@ fun InsightsScreen(entries: List<Entry>, onBack: (() -> Unit)? = null) {
             if (onBack != null) androidx.compose.material3.IconButton(onClick = onBack) {
                 androidx.compose.material3.Icon(androidx.compose.material.icons.Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.back))
             }
-            Text(stringResource(R.string.tab_insights), style = MaterialTheme.typography.headlineMedium)
+            Text(stringResource(R.string.tab_insights), style = MaterialTheme.typography.headlineMedium, maxLines = 2)
         }
-        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
+        app.ruhepol.ui.components.PillFlow {
             listOf(R.string.range_30, R.string.range_90, R.string.range_365).forEachIndexed { i, l ->
-                SegmentedButton(range == i, { range = i }, SegmentedButtonDefaults.itemShape(i, 3)) { Text(stringResource(l)) }
+                app.ruhepol.ui.components.Pill(stringResource(l), range == i, { range = i })
             }
         }
         if (list.isEmpty()) {

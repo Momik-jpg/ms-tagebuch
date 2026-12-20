@@ -120,7 +120,7 @@
     <string name="meds_add">Ajouter un médicament</string>
     <string name="meds_edit">Modifier le médicament</string>
     <string name="meds_name">Nom</string>
-    <string name="meds_dose">Dose (p. ex. 20 mg)</string>
+    <string name="meds_dose">Dosage (p. ex. 250 mg)</string>
     <string name="meds_schedule">Quand (p. ex. le matin)</string>
     <string name="meds_empty">Aucun médicament enregistré.</string>
     <string name="meds_intro">Ajoutez ici vos médicaments réguliers. Dans chaque entrée, vous pourrez les cocher d\'un geste.</string>
@@ -377,4 +377,18 @@
     <string name="purpose_migraine_acute">crise de céphalée</string>
     <string name="purpose_migraine_prevent">prévention de la migraine</string>
     <string name="purpose_supplement">complément</string>
+    <string name="voice_small">Parler</string>
+    <string name="today_add">Nouvelle entrée</string>
+    <string name="today_add_sub">Touchez ce qui s\'applique, c\'est fait en moins d\'une minute</string>
+    <string name="meds_none_yet">Aucun médicament pour l\'instant. Ajoutez-les une fois, puis cochez-les ici.</string>
+    <string name="meds_edit_list">Ajouter ou modifier des médicaments</string>
+    <string name="meds_amount">Quantité par prise</string>
+    <string name="meds_how_often">Fréquence</string>
+    <string name="meds_remove">Retirer le médicament</string>
+    <string name="off">Désactivé</string>
+    <string name="set_appearance_sum">Thème, taille du texte, contraste</string>
+    <string name="set_choices_sum">Symptômes, déclencheurs, médicaments, vous</string>
+    <string name="set_security_sum">Verrouillage, captures d\'écran</string>
+    <string name="set_data_sum">Export, sauvegarde, suppression</string>
+    <string name="set_legal_sum">Confidentialité, licence, version</string>
 </resources>

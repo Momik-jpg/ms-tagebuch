@@ -32,9 +32,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
 import androidx.compose.material3.TopAppBarDefaults
@@ -62,6 +59,8 @@ import app.ruhepol.ui.AppViewModel
 import app.ruhepol.ui.Routes
 import app.ruhepol.ui.components.BurdenDot
 import app.ruhepol.ui.components.SectionCard
+import app.ruhepol.ui.components.Pill
+import app.ruhepol.ui.components.PillFlow
 import app.ruhepol.ui.theme.LocalBurden
 import java.time.DayOfWeek
 import java.time.LocalDate
@@ -83,17 +82,12 @@ fun CalendarScreen(entries: List<Entry>, nav: NavController) {
         Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars).verticalScroll(rememberScrollState()).padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Row(Modifier.padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(R.string.tab_calendar), style = MaterialTheme.typography.headlineMedium, modifier = Modifier.weight(1f))
-            androidx.compose.material3.FilledTonalButton(onClick = { nav.navigate(Routes.INSIGHTS) }) {
-                Icon(androidx.compose.material.icons.Icons.Outlined.Insights, null, Modifier.size(18.dp))
-                Spacer(Modifier.width(8.dp))
-                Text(stringResource(R.string.tab_insights))
-            }
-        }
-        SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-            SegmentedButton(!yearView, { yearView = false }, SegmentedButtonDefaults.itemShape(0, 2)) { Text(stringResource(R.string.view_month)) }
-            SegmentedButton(yearView, { yearView = true }, SegmentedButtonDefaults.itemShape(1, 2)) { Text(stringResource(R.string.view_year)) }
+        Text(stringResource(R.string.tab_calendar), style = MaterialTheme.typography.headlineMedium, modifier = Modifier.padding(top = 12.dp))
+        // Umbricht bei schmalen Handys oder grosser Schrift statt abzuschneiden
+        PillFlow {
+            Pill(stringResource(R.string.view_month), !yearView, { yearView = false })
+            Pill(stringResource(R.string.view_year), yearView, { yearView = true })
+            Pill(stringResource(R.string.tab_insights), false, { nav.navigate(Routes.INSIGHTS) }, leading = androidx.compose.material.icons.Icons.Outlined.Insights)
         }
         if (yearView) YearView(year, { year = it }, byDay) { d -> nav.navigate(Routes.day(d.toString())) }
         else MonthView(YearMonth.parse(month), { month = it.toString() }, byDay) { d -> nav.navigate(Routes.day(d.toString())) }
@@ -148,10 +142,9 @@ private fun MonthView(ym: YearMonth, onChange: (YearMonth) -> Unit, byDay: Map<L
                             ) {
                                 // Nicht nur Farbe: Punkte zeigen die Stärke auch bei Farbsehschwäche
                                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                                    Text("${idx + 1}", style = MaterialTheme.typography.bodyMedium,
+                                    Text("${idx + 1}", style = MaterialTheme.typography.bodySmall, maxLines = 1, softWrap = false,
                                         color = MaterialTheme.colorScheme.onSurface.copy(alpha = if (future) 0.38f else 1f))
-                                    if (level != null && level > 0) Text(burdenMarks(level), style = MaterialTheme.typography.labelSmall,
-                                        color = MaterialTheme.colorScheme.onSurface, maxLines = 1)
+                                    if (level != null && level > 0) BurdenMarks(level)
                                 }
                             }
                         }
@@ -178,7 +171,7 @@ private fun YearView(year: Int, onChange: (Int) -> Unit, byDay: Map<LocalDate, I
         (1..12).forEach { m ->
             val ym = YearMonth.of(year, m)
             Row(Modifier.fillMaxWidth().padding(vertical = 2.dp), verticalAlignment = Alignment.CenterVertically) {
-                Text(ym.month.getDisplayName(TextStyle.SHORT_STANDALONE, locale).take(3), Modifier.width(34.dp),
+                Text(ym.month.getDisplayName(TextStyle.SHORT_STANDALONE, locale).take(3), Modifier.width(34.dp), maxLines = 1, softWrap = false,
                     style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
                     (1..31).forEach { d ->
@@ -207,10 +200,20 @@ private fun YearView(year: Int, onChange: (Int) -> Unit, byDay: Map<LocalDate, I
 
 private fun burdenMarks(level: Int) = "•".repeat(level.coerceIn(1, 3))
 
+/** Kleine gezeichnete Punkte (1–3); wachsen nicht mit der Schriftgrösse und passen in jede Zelle. */
+@Composable
+private fun BurdenMarks(level: Int) {
+    val c = MaterialTheme.colorScheme.onSurface
+    Row(Modifier.padding(top = 2.dp), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+        repeat(level.coerceIn(1, 3)) { Box(Modifier.size(4.dp).clip(androidx.compose.foundation.shape.CircleShape).background(c)) }
+    }
+}
+
+@OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
 private fun Legend() {
     val b = LocalBurden.current
-    Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
+    androidx.compose.foundation.layout.FlowRow(Modifier.fillMaxWidth().padding(horizontal = 4.dp), horizontalArrangement = Arrangement.spacedBy(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         listOf(b.none to R.string.legend_good, b.mild to R.string.int_mild, b.moderate to R.string.int_moderate, b.strong to R.string.int_strong).forEachIndexed { i, (c, l) ->
             Row(verticalAlignment = Alignment.CenterVertically) {
                 BurdenDot(c, 12); Spacer(Modifier.width(6.dp))

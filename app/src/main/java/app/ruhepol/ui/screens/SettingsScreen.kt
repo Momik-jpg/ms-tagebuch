@@ -45,9 +45,6 @@ import androidx.compose.material.icons.outlined.Screenshot
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.SegmentedButton
-import androidx.compose.material3.SegmentedButtonDefaults
-import androidx.compose.material3.SingleChoiceSegmentedButtonRow
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TimePicker
@@ -67,6 +64,14 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import app.ruhepol.BuildConfig
 import app.ruhepol.MainActivity
+import androidx.compose.material.icons.outlined.Palette
+import androidx.compose.material.icons.automirrored.rounded.ArrowBack
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.foundation.layout.Row
+import androidx.compose.ui.Alignment
+import app.ruhepol.ui.components.Pill
+import app.ruhepol.ui.components.PillFlow
 import app.ruhepol.R
 import app.ruhepol.data.AppSettings
 import app.ruhepol.data.ReminderSlot
@@ -87,7 +92,7 @@ fun Context.findActivity(): MainActivity? {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun SettingsScreen(vm: AppViewModel, s: AppSettings, nav: NavController) {
+fun SettingsScreen(vm: AppViewModel, s: AppSettings, nav: NavController, section: String? = null) {
     val ctx = LocalContext.current
     var timeDialog by remember { mutableStateOf<Int?>(null) } // 1 = Tagebuch, 2 = Medikamente
     var toast by remember { mutableStateOf<String?>(null) }
@@ -109,12 +114,31 @@ fun SettingsScreen(vm: AppViewModel, s: AppSettings, nav: NavController) {
         Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars).verticalScroll(rememberScrollState()).padding(20.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
-        Text(stringResource(R.string.tab_settings), style = MaterialTheme.typography.headlineMedium, modifier = Modifier.padding(top = 12.dp))
+        val sectionTitle = when (section) {
+            "appearance" -> R.string.set_appearance; "reminders" -> R.string.set_reminders; "choices" -> R.string.set_choices
+            "security" -> R.string.set_security; "data" -> R.string.set_data; "about" -> R.string.set_legal; else -> R.string.tab_settings
+        }
+        Row(Modifier.padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+            if (section != null) IconButton(onClick = { nav.popBackStack() }) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.back)) }
+            Text(stringResource(sectionTitle), style = if (section == null) MaterialTheme.typography.headlineMedium else MaterialTheme.typography.headlineSmall)
+        }
 
-        SectionCard(title = stringResource(R.string.set_appearance)) {
-            SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-                listOf(ThemeMode.SYSTEM to R.string.theme_system, ThemeMode.LIGHT to R.string.theme_light, ThemeMode.DARK to R.string.theme_dark).forEachIndexed { i, (m, l) ->
-                    SegmentedButton(s.theme == m, { vm.updateSettings { it.copy(theme = m) } }, SegmentedButtonDefaults.itemShape(i, 3)) { Text(stringResource(l)) }
+        // Übersicht wie in den Android-Einstellungen: wenige klare Bereiche
+        if (section == null) SectionCard {
+            fun go(sec: String) = nav.navigate(Routes.settings(sec))
+            val times = ReminderSlot.entries.filter { s.isOn(it) && it != ReminderSlot.NIGHT }.joinToString(" · ") { "%d:%02d".format(s.minutes(it) / 60, s.minutes(it) % 60) }
+            SettingRow(stringResource(R.string.set_appearance), stringResource(R.string.set_appearance_sum), Icons.Outlined.Palette, onClick = { go("appearance") })
+            SettingRow(stringResource(R.string.set_reminders), if (s.reminderEnabled && times.isNotEmpty()) times else stringResource(R.string.off), Icons.Outlined.NotificationsActive, onClick = { go("reminders") })
+            SettingRow(stringResource(R.string.set_choices), stringResource(R.string.set_choices_sum), Icons.Outlined.Tune, onClick = { go("choices") })
+            SettingRow(stringResource(R.string.set_security), stringResource(R.string.set_security_sum), Icons.Outlined.Fingerprint, onClick = { go("security") })
+            SettingRow(stringResource(R.string.set_data), stringResource(R.string.set_data_sum), Icons.Outlined.Description, onClick = { go("data") })
+            SettingRow(stringResource(R.string.set_legal), stringResource(R.string.set_legal_sum), Icons.Outlined.Info, onClick = { go("about") })
+        }
+
+        if (section == "appearance") SectionCard {
+            PillFlow {
+                listOf(ThemeMode.SYSTEM to R.string.theme_system, ThemeMode.LIGHT to R.string.theme_light, ThemeMode.DARK to R.string.theme_dark).forEach { (m, l) ->
+                    Pill(stringResource(l), s.theme == m, { vm.updateSettings { it.copy(theme = m) } })
                 }
             }
             Spacer(Modifier.height(8.dp))
@@ -122,7 +146,6 @@ fun SettingsScreen(vm: AppViewModel, s: AppSettings, nav: NavController) {
             SwitchRow(stringResource(R.string.set_large), null, Icons.Outlined.FormatSize, s.largeText) { v -> vm.updateSettings { it.copy(largeText = v) } }
             SwitchRow(stringResource(R.string.set_contrast), stringResource(R.string.set_contrast_sub), Icons.Outlined.Contrast, s.highContrast) { v -> vm.updateSettings { it.copy(highContrast = v) } }
             SwitchRow(stringResource(R.string.set_readback), stringResource(R.string.set_readback_sub), Icons.Outlined.RecordVoiceOver, s.readBack) { v -> vm.updateSettings { it.copy(readBack = v) } }
-            SwitchRow(stringResource(R.string.set_headache), stringResource(R.string.set_headache_sub), Icons.Outlined.Psychology, s.showHeadache) { v -> vm.updateSettings { it.copy(showHeadache = v) } }
             SettingRow(stringResource(R.string.set_language), stringResource(R.string.set_language_sub), Icons.Outlined.Language, onClick = {
                 val intent = if (Build.VERSION.SDK_INT >= 33) Intent(Settings.ACTION_APP_LOCALE_SETTINGS, Uri.fromParts("package", ctx.packageName, null))
                 else Intent(Settings.ACTION_LOCALE_SETTINGS)
@@ -130,7 +153,7 @@ fun SettingsScreen(vm: AppViewModel, s: AppSettings, nav: NavController) {
             })
         }
 
-        SectionCard(title = stringResource(R.string.set_reminders)) {
+        if (section == "reminders") SectionCard {
             SwitchRow(stringResource(R.string.set_reminder), stringResource(R.string.set_reminder_sub), Icons.Outlined.NotificationsActive, s.reminderEnabled) { v ->
                 if (v && Build.VERSION.SDK_INT >= 33 && !Reminders.canNotify(ctx)) notifPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
                 vm.updateSettings { it.copy(reminderEnabled = v) }
@@ -163,7 +186,7 @@ fun SettingsScreen(vm: AppViewModel, s: AppSettings, nav: NavController) {
             TextButton({ Reminders.showDiary(ctx) }) { Text(stringResource(R.string.set_test_notification)) }
         }
 
-        SectionCard(title = stringResource(R.string.set_choices)) {
+        if (section == "choices") SectionCard {
             Text(stringResource(R.string.set_sex), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurface)
             Text(stringResource(R.string.set_sex_sub), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Spacer(Modifier.height(8.dp))
@@ -171,9 +194,10 @@ fun SettingsScreen(vm: AppViewModel, s: AppSettings, nav: NavController) {
             Spacer(Modifier.height(8.dp))
             SettingRow(stringResource(R.string.set_choices_symptoms), stringResource(R.string.set_choices_symptoms_sub), Icons.Outlined.Tune, onClick = { nav.navigate(Routes.CUSTOMIZE) })
             SettingRow(stringResource(R.string.set_meds_manage), stringResource(R.string.set_meds_manage_sub), Icons.Outlined.Medication, onClick = { nav.navigate(Routes.MEDS) })
+            SwitchRow(stringResource(R.string.set_headache), stringResource(R.string.set_headache_sub), Icons.Outlined.Psychology, s.showHeadache) { v -> vm.updateSettings { it.copy(showHeadache = v) } }
         }
 
-        SectionCard(title = stringResource(R.string.set_security), subtitle = stringResource(R.string.set_security_sub)) {
+        if (section == "security") SectionCard(subtitle = stringResource(R.string.set_security_sub)) {
             SwitchRow(stringResource(R.string.set_screenshots), stringResource(R.string.set_screenshots_sub), Icons.Outlined.Screenshot, s.allowScreenshots) { v ->
                 vm.updateSettings { it.copy(allowScreenshots = v) }
             }
@@ -188,7 +212,7 @@ fun SettingsScreen(vm: AppViewModel, s: AppSettings, nav: NavController) {
             }
         }
 
-        SectionCard(title = stringResource(R.string.set_data)) {
+        if (section == "data") SectionCard {
             SettingRow(stringResource(R.string.set_export), stringResource(R.string.set_export_sub), Icons.Outlined.Description, onClick = { nav.navigate(Routes.EXPORT) })
             SettingRow(stringResource(R.string.set_backup), stringResource(R.string.set_backup_sub), Icons.Outlined.Backup, onClick = {
                 backupLauncher.launch("ruhepol-${LocalDate.now()}.ruhepol")
@@ -197,7 +221,7 @@ fun SettingsScreen(vm: AppViewModel, s: AppSettings, nav: NavController) {
             SettingRow(stringResource(R.string.set_wipe), stringResource(R.string.set_wipe_sub), Icons.Outlined.DeleteForever, onClick = { wipeStep = 1 })
         }
 
-        SectionCard(title = stringResource(R.string.set_legal)) {
+        if (section == "about") SectionCard {
             SettingRow(stringResource(R.string.privacy_title), null, Icons.Outlined.Policy, onClick = { nav.navigate(Routes.PRIVACY) })
             SettingRow(stringResource(R.string.about_title), stringResource(R.string.about_text, BuildConfig.VERSION_NAME), Icons.Outlined.Info)
         }
@@ -284,11 +308,7 @@ fun PasswordDialog(title: String, text: String, confirm: Boolean, onDismiss: () 
 @Composable
 fun SexSelector(value: app.ruhepol.data.Sex, onChange: (app.ruhepol.data.Sex) -> Unit) {
     val opts = listOf(app.ruhepol.data.Sex.FEMALE to R.string.sex_female, app.ruhepol.data.Sex.MALE to R.string.sex_male, app.ruhepol.data.Sex.DIVERSE to R.string.sex_diverse)
-    SingleChoiceSegmentedButtonRow(Modifier.fillMaxWidth()) {
-        opts.forEachIndexed { i, (v, l) ->
-            SegmentedButton(value == v, { onChange(if (value == v) app.ruhepol.data.Sex.UNSET else v) }, SegmentedButtonDefaults.itemShape(i, opts.size)) {
-                Text(stringResource(l), maxLines = 1)
-            }
-        }
+    PillFlow {
+        opts.forEach { (v, l) -> Pill(stringResource(l), value == v, { onChange(v) }) }
     }
 }

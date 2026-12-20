@@ -121,7 +121,7 @@
     <string name="meds_add">Add medication</string>
     <string name="meds_edit">Edit medication</string>
     <string name="meds_name">Name</string>
-    <string name="meds_dose">Dose (e.g. 20 mg)</string>
+    <string name="meds_dose">Strength (e.g. 250 mg)</string>
     <string name="meds_schedule">When (e.g. morning)</string>
     <string name="meds_empty">No medication added yet.</string>
     <string name="meds_intro">Add your regular medication here. In each entry you can then tick it off with one tap.</string>
@@ -378,4 +378,18 @@
     <string name="purpose_migraine_acute">headache attack</string>
     <string name="purpose_migraine_prevent">migraine prevention</string>
     <string name="purpose_supplement">supplement</string>
+    <string name="voice_small">Speak</string>
+    <string name="today_add">New entry</string>
+    <string name="today_add_sub">Tap what applies, done in under a minute</string>
+    <string name="meds_none_yet">No medications yet. Add them once, then just tick them here.</string>
+    <string name="meds_edit_list">Add or change medications</string>
+    <string name="meds_amount">How much each time</string>
+    <string name="meds_how_often">How often</string>
+    <string name="meds_remove">Remove medication</string>
+    <string name="off">Off</string>
+    <string name="set_appearance_sum">Theme, text size, contrast</string>
+    <string name="set_choices_sum">Symptoms, triggers, medications, about you</string>
+    <string name="set_security_sum">App lock, screenshots</string>
+    <string name="set_data_sum">Export, backup, delete</string>
+    <string name="set_legal_sum">Privacy, licence, version</string>
 </resources>

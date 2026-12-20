@@ -172,18 +172,18 @@ private fun FormatRow(icon: ImageVector, title: String, sub: String, selected: B
 fun MedicationsScreen(meds: List<Medication>, vm: AppViewModel, onBack: () -> Unit) {
     var edit by remember { mutableStateOf<Medication?>(null) }
     var picking by rememberSaveable { mutableStateOf(false) }
-    val toggleDrug = rememberDrugToggle(meds, onAdd = { vm.saveMed(it) }, onRemove = { vm.deleteMed(it) })
+    val toggleDrug = rememberDrugToggle(meds, onAdd = { edit = it }, onRemove = { vm.deleteMed(it) })
     SubScaffold(stringResource(R.string.set_meds), onBack) {
         Text(stringResource(R.string.meds_intro), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         SectionCard {
             if (meds.isEmpty()) Text(stringResource(R.string.meds_empty), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             meds.forEach { m ->
-                SettingRow(m.name, listOf(m.dose, m.schedule).filter { it.isNotBlank() }.joinToString(" · ").ifBlank { null }, onClick = { edit = m }) {
+                SettingRow(m.name, m.summary().ifBlank { null }, onClick = { edit = m }) {
                     Switch(m.active, { vm.saveMed(m.copy(active = it)) })
                 }
             }
             Spacer(Modifier.height(8.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            app.ruhepol.ui.components.PillFlow {
                 androidx.compose.material3.FilledTonalButton({ picking = !picking }) {
                     Icon(Icons.Rounded.Search, null); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.drug_pick))
                 }
@@ -197,24 +197,11 @@ fun MedicationsScreen(meds: List<Medication>, vm: AppViewModel, onBack: () -> Un
         }
     }
     edit?.let { m ->
-        var name by remember(m) { mutableStateOf(m.name) }
-        var dose by remember(m) { mutableStateOf(m.dose) }
-        var sched by remember(m) { mutableStateOf(m.schedule) }
-        AlertDialog(
-            onDismissRequest = { edit = null },
-            title = { Text(stringResource(if (m.id == 0L) R.string.meds_add else R.string.meds_edit)) },
-            text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    OutlinedTextField(name, { name = it }, label = { Text(stringResource(R.string.meds_name)) }, singleLine = true)
-                    OutlinedTextField(dose, { dose = it }, label = { Text(stringResource(R.string.meds_dose)) }, singleLine = true)
-                    OutlinedTextField(sched, { sched = it }, label = { Text(stringResource(R.string.meds_schedule)) }, singleLine = true)
-                    if (m.id != 0L) TextButton({ vm.deleteMed(m.id); edit = null }) {
-                        Icon(Icons.Rounded.DeleteOutline, null); Spacer(Modifier.width(6.dp)); Text(stringResource(R.string.delete), color = MaterialTheme.colorScheme.error)
-                    }
-                }
-            },
-            confirmButton = { TextButton({ vm.saveMed(m.copy(name = name.trim(), dose = dose.trim(), schedule = sched.trim())); edit = null }, enabled = name.isNotBlank()) { Text(stringResource(R.string.save)) } },
-            dismissButton = { TextButton({ edit = null }) { Text(stringResource(R.string.cancel)) } },
+        MedEditDialog(
+            m,
+            onSave = { vm.saveMed(it); edit = null },
+            onDelete = if (m.id != 0L) ({ vm.deleteMed(m.id); edit = null }) else null,
+            onDismiss = { edit = null },
         )
     }
 }
@@ -254,7 +241,9 @@ fun OnboardingScreen(vm: AppViewModel, s: AppSettings) {
     var disclaimer by rememberSaveable { mutableStateOf(false) }
     val notif = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
     val meds by vm.meds.collectAsStateWithLifecycle()
-    val toggleDrug = rememberDrugToggle(meds, onAdd = { vm.saveMed(it) }, onRemove = { vm.deleteMed(it) })
+    var obEdit by remember { mutableStateOf<app.ruhepol.data.Medication?>(null) }
+    val toggleDrug = rememberDrugToggle(meds, onAdd = { obEdit = it }, onRemove = { vm.deleteMed(it) })
+    obEdit?.let { m -> MedEditDialog(m, onSave = { vm.saveMed(it); obEdit = null }, onDelete = null, onDismiss = { obEdit = null }) }
     val last = 3
 
     Column(
@@ -269,12 +258,12 @@ fun OnboardingScreen(vm: AppViewModel, s: AppSettings) {
         Spacer(Modifier.height(28.dp))
         when (step) {
             0 -> {
-                Text(stringResource(R.string.ob1_title), style = MaterialTheme.typography.headlineLarge)
+                Text(stringResource(R.string.ob1_title), style = MaterialTheme.typography.headlineMedium)
                 Spacer(Modifier.height(16.dp))
                 Text(stringResource(R.string.ob1_text), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             1 -> {
-                Text(stringResource(R.string.ob2_title), style = MaterialTheme.typography.headlineLarge)
+                Text(stringResource(R.string.ob2_title), style = MaterialTheme.typography.headlineMedium)
                 Spacer(Modifier.height(16.dp))
                 Text(stringResource(R.string.ob2_text), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Spacer(Modifier.height(20.dp))
@@ -282,7 +271,7 @@ fun OnboardingScreen(vm: AppViewModel, s: AppSettings) {
                 CheckRow(disclaimer, { disclaimer = it }, stringResource(R.string.ob2_disclaimer))
             }
             2 -> {
-                Text(stringResource(R.string.ob_about_title), style = MaterialTheme.typography.headlineLarge)
+                Text(stringResource(R.string.ob_about_title), style = MaterialTheme.typography.headlineMedium)
                 Spacer(Modifier.height(20.dp))
                 Text(stringResource(R.string.set_sex), style = MaterialTheme.typography.titleMedium)
                 Text(stringResource(R.string.ob_sex_sub), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -295,7 +284,7 @@ fun OnboardingScreen(vm: AppViewModel, s: AppSettings) {
                 DrugPicker(meds.map { it.name }.toSet(), toggleDrug)
             }
             else -> {
-                Text(stringResource(R.string.ob3_title), style = MaterialTheme.typography.headlineLarge)
+                Text(stringResource(R.string.ob3_title), style = MaterialTheme.typography.headlineMedium)
                 Spacer(Modifier.height(16.dp))
                 Text(stringResource(R.string.ob3_text), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }

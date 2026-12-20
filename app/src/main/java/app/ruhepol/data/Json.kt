@@ -58,9 +58,9 @@ object Json {
         voiceTranscript = o.optString("voice"),
     )
 
-    fun medTo(m: Medication) = JSONObject().put("name", m.name).put("dose", m.dose).put("schedule", m.schedule).put("active", m.active)
+    fun medTo(m: Medication) = JSONObject().put("name", m.name).put("dose", m.dose).put("schedule", m.schedule).put("active", m.active).put("amount", m.amount)
     fun medFrom(s: String): Medication = medFrom(JSONObject(s))
-    fun medFrom(o: JSONObject) = Medication(name = o.getString("name"), dose = o.optString("dose"), schedule = o.optString("schedule"), active = o.optBoolean("active", true))
+    fun medFrom(o: JSONObject) = Medication(name = o.getString("name"), dose = o.optString("dose"), schedule = o.optString("schedule"), active = o.optBoolean("active", true), amount = o.optString("amount"))
 
     fun backup(entries: List<Entry>, meds: List<Medication>): String = JSONObject().apply {
         put("format", "ruhepol-backup"); put("version", 1)

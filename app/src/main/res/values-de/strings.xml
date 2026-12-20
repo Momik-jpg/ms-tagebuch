@@ -120,7 +120,7 @@
     <string name="meds_add">Medikament hinzufügen</string>
     <string name="meds_edit">Medikament bearbeiten</string>
     <string name="meds_name">Name</string>
-    <string name="meds_dose">Dosis (z. B. 20 mg)</string>
+    <string name="meds_dose">Stärke (z. B. 250 mg)</string>
     <string name="meds_schedule">Wann (z. B. morgens)</string>
     <string name="meds_empty">Noch keine Medikamente erfasst.</string>
     <string name="meds_intro">Trage hier deine regelmässigen Medikamente ein. In jedem Eintrag kannst du sie dann mit einem Tipp abhaken.</string>
@@ -377,4 +377,18 @@
     <string name="purpose_migraine_acute">Kopfschmerz-Attacke</string>
     <string name="purpose_migraine_prevent">Migräne-Vorbeugung</string>
     <string name="purpose_supplement">Ergänzung</string>
+    <string name="voice_small">Sprechen</string>
+    <string name="today_add">Neuer Eintrag</string>
+    <string name="today_add_sub">Antippen, was zutrifft. In unter einer Minute fertig</string>
+    <string name="meds_none_yet">Noch keine Medikamente. Einmal hinzufügen, danach hier nur noch abhaken.</string>
+    <string name="meds_edit_list">Medikamente hinzufügen oder ändern</string>
+    <string name="meds_amount">Wie viel pro Einnahme</string>
+    <string name="meds_how_often">Wie oft</string>
+    <string name="meds_remove">Medikament entfernen</string>
+    <string name="off">Aus</string>
+    <string name="set_appearance_sum">Design, Schriftgrösse, Kontrast</string>
+    <string name="set_choices_sum">Symptome, Auslöser, Medikamente, über dich</string>
+    <string name="set_security_sum">App-Sperre, Screenshots</string>
+    <string name="set_data_sum">Export, Sicherung, Löschen</string>
+    <string name="set_legal_sum">Datenschutz, Lizenz, Version</string>
 </resources>

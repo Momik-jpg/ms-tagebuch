@@ -43,7 +43,7 @@ fun CustomizeScreen(vm: AppViewModel, s: AppSettings, onMeds: () -> Unit, onBack
     ) {
         Row(Modifier.padding(top = 12.dp), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.back)) }
-            Text(stringResource(R.string.set_choices_symptoms), style = MaterialTheme.typography.headlineMedium)
+            Text(stringResource(R.string.set_choices_symptoms), style = MaterialTheme.typography.headlineSmall)
         }
         Text(stringResource(R.string.choices_intro), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
 
