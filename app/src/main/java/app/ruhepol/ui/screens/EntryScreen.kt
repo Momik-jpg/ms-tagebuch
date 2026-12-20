@@ -142,6 +142,13 @@ fun EntryScreen(
         recognized = r
         speakNow++
         e = merge(e, r, text)
+        // Eigene Medikamente erkennen ("Kesimpta gespritzt", "Fampyra genommen")
+        val low = text.lowercase()
+        val taken = meds.filter { it.active }.filter { m ->
+            val key = m.name.substringBefore(" (").substringBefore(" ").lowercase()
+            key.length >= 4 && low.contains(key)
+        }.map { listOf(it.name, it.dose).filter { x -> x.isNotBlank() }.joinToString(" ") }
+        if (taken.isNotEmpty()) e = e.copy(medsTaken = (e.medsTaken + taken).distinct())
         if (r.headache != null) showHead = true
         if (r.sleepHours > 0 || r.fatigue > 0) showMore = true
     }

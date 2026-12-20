@@ -62,6 +62,9 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.material.icons.rounded.Search
+import androidx.compose.material.icons.outlined.Person
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.ruhepol.R
 import app.ruhepol.data.AppSettings
 import app.ruhepol.data.Entry
@@ -168,6 +171,8 @@ private fun FormatRow(icon: ImageVector, title: String, sub: String, selected: B
 @Composable
 fun MedicationsScreen(meds: List<Medication>, vm: AppViewModel, onBack: () -> Unit) {
     var edit by remember { mutableStateOf<Medication?>(null) }
+    var picking by rememberSaveable { mutableStateOf(false) }
+    val toggleDrug = rememberDrugToggle(meds, onAdd = { vm.saveMed(it) }, onRemove = { vm.deleteMed(it) })
     SubScaffold(stringResource(R.string.set_meds), onBack) {
         Text(stringResource(R.string.meds_intro), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         SectionCard {
@@ -178,9 +183,17 @@ fun MedicationsScreen(meds: List<Medication>, vm: AppViewModel, onBack: () -> Un
                 }
             }
             Spacer(Modifier.height(8.dp))
-            OutlinedButton({ edit = Medication(name = "") }) {
-                Icon(Icons.Rounded.Add, null); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.meds_add))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                androidx.compose.material3.FilledTonalButton({ picking = !picking }) {
+                    Icon(Icons.Rounded.Search, null); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.drug_pick))
+                }
+                OutlinedButton({ edit = Medication(name = "") }) {
+                    Icon(Icons.Rounded.Add, null); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.meds_own))
+                }
             }
+        }
+        if (picking) SectionCard(title = stringResource(R.string.drug_pick)) {
+            DrugPicker(meds.map { it.name }.toSet(), toggleDrug)
         }
     }
     edit?.let { m ->
@@ -240,13 +253,16 @@ fun OnboardingScreen(vm: AppViewModel, s: AppSettings) {
     var consent by rememberSaveable { mutableStateOf(false) }
     var disclaimer by rememberSaveable { mutableStateOf(false) }
     val notif = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {}
+    val meds by vm.meds.collectAsStateWithLifecycle()
+    val toggleDrug = rememberDrugToggle(meds, onAdd = { vm.saveMed(it) }, onRemove = { vm.deleteMed(it) })
+    val last = 3
 
     Column(
         Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).statusBarsPadding().navigationBarsPadding()
             .verticalScroll(rememberScrollState()).padding(28.dp),
     ) {
         Spacer(Modifier.height(32.dp))
-        val icon = listOf(Icons.Outlined.Spa, Icons.Outlined.Shield, Icons.Rounded.Add)[step]
+        val icon = listOf(Icons.Outlined.Spa, Icons.Outlined.Shield, Icons.Outlined.Person, Icons.Rounded.Add)[step]
         Box(Modifier.size(72.dp).clip(CircleShape).background(MaterialTheme.colorScheme.primaryContainer), contentAlignment = Alignment.Center) {
             Icon(icon, null, Modifier.size(34.dp), tint = MaterialTheme.colorScheme.onPrimaryContainer)
         }
@@ -265,35 +281,44 @@ fun OnboardingScreen(vm: AppViewModel, s: AppSettings) {
                 CheckRow(consent, { consent = it }, stringResource(R.string.ob2_consent))
                 CheckRow(disclaimer, { disclaimer = it }, stringResource(R.string.ob2_disclaimer))
             }
+            2 -> {
+                Text(stringResource(R.string.ob_about_title), style = MaterialTheme.typography.headlineLarge)
+                Spacer(Modifier.height(20.dp))
+                Text(stringResource(R.string.set_sex), style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.ob_sex_sub), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Spacer(Modifier.height(10.dp))
+                SexSelector(s.sex) { v -> vm.updateSettings { it.copy(sex = v) } }
+                Spacer(Modifier.height(28.dp))
+                Text(stringResource(R.string.ob_meds_title), style = MaterialTheme.typography.titleMedium)
+                Text(stringResource(R.string.ob_meds_sub), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Spacer(Modifier.height(10.dp))
+                DrugPicker(meds.map { it.name }.toSet(), toggleDrug)
+            }
             else -> {
                 Text(stringResource(R.string.ob3_title), style = MaterialTheme.typography.headlineLarge)
                 Spacer(Modifier.height(16.dp))
                 Text(stringResource(R.string.ob3_text), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Spacer(Modifier.height(28.dp))
-                Text(stringResource(R.string.set_sex), style = MaterialTheme.typography.titleMedium)
-                Text(stringResource(R.string.set_sex_sub), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Spacer(Modifier.height(10.dp))
-                SexSelector(s.sex) { v -> vm.updateSettings { it.copy(sex = v) } }
             }
         }
         Spacer(Modifier.height(40.dp))
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
             Row(horizontalArrangement = Arrangement.spacedBy(6.dp), modifier = Modifier.weight(1f)) {
-                (0..2).forEach { i ->
+                (0..last).forEach { i ->
                     Box(Modifier.size(if (i == step) 22.dp else 8.dp, 8.dp).clip(CircleShape)
                         .background(if (i == step) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.outlineVariant))
                 }
             }
             Button(
                 onClick = {
-                    if (step < 2) step++ else {
+                    if (step < last) step++ else {
                         if (Build.VERSION.SDK_INT >= 33) notif.launch(Manifest.permission.POST_NOTIFICATIONS)
                         vm.updateSettings { it.copy(onboarded = true, consentVersion = 1, reminderEnabled = true) }
                     }
                 },
-                enabled = step != 1 || (consent && disclaimer),
+                // Einwilligung ist Pflicht; Geschlecht ebenfalls (nur für passende Auswahl, „Divers“ möglich)
+                enabled = when (step) { 1 -> consent && disclaimer; 2 -> s.sex != app.ruhepol.data.Sex.UNSET; else -> true },
                 modifier = Modifier.height(52.dp), shape = MaterialTheme.shapes.large,
-            ) { Text(stringResource(if (step < 2) R.string.next else R.string.ob_start)) }
+            ) { Text(stringResource(if (step < last) R.string.next else R.string.ob_start)) }
         }
     }
 }
