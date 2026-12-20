@@ -12,14 +12,27 @@ android {
         applicationId = "app.ruhepol"
         minSdk = 26
         targetSdk = 36
-        versionCode = 3
+        // In GitHub Actions steigt die Nummer mit jedem Build, damit sich die Testversion
+        // einfach über die installierte App aktualisieren lässt.
+        versionCode = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull()?.plus(100) ?: 3
         versionName = "1.2.0"
     }
 
     // Release-Signatur wird nur gesetzt, wenn die Schlüssel als Umgebungsvariablen
     // (z. B. GitHub-Secrets) vorhanden sind. Schlüssel gehören NIE ins Repo.
     val keystorePath = System.getenv("RUHEPOL_KEYSTORE")
+    // Fester Testschlüssel (nur für die Testversion app.ruhepol.debug), damit neue
+    // Testversionen als Update installiert werden statt neu. Kommt aus einem GitHub-Secret.
+    val testKeystore = System.getenv("RUHEPOL_TEST_KEYSTORE")?.takeIf { file(it).exists() }
     signingConfigs {
+        if (testKeystore != null) {
+            create("test") {
+                storeFile = file(testKeystore)
+                storePassword = System.getenv("RUHEPOL_TEST_KEYSTORE_PASSWORD")
+                keyAlias = "ruhepoltest"
+                keyPassword = System.getenv("RUHEPOL_TEST_KEYSTORE_PASSWORD")
+            }
+        }
         if (keystorePath != null) {
             create("release") {
                 storeFile = file(keystorePath)
@@ -39,6 +52,7 @@ android {
         }
         debug {
             applicationIdSuffix = ".debug"
+            if (testKeystore != null) signingConfig = signingConfigs.getByName("test")
         }
     }
 

@@ -20,6 +20,18 @@ jobs:
           distribution: temurin
           java-version: 17
       - uses: gradle/actions/setup-gradle@v4
+      - name: Fixed test signing key (from secret, never in the repo)
+        env:
+          KS_B64: ${{ secrets.RUHEPOL_TEST_KEYSTORE_B64 }}
+          KS_PW: ${{ secrets.RUHEPOL_TEST_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -n "$KS_B64" ]; then
+            echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/ruhepol-test.p12"
+            echo "RUHEPOL_TEST_KEYSTORE=$RUNNER_TEMP/ruhepol-test.p12" >> "$GITHUB_ENV"
+            echo "RUHEPOL_TEST_KEYSTORE_PASSWORD=$KS_PW" >> "$GITHUB_ENV"
+          else
+            echo "::warning::No test signing key secret set, test APK gets a random key (no in-place updates)."
+          fi
       - name: Unit tests
         run: ./gradlew --no-daemon testDebugUnitTest
       - name: Build debug APK
