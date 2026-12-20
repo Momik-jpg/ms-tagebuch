@@ -396,4 +396,18 @@
     <string name="backup_last">Last backup: %1$s</string>
     <string name="backup_due">Tip: make a backup again</string>
     <string name="save_empty">Tap something first</string>
+    <string name="sym_arm_pain">Arm pain</string>
+    <string name="sym_leg_pain">Leg pain</string>
+    <string name="sym_back_pain">Back pain</string>
+    <string name="purpose_epilepsy">epilepsy</string>
+    <string name="purpose_seizure_emergency">emergency during a seizure</string>
+    <string name="form_buccal">into the cheek</string>
+    <string name="form_rectal">rectal tube</string>
+    <string name="meds_regular_info">Your regular medications count as taken automatically. Only tap one if you skipped it.</string>
+    <string name="meds_missed_pill">%1$s skipped</string>
+    <string name="meds_extra_title">Taken as needed</string>
+    <string name="col_meds_missed">Skipped</string>
+    <string name="plan_title">Medication plan (regular, counted as taken):</string>
+    <string name="plan_none_missed">No regular medication skipped.</string>
+    <string name="plan_missed">Skipped:</string>
 </resources>

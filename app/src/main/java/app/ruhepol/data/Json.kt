@@ -23,6 +23,7 @@ object Json {
         }
         put("triggers", JSONArray(e.triggers))
         put("meds", JSONArray(e.medsTaken))
+        put("missed", JSONArray(e.medsMissed))
         put("relapse", e.relapse)
         put("note", e.note)
         put("voice", e.voiceTranscript)
@@ -53,6 +54,7 @@ object Json {
         },
         triggers = o.optJSONArray("triggers").toStrings(),
         medsTaken = o.optJSONArray("meds").toStrings(),
+        medsMissed = o.optJSONArray("missed").toStrings(),
         relapse = o.optBoolean("relapse"),
         note = o.optString("note"),
         voiceTranscript = o.optString("voice"),

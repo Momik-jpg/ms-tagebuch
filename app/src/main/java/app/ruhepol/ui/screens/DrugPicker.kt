@@ -47,7 +47,7 @@ fun MsDrug.toMedication(ctx: android.content.Context) = Medication(
 )
 
 private val AMOUNTS = listOf("½", "1", "1½", "2", "3", "4")
-private val COMMON_FREQ = listOf(DrugFreq.DAILY, DrugFreq.TWICE_DAILY, DrugFreq.THREE_DAILY, DrugFreq.WEEKLY, DrugFreq.AS_NEEDED)
+private val COMMON_FREQ = listOf(DrugFreq.DAILY, DrugFreq.TWICE_DAILY, DrugFreq.THREE_DAILY, DrugFreq.WEEKLY, DrugFreq.MONTHLY, DrugFreq.EVERY_6_MONTHS, DrugFreq.AS_NEEDED)
 
 /**
  * Ein Medikament anlegen oder ändern: Menge pro Einnahme und Häufigkeit per Antippen,

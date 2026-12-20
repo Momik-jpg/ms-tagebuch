@@ -31,6 +31,9 @@ object SpeechParser {
             "tired", "exhaust", "worn out", "no energy", "fatigué", "épuis", "stanc", "spossat", "esaust"),
         "tingling" to listOf("kribbel", "ameisenlaufen", "prickel", "tingl", "pins and needles", "fourmill", "picote", "formicol"),
         "numbness" to listOf("taub", "gefühllos", "pelzig", "numb", "engourd", "insensib", "intorpid", "insensibil"),
+        "arm_pain" to listOf("armschmerz", "armweh", "schulterschmerz", "handschmerz", "arm pain", "douleur au bras", "mal au bras", "dolore al braccio"),
+        "leg_pain" to listOf("beinschmerz", "beinweh", "knieschmerz", "wadenschmerz", "fussschmerz", "fußschmerz", "leg pain", "mal à la jambe", "mal aux jambes", "douleur à la jambe", "dolore alla gamba", "male alla gamba"),
+        "back_pain" to listOf("rückenschmerz", "rückenweh", "kreuzschmerz", "back pain", "backache", "mal au dos", "mal de dos", "mal di schiena", "dolore alla schiena"),
         "nerve_pain" to listOf("nervenschmerz", "brennen", "brennend", "nerve pain", "burning", "douleur neuro", "brûlure", "dolore neuro", "bruciore"),
         "pain" to listOf("schmerz", "weh tut", "tut weh", "tat weh", "hat weh getan", "weh getan", "pain", "hurt", "ache", "douleur", "mal au", "mal aux", "dolore", "fa male"),
         "lhermitte" to listOf("lhermitte", "stromschlag", "elektrisch", "electric shock", "décharge électrique", "scossa"),
@@ -80,6 +83,23 @@ object SpeechParser {
             Regex("\\bmy head\\b.{0,30}\\b(hurt|ache|pound|throb|kill)"),
             Regex("\\bmal (à la|a la) tête|\\bla tête.{0,20}\\b(fait mal|me fait|tape)"),
             Regex("\\b(la )?testa.{0,25}\\b(fa male|faceva male|scoppia|duole)"),
+        ),
+        // "Mein Bein tut weh", "Schmerzen im linken Arm", "my leg hurts" …
+        "arm_pain" to listOf(
+            Regex("\\b(arm|arme|armen|hand|hände|händen|schulter|schultern|ellbogen)\\b.{0,30}\\b(weh|schmerz\\w*|tut|tat)"),
+            Regex("\\b(weh|schmerz\\w*)\\b.{0,25}\\b(arm|armen|hand|händen|schulter)\\b"),
+            Regex("\\b(arm|arms|hand|hands|shoulder)\\b.{0,20}\\b(hurt|ache|pain)"),
+            Regex("\\bmal (au|aux) (bras|main|mains|épaule)|\\b(braccio|braccia|mano|spalla).{0,20}\\b(fa male|fanno male|dolore)"),
+        ),
+        "leg_pain" to listOf(
+            Regex("\\b(bein|beine|beinen|knie|fuss|fuß|füsse|füße|wade|waden|oberschenkel|hüfte)\\b.{0,30}\\b(weh|schmerz\\w*|tut|tat)"),
+            Regex("\\b(weh|schmerz\\w*)\\b.{0,25}\\b(bein|beinen|knie|fuss|fuß|wade|waden|oberschenkel|hüfte)\\b"),
+            Regex("\\b(leg|legs|knee|knees|foot|feet|hip)\\b.{0,20}\\b(hurt|ache|pain)"),
+            Regex("\\bmal (à la|a la|aux) (jambe|jambes|genou|pied|pieds)|\\b(gamba|gambe|ginocchio|piede|piedi).{0,20}\\b(fa male|fanno male|dolore)"),
+        ),
+        "back_pain" to listOf(
+            Regex("\\b(rücken|kreuz|nacken)\\b.{0,30}\\b(weh|schmerz\\w*|tut|tat)"),
+            Regex("\\bmy back\\b.{0,20}\\b(hurt|ache|kill)|\\bschiena.{0,20}\\b(fa male|dolore)"),
         ),
         "seizure" to listOf(Regex("\\b(epileptisch\\w*|epi)\\b.{0,15}\\banfall|\\banfall\\b.{0,20}\\b(gehabt|bekommen|zuckungen|gekrampft)")),
     )
@@ -143,7 +163,7 @@ object SpeechParser {
                 if (key == "syncope" && SYMPTOMS.getValue("presyncope").any { clause.contains(it) }) continue
                 if (key == "presyncope" && clause.contains("kreislauf") && !Regex("kreislauf\\w*\\s*(probleme|zusammen|schwach|weg|kollaps)").containsMatchIn(clause)) continue
                 if (key == "headache" || key == "migraine") found.remove("pain")
-                if (key == "pain" && (found.containsKey("headache") || found.containsKey("migraine") || found.containsKey("nerve_pain") || found.containsKey("eye_pain"))) continue
+                if (key == "pain" && listOf("headache", "migraine", "nerve_pain", "eye_pain", "arm_pain", "leg_pain", "back_pain").any { found.containsKey(it) }) continue
                 if (key == "pain" && SYMPTOMS.getValue("headache").any { clause.contains(it) }) continue
                 val intensity = intensityOf(clause)
                 val side = sideOf(clause)

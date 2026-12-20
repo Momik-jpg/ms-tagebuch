@@ -395,4 +395,18 @@
     <string name="backup_last">Letzte Sicherung: %1$s</string>
     <string name="backup_due">Tipp: wieder einmal sichern</string>
     <string name="save_empty">Zuerst etwas antippen</string>
+    <string name="sym_arm_pain">Armschmerzen</string>
+    <string name="sym_leg_pain">Beinschmerzen</string>
+    <string name="sym_back_pain">Rückenschmerzen</string>
+    <string name="purpose_epilepsy">Epilepsie</string>
+    <string name="purpose_seizure_emergency">Notfall bei Anfall</string>
+    <string name="form_buccal">in die Wangentasche</string>
+    <string name="form_rectal">Rektaltube</string>
+    <string name="meds_regular_info">Deine regelmässigen Medikamente zählen automatisch als genommen. Tippe eines nur an, wenn du es ausgelassen hast.</string>
+    <string name="meds_missed_pill">%1$s ausgelassen</string>
+    <string name="meds_extra_title">Bei Bedarf genommen</string>
+    <string name="col_meds_missed">Ausgelassen</string>
+    <string name="plan_title">Medikamentenplan (regelmässig, zählt als genommen):</string>
+    <string name="plan_none_missed">Kein regelmässiges Medikament ausgelassen.</string>
+    <string name="plan_missed">Ausgelassen:</string>
 </resources>

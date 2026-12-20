@@ -395,4 +395,18 @@
     <string name="backup_last">Dernière sauvegarde : %1$s</string>
     <string name="backup_due">Conseil : refaites une sauvegarde</string>
     <string name="save_empty">Touchez d\'abord un élément</string>
+    <string name="sym_arm_pain">Douleurs au bras</string>
+    <string name="sym_leg_pain">Douleurs aux jambes</string>
+    <string name="sym_back_pain">Mal de dos</string>
+    <string name="purpose_epilepsy">épilepsie</string>
+    <string name="purpose_seizure_emergency">urgence en cas de crise</string>
+    <string name="form_buccal">dans la joue</string>
+    <string name="form_rectal">tube rectal</string>
+    <string name="meds_regular_info">Vos médicaments réguliers comptent automatiquement comme pris. Touchez-en un seulement si vous l\'avez sauté.</string>
+    <string name="meds_missed_pill">%1$s sauté</string>
+    <string name="meds_extra_title">Pris si besoin</string>
+    <string name="col_meds_missed">Sauté</string>
+    <string name="plan_title">Plan de médication (régulier, compté comme pris) :</string>
+    <string name="plan_none_missed">Aucun médicament régulier sauté.</string>
+    <string name="plan_missed">Sautés :</string>
 </resources>

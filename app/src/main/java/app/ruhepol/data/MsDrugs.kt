@@ -12,6 +12,7 @@ import app.ruhepol.R
 enum class DrugForm(@StringRes val label: Int) {
     INJECTION_SC(R.string.form_injection_sc), INJECTION_IM(R.string.form_injection_im), INFUSION(R.string.form_infusion),
     TABLET(R.string.form_tablet), CAPSULE(R.string.form_capsule), SPRAY(R.string.form_spray), DROPS(R.string.form_drops),
+    BUCCAL(R.string.form_buccal), RECTAL(R.string.form_rectal),
 }
 
 enum class DrugFreq(@StringRes val label: Int) {
@@ -27,6 +28,7 @@ enum class DrugPurpose(@StringRes val label: Int) {
     WALKING(R.string.purpose_walking), FATIGUE(R.string.purpose_fatigue), PAIN(R.string.purpose_pain),
     BLADDER(R.string.purpose_bladder), MIGRAINE_ACUTE(R.string.purpose_migraine_acute),
     MIGRAINE_PREVENT(R.string.purpose_migraine_prevent), SUPPLEMENT(R.string.purpose_supplement),
+    EPILEPSY(R.string.purpose_epilepsy), SEIZURE_EMERGENCY(R.string.purpose_seizure_emergency),
 }
 
 data class MsDrug(
@@ -100,6 +102,26 @@ object MsDrugs {
         MsDrug("Aimovig", "Erenumab", "70–140 mg", DrugForm.INJECTION_SC, DrugFreq.MONTHLY, DrugPurpose.MIGRAINE_PREVENT),
         MsDrug("Ajovy", "Fremanezumab", "225 mg", DrugForm.INJECTION_SC, DrugFreq.MONTHLY, DrugPurpose.MIGRAINE_PREVENT),
         MsDrug("Emgality", "Galcanezumab", "120 mg", DrugForm.INJECTION_SC, DrugFreq.MONTHLY, DrugPurpose.MIGRAINE_PREVENT),
+        // ---- Epilepsie (Dauertherapie) und Notfall bei Anfall ----
+        MsDrug("Briviact", "Brivaracetam", "50–100 mg", DrugForm.TABLET, DrugFreq.TWICE_DAILY, DrugPurpose.EPILEPSY),
+        MsDrug("Depakine Chrono", "Valproat", "500 mg", DrugForm.TABLET, DrugFreq.TWICE_DAILY, DrugPurpose.EPILEPSY),
+        MsDrug("Fycompa", "Perampanel", "4–8 mg", DrugForm.TABLET, DrugFreq.DAILY, DrugPurpose.EPILEPSY),
+        MsDrug("Keppra", "Levetiracetam", "500–1500 mg", DrugForm.TABLET, DrugFreq.TWICE_DAILY, DrugPurpose.EPILEPSY),
+        MsDrug("Lamictal", "Lamotrigin", "100–200 mg", DrugForm.TABLET, DrugFreq.TWICE_DAILY, DrugPurpose.EPILEPSY),
+        MsDrug("Levetiracetam Generikum", "Levetiracetam", "500–1500 mg", DrugForm.TABLET, DrugFreq.TWICE_DAILY, DrugPurpose.EPILEPSY),
+        MsDrug("Lamotrigin Generikum", "Lamotrigin", "100–200 mg", DrugForm.TABLET, DrugFreq.TWICE_DAILY, DrugPurpose.EPILEPSY),
+        MsDrug("Ontozry", "Cenobamat", "100–200 mg", DrugForm.TABLET, DrugFreq.DAILY, DrugPurpose.EPILEPSY),
+        MsDrug("Orfiril", "Valproat", "300–600 mg", DrugForm.TABLET, DrugFreq.TWICE_DAILY, DrugPurpose.EPILEPSY),
+        MsDrug("Phenhydan", "Phenytoin", "100 mg", DrugForm.TABLET, DrugFreq.THREE_DAILY, DrugPurpose.EPILEPSY),
+        MsDrug("Rivotril", "Clonazepam", "0,5–2 mg", DrugForm.TABLET, DrugFreq.TWICE_DAILY, DrugPurpose.EPILEPSY),
+        MsDrug("Tegretol", "Carbamazepin", "200–400 mg", DrugForm.TABLET, DrugFreq.TWICE_DAILY, DrugPurpose.EPILEPSY),
+        MsDrug("Topamax", "Topiramat", "50–100 mg", DrugForm.TABLET, DrugFreq.TWICE_DAILY, DrugPurpose.EPILEPSY),
+        MsDrug("Trileptal", "Oxcarbazepin", "300–600 mg", DrugForm.TABLET, DrugFreq.TWICE_DAILY, DrugPurpose.EPILEPSY),
+        MsDrug("Urbanyl", "Clobazam", "10 mg", DrugForm.TABLET, DrugFreq.TWICE_DAILY, DrugPurpose.EPILEPSY),
+        MsDrug("Vimpat", "Lacosamid", "100–200 mg", DrugForm.TABLET, DrugFreq.TWICE_DAILY, DrugPurpose.EPILEPSY),
+        MsDrug("Zonegran", "Zonisamid", "100–300 mg", DrugForm.CAPSULE, DrugFreq.DAILY, DrugPurpose.EPILEPSY),
+        MsDrug("Buccolam", "Midazolam", "5–10 mg", DrugForm.BUCCAL, DrugFreq.AS_NEEDED, DrugPurpose.SEIZURE_EMERGENCY),
+        MsDrug("Diazepam Rektaltube", "Diazepam", "5–10 mg", DrugForm.RECTAL, DrugFreq.AS_NEEDED, DrugPurpose.SEIZURE_EMERGENCY),
     ).sortedBy { it.brand.lowercase() }
 
     fun search(q: String): List<MsDrug> {

@@ -87,4 +87,15 @@ class SpeechParserTest {
         assertTrue(r.symptoms.any { it.key == "spasticity" && it.intensity == 3 })
         assertTrue("stress" in r.triggers)
     }
+
+    @Test fun limbPainWithSide() {
+        val r = SpeechParser.parse("Mein linkes Bein tut weh und der Arm schmerzt auch")
+        assertTrue(r.symptoms.any { it.key == "leg_pain" && it.side == app.ruhepol.data.Side.LEFT })
+        assertTrue(r.symptoms.any { it.key == "arm_pain" })
+        assertTrue(r.symptoms.none { it.key == "pain" })
+        val en = SpeechParser.parse("my legs hurt a lot today")
+        assertTrue(en.symptoms.any { it.key == "leg_pain" })
+        val back = SpeechParser.parse("Rückenschmerzen seit dem Morgen")
+        assertTrue(back.symptoms.any { it.key == "back_pain" })
+    }
 }

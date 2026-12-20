@@ -67,7 +67,7 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         val ok = withContext(Dispatchers.IO) {
             runCatching {
                 getApplication<Application>().contentResolver.openOutputStream(uri, "wt")!!.use { out ->
-                    Exporter(getApplication()).write(format, entries.value, from, to, out, migraineOnly)
+                    Exporter(getApplication()).write(format, entries.value, from, to, out, migraineOnly, meds.value)
                 }
             }.isSuccess
         }

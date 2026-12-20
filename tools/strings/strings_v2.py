@@ -212,3 +212,28 @@ _r4 = {
  "IT": {"backup_never":"Ancora nessun backup", "backup_last":"Ultimo backup: %1$s", "backup_due":"Consiglio: fai di nuovo un backup", "save_empty":"Prima tocca qualcosa"},
 }
 EN2.update(_r4["EN"]); DE2.update(_r4["DE"]); FR2.update(_r4["FR"]); IT2.update(_r4["IT"])
+
+# Runde 5: Epilepsie-Medikamente, Arm/Bein/Rücken, Medikamentenplan
+_r5 = {
+ "EN": {"sym_arm_pain":"Arm pain", "sym_leg_pain":"Leg pain", "sym_back_pain":"Back pain",
+  "purpose_epilepsy":"epilepsy", "purpose_seizure_emergency":"emergency during a seizure", "form_buccal":"into the cheek", "form_rectal":"rectal tube",
+  "meds_regular_info":"Your regular medications count as taken automatically. Only tap one if you skipped it.",
+  "meds_missed_pill":"%1$s skipped", "meds_extra_title":"Taken as needed", "col_meds_missed":"Skipped",
+  "plan_title":"Medication plan (regular, counted as taken):", "plan_none_missed":"No regular medication skipped.", "plan_missed":"Skipped:"},
+ "DE": {"sym_arm_pain":"Armschmerzen", "sym_leg_pain":"Beinschmerzen", "sym_back_pain":"Rückenschmerzen",
+  "purpose_epilepsy":"Epilepsie", "purpose_seizure_emergency":"Notfall bei Anfall", "form_buccal":"in die Wangentasche", "form_rectal":"Rektaltube",
+  "meds_regular_info":"Deine regelmässigen Medikamente zählen automatisch als genommen. Tippe eines nur an, wenn du es ausgelassen hast.",
+  "meds_missed_pill":"%1$s ausgelassen", "meds_extra_title":"Bei Bedarf genommen", "col_meds_missed":"Ausgelassen",
+  "plan_title":"Medikamentenplan (regelmässig, zählt als genommen):", "plan_none_missed":"Kein regelmässiges Medikament ausgelassen.", "plan_missed":"Ausgelassen:"},
+ "FR": {"sym_arm_pain":"Douleurs au bras", "sym_leg_pain":"Douleurs aux jambes", "sym_back_pain":"Mal de dos",
+  "purpose_epilepsy":"épilepsie", "purpose_seizure_emergency":"urgence en cas de crise", "form_buccal":"dans la joue", "form_rectal":"tube rectal",
+  "meds_regular_info":"Vos médicaments réguliers comptent automatiquement comme pris. Touchez-en un seulement si vous l'avez sauté.",
+  "meds_missed_pill":"%1$s sauté", "meds_extra_title":"Pris si besoin", "col_meds_missed":"Sauté",
+  "plan_title":"Plan de médication (régulier, compté comme pris) :", "plan_none_missed":"Aucun médicament régulier sauté.", "plan_missed":"Sautés :"},
+ "IT": {"sym_arm_pain":"Dolore al braccio", "sym_leg_pain":"Dolore alle gambe", "sym_back_pain":"Mal di schiena",
+  "purpose_epilepsy":"epilessia", "purpose_seizure_emergency":"emergenza durante una crisi", "form_buccal":"nella guancia", "form_rectal":"microclisma",
+  "meds_regular_info":"I tuoi farmaci regolari contano automaticamente come presi. Toccane uno solo se l'hai saltato.",
+  "meds_missed_pill":"%1$s saltato", "meds_extra_title":"Presi al bisogno", "col_meds_missed":"Saltati",
+  "plan_title":"Piano farmaci (regolari, contati come presi):", "plan_none_missed":"Nessun farmaco regolare saltato.", "plan_missed":"Saltati:"},
+}
+EN2.update(_r5["EN"]); DE2.update(_r5["DE"]); FR2.update(_r5["FR"]); IT2.update(_r5["IT"])

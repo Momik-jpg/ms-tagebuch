@@ -395,4 +395,18 @@
     <string name="backup_last">Ultimo backup: %1$s</string>
     <string name="backup_due">Consiglio: fai di nuovo un backup</string>
     <string name="save_empty">Prima tocca qualcosa</string>
+    <string name="sym_arm_pain">Dolore al braccio</string>
+    <string name="sym_leg_pain">Dolore alle gambe</string>
+    <string name="sym_back_pain">Mal di schiena</string>
+    <string name="purpose_epilepsy">epilessia</string>
+    <string name="purpose_seizure_emergency">emergenza durante una crisi</string>
+    <string name="form_buccal">nella guancia</string>
+    <string name="form_rectal">microclisma</string>
+    <string name="meds_regular_info">I tuoi farmaci regolari contano automaticamente come presi. Toccane uno solo se l\'hai saltato.</string>
+    <string name="meds_missed_pill">%1$s saltato</string>
+    <string name="meds_extra_title">Presi al bisogno</string>
+    <string name="col_meds_missed">Saltati</string>
+    <string name="plan_title">Piano farmaci (regolari, contati come presi):</string>
+    <string name="plan_none_missed">Nessun farmaco regolare saltato.</string>
+    <string name="plan_missed">Saltati:</string>
 </resources>

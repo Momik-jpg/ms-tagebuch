@@ -37,6 +37,8 @@ data class Entry(
     val headache: Headache? = null,
     val triggers: List<String> = emptyList(),
     val medsTaken: List<String> = emptyList(),
+    /** Regelmässige Medikamente, die an diesem Tag ausgelassen wurden (sonst gelten sie als genommen). */
+    val medsMissed: List<String> = emptyList(),
     val relapse: Boolean = false,
     val note: String = "",
     val voiceTranscript: String = "",
@@ -45,7 +47,7 @@ data class Entry(
 
     /** Nichts angegeben: so ein Eintrag wird nicht gespeichert. */
     fun isEmpty(): Boolean = wellbeing == 0 && fatigue == 0 && sleepHours == 0f && symptoms.isEmpty() && headache == null &&
-        triggers.isEmpty() && medsTaken.isEmpty() && !relapse && note.isBlank()
+        triggers.isEmpty() && medsTaken.isEmpty() && medsMissed.isEmpty() && !relapse && note.isBlank()
 
     /** Macht widersprüchliche Angaben stimmig, bevor gespeichert wird. */
     fun consistent(): Entry {
@@ -79,6 +81,19 @@ data class Medication(
     /** Wie viel pro Einnahme, z. B. "1" oder "½" (Stück/Spritze). */
     val amount: String = "",
 ) {
+    /** Nach festem Plan (z. B. 2× täglich, alle 6 Monate): zählt automatisch als genommen. "Bei Bedarf" und Schubtherapie nicht. */
+    fun isRegular(): Boolean {
+        val s = schedule.lowercase()
+        return s.isNotBlank() && NON_REGULAR.none { s.contains(it) }
+    }
+
+    /** Text, wie das Medikament im Tagebuch erscheint. */
+    fun label(): String = listOf(name, dose).filter { it.isNotBlank() }.joinToString(" ")
+
+    companion object {
+        private val NON_REGULAR = listOf("bedarf", "as needed", "si besoin", "al bisogno", "schub", "relapse", "poussée", "ricaduta")
+    }
+
     /** Kurzbeschreibung für Listen: "1 × 250 mg · 2× täglich". */
     fun summary(): String = listOf(
         listOf(amount.takeIf { it.isNotBlank() }?.let { "$it ×" }, dose.ifBlank { null }).filterNotNull().joinToString(" "),
@@ -108,6 +123,9 @@ object Catalog {
         SymptomDef("fatigue", R.string.sym_fatigue, SymptomCategory.BODY),
         SymptomDef("tingling", R.string.sym_tingling, SymptomCategory.SENSATION, true),
         SymptomDef("numbness", R.string.sym_numbness, SymptomCategory.SENSATION, true),
+        SymptomDef("arm_pain", R.string.sym_arm_pain, SymptomCategory.SENSATION, true),
+        SymptomDef("leg_pain", R.string.sym_leg_pain, SymptomCategory.SENSATION, true),
+        SymptomDef("back_pain", R.string.sym_back_pain, SymptomCategory.SENSATION),
         SymptomDef("pain", R.string.sym_pain, SymptomCategory.SENSATION, true),
         SymptomDef("nerve_pain", R.string.sym_nerve_pain, SymptomCategory.SENSATION, true),
         SymptomDef("lhermitte", R.string.sym_lhermitte, SymptomCategory.SENSATION),

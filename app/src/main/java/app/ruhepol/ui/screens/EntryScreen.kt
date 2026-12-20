@@ -149,7 +149,7 @@ fun EntryScreen(
         e = merge(e, r, text)
         // Eigene Medikamente erkennen ("Kesimpta gespritzt", "Fampyra genommen")
         val low = text.lowercase()
-        val taken = meds.filter { it.active }.filter { m ->
+        val taken = meds.filter { it.active && !it.isRegular() }.filter { m ->
             val key = m.name.substringBefore(" (").substringBefore(" ").lowercase()
             key.length >= 4 && low.contains(key)
         }.map { listOf(it.name, it.dose).filter { x -> x.isNotBlank() }.joinToString(" ") }
@@ -329,13 +329,33 @@ fun EntryScreen(
 
             // Medikamente
             val activeMeds = meds.filter { it.active }
+            val regularMeds = activeMeds.filter { it.isRegular() }
+            val extraMeds = activeMeds.filterNot { it.isRegular() }
             SectionCard(title = stringResource(R.string.q_meds)) {
                 if (activeMeds.isEmpty()) Text(stringResource(R.string.meds_none_yet), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                PillFlow {
-                    activeMeds.forEach { m ->
-                        val label = listOf(m.name, m.dose).filter { it.isNotBlank() }.joinToString(" ")
-                        val sel = label in e.medsTaken
-                        Pill(label, sel, { e = e.copy(medsTaken = if (sel) e.medsTaken - label else e.medsTaken + label) }, accent = MaterialTheme.colorScheme.tertiary)
+                // Regelmässige Medikamente gelten nach Plan automatisch als genommen: nur Ausnahmen antippen
+                if (regularMeds.isNotEmpty()) {
+                    Text(stringResource(R.string.meds_regular_info), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(bottom = 8.dp))
+                    PillFlow {
+                        regularMeds.forEach { m ->
+                            val label = m.label()
+                            val missed = label in e.medsMissed
+                            Pill(if (missed) stringResource(R.string.meds_missed_pill, label) else label, missed,
+                                { e = e.copy(medsMissed = if (missed) e.medsMissed - label else e.medsMissed + label) },
+                                accent = MaterialTheme.colorScheme.error)
+                        }
+                    }
+                }
+                if (extraMeds.isNotEmpty()) {
+                    Text(stringResource(R.string.meds_extra_title), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(top = 12.dp, bottom = 8.dp))
+                    PillFlow {
+                        extraMeds.forEach { m ->
+                            val label = m.label()
+                            val sel = label in e.medsTaken
+                            Pill(label, sel, { e = e.copy(medsTaken = if (sel) e.medsTaken - label else e.medsTaken + label) }, accent = MaterialTheme.colorScheme.tertiary)
+                        }
                     }
                 }
                 TextButton(onClick = onEditMeds) { Text(stringResource(R.string.meds_edit_list)) }

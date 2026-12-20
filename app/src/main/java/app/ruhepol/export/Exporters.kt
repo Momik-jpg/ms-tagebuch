@@ -34,11 +34,15 @@ class Exporter(private val ctx: Context) {
 
     /** true = Migräne-Tagebuch: nur Kopfschmerz- und Migräne-Einträge mit den dafür üblichen Spalten. */
     private var migraine = false
+    /** Regelmässige Medikamente (Plan); erscheinen einmal im Bericht statt bei jedem Eintrag. */
+    private var plan: List<app.ruhepol.data.Medication> = emptyList()
 
     fun isHeadacheEntry(e: Entry) = (e.headache?.pain ?: 0) > 0 || e.symptoms.any { it.key == "headache" || it.key == "migraine" }
 
-    fun write(format: ExportFormat, entries: List<Entry>, from: LocalDate, to: LocalDate, out: OutputStream, migraineOnly: Boolean = false) {
+    fun write(format: ExportFormat, entries: List<Entry>, from: LocalDate, to: LocalDate, out: OutputStream, migraineOnly: Boolean = false,
+              meds: List<app.ruhepol.data.Medication> = emptyList()) {
         migraine = migraineOnly
+        plan = meds.filter { it.active && it.isRegular() }
         val list = entries.filter { !it.date.isBefore(from) && !it.date.isAfter(to) && (!migraineOnly || isHeadacheEntry(it)) }.sortedBy { it.dateTime }
         when (format) {
             ExportFormat.CSV -> csv(list, out)
@@ -75,7 +79,7 @@ class Exporter(private val ctx: Context) {
         s(R.string.col_sleep_h), s(R.string.col_sleep_q), s(R.string.col_symptoms), s(R.string.col_head_pain),
         s(R.string.col_head_loc), s(R.string.col_aura), s(R.string.col_nausea), s(R.string.col_light), s(R.string.col_sound),
         s(R.string.col_duration), s(R.string.col_acute_med), s(R.string.col_med_effect), s(R.string.col_triggers),
-        s(R.string.col_meds), s(R.string.col_relapse), s(R.string.col_note),
+        s(R.string.col_meds), s(R.string.col_meds_missed), s(R.string.col_relapse), s(R.string.col_note),
     )
 
     private fun yes(b: Boolean) = if (b) s(R.string.yes) else ""
@@ -108,7 +112,7 @@ class Exporter(private val ctx: Context) {
             symptomText(e), h?.pain?.let { n(it) } ?: "", h?.let { locLabel(it.location) } ?: "", yes(h?.aura == true), yes(h?.nausea == true),
             yes(h?.lightSensitive == true), yes(h?.soundSensitive == true), h?.let { num(it.durationHours) } ?: "", h?.acuteMed ?: "",
             h?.let { effectLabel(it.medEffect) } ?: "", e.triggers.joinToString("; ") { triggerName(it) }, e.medsTaken.joinToString("; "),
-            yes(e.relapse), listOf(e.note, e.voiceTranscript.takeIf { it.isNotBlank() && it != e.note }?.let { "🎤 $it" } ?: "").filter { it.isNotBlank() }.joinToString(" | "),
+            e.medsMissed.joinToString("; "), yes(e.relapse), listOf(e.note, e.voiceTranscript.takeIf { it.isNotBlank() && it != e.note }?.let { "🎤 $it" } ?: "").filter { it.isNotBlank() }.joinToString(" | "),
         )
     }
 
@@ -153,7 +157,7 @@ class Exporter(private val ctx: Context) {
     private fun xlsx(list: List<Entry>, out: OutputStream) {
         val main = listOf(headers()) + list.map { row(it) }
         val widths = if (migraine) listOf(12, 7, 14, 10, 12, 8, 7, 8, 8, 8, 18, 10, 30, 40)
-            else listOf(12, 7, 10, 10, 9, 10, 48, 10, 12, 7, 8, 8, 8, 8, 16, 10, 30, 24, 7, 48)
+            else listOf(12, 7, 10, 10, 9, 10, 48, 10, 12, 7, 8, 8, 8, 8, 16, 10, 30, 24, 20, 7, 48)
         val symRows = listOf(listOf(s(R.string.col_date), s(R.string.col_time), s(R.string.col_symptom), s(R.string.col_intensity_num), s(R.string.col_intensity), s(R.string.col_side))) +
             list.flatMap { e -> e.symptoms.map { sy -> listOf(e.date.toString(), e.dateTime.format(timeFmt), symptomName(sy.key), sy.intensity.toString(), intensityLabel(sy.intensity), sideLabel(sy.side)) } }
         val files = linkedMapOf(
@@ -204,7 +208,16 @@ class Exporter(private val ctx: Context) {
     }
 
     // ---------- Text für PDF & Word ----------
-    fun summaryLines(list: List<Entry>): List<String> = if (migraine) migraineSummary(list) else fullSummary(list)
+    fun summaryLines(list: List<Entry>): List<String> = (if (migraine) migraineSummary(list) else fullSummary(list)) + planLines(list)
+
+    /** Medikamentenplan einmal oben im Bericht, dazu wie oft etwas ausgelassen wurde. */
+    private fun planLines(list: List<Entry>): List<String> = buildList {
+        if (plan.isEmpty()) return@buildList
+        add(s(R.string.plan_title) + " " + plan.joinToString("; ") { "${it.name} (${it.summary()})" })
+        val missed = list.flatMap { it.medsMissed }.groupingBy { it }.eachCount()
+        add(if (missed.isEmpty()) s(R.string.plan_none_missed)
+            else s(R.string.plan_missed) + " " + missed.entries.joinToString(", ") { "${it.key} (${it.value}×)" })
+    }
 
     private fun migraineSummary(list: List<Entry>): List<String> {
         val days = list.map { it.date }.distinct()
@@ -281,6 +294,7 @@ class Exporter(private val ctx: Context) {
         }
         if (e.triggers.isNotEmpty()) add("${s(R.string.col_triggers)}: ${e.triggers.joinToString(", ") { triggerName(it) }}")
         if (e.medsTaken.isNotEmpty()) add("${s(R.string.col_meds)}: ${e.medsTaken.joinToString(", ")}")
+        if (e.medsMissed.isNotEmpty()) add("${s(R.string.col_meds_missed)}: ${e.medsMissed.joinToString(", ")}")
         if (e.note.isNotBlank()) add("${s(R.string.col_note)}: ${e.note}")
     }
 
