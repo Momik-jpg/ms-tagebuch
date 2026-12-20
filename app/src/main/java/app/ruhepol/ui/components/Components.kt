@@ -224,3 +224,16 @@ fun SwitchRow(title: String, subtitle: String? = null, icon: ImageVector? = null
 fun BurdenDot(color: Color, size: Int = 10) {
     Box(Modifier.size(size.dp).clip(CircleShape).background(color))
 }
+
+/**
+ * Werte als grosse Knöpfe statt Schieberegler: leichter zu treffen bei Zittern, Spastik oder
+ * Sehproblemen und gut mit TalkBack bedienbar. Nochmals antippen hebt die Auswahl auf.
+ */
+@Composable
+fun ValuePills(values: List<Pair<Float, String>>, selected: Float, onSelect: (Float) -> Unit) {
+    PillFlow {
+        values.forEach { (v, label) ->
+            Pill(label, selected == v, { onSelect(if (selected == v) 0f else v) })
+        }
+    }
+}

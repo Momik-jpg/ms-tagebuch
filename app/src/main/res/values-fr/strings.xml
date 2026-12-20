@@ -320,4 +320,21 @@
     <string name="sex_female">Femme</string>
     <string name="sex_male">Homme</string>
     <string name="sex_diverse">Divers</string>
+    <string name="col_head_kind">Type</string>
+    <string name="report_title_migraine">Journal des céphalées et migraines</string>
+    <string name="mig_days">Jours de céphalée : %1$d, dont migraine : %2$d</string>
+    <string name="mig_avg_pain">Intensité moyenne : %1$s/10 (maximum %2$d/10)</string>
+    <string name="mig_med_days">Jours avec traitement de crise : %1$d (en moyenne %2$s par mois)</string>
+    <string name="exp_kind">Contenu de l\'export</string>
+    <string name="exp_kind_all">Journal complet</string>
+    <string name="exp_kind_all_sub">Toutes les entrées avec tous les détails</string>
+    <string name="exp_kind_migraine">Journal des migraines</string>
+    <string name="exp_kind_migraine_sub">Seulement les jours de céphalée et de migraine, comme les médecins en ont l\'habitude</string>
+    <string name="entry_deleted">Entrée supprimée</string>
+    <string name="undo">Annuler</string>
+    <string name="readback_prefix">J\'ai compris :</string>
+    <string name="set_contrast">Contraste élevé</string>
+    <string name="set_contrast_sub">Noir et blanc avec des couleurs vives, plus lisible</string>
+    <string name="set_readback">Lecture à voix haute</string>
+    <string name="set_readback_sub">Après la saisie vocale, Ruhepol lit ce qu\'il a compris</string>
 </resources>

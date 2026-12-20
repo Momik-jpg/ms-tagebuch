@@ -321,4 +321,21 @@
     <string name="sex_female">Female</string>
     <string name="sex_male">Male</string>
     <string name="sex_diverse">Diverse</string>
+    <string name="col_head_kind">Type</string>
+    <string name="report_title_migraine">Headache &amp; migraine diary</string>
+    <string name="mig_days">Headache days: %1$d, of which migraine: %2$d</string>
+    <string name="mig_avg_pain">Average pain: %1$s/10 (maximum %2$d/10)</string>
+    <string name="mig_med_days">Days with acute medication: %1$d (on average %2$s per month)</string>
+    <string name="exp_kind">What to export</string>
+    <string name="exp_kind_all">Complete diary</string>
+    <string name="exp_kind_all_sub">All entries with every detail</string>
+    <string name="exp_kind_migraine">Migraine diary</string>
+    <string name="exp_kind_migraine_sub">Only headache and migraine days, as doctors are used to</string>
+    <string name="entry_deleted">Entry deleted</string>
+    <string name="undo">Undo</string>
+    <string name="readback_prefix">I understood:</string>
+    <string name="set_contrast">High contrast</string>
+    <string name="set_contrast_sub">Black and white with strong colours, easier to read</string>
+    <string name="set_readback">Read aloud</string>
+    <string name="set_readback_sub">After speaking, Ruhepol reads out what it understood</string>
 </resources>

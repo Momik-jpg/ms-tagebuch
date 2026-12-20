@@ -146,8 +146,13 @@ private fun MonthView(ym: YearMonth, onChange: (YearMonth) -> Unit, byDay: Map<L
                                     .then(if (!future) Modifier.clickable { onDay(d) } else Modifier),
                                 contentAlignment = Alignment.Center,
                             ) {
-                                Text("${idx + 1}", style = MaterialTheme.typography.bodyMedium,
-                                    color = MaterialTheme.colorScheme.onSurface.copy(alpha = if (future) 0.3f else 0.9f))
+                                // Nicht nur Farbe: Punkte zeigen die Stärke auch bei Farbsehschwäche
+                                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                                    Text("${idx + 1}", style = MaterialTheme.typography.bodyMedium,
+                                        color = MaterialTheme.colorScheme.onSurface.copy(alpha = if (future) 0.38f else 1f))
+                                    if (level != null && level > 0) Text(burdenMarks(level), style = MaterialTheme.typography.labelSmall,
+                                        color = MaterialTheme.colorScheme.onSurface, maxLines = 1)
+                                }
                             }
                         }
                     }
@@ -200,14 +205,16 @@ private fun YearView(year: Int, onChange: (Int) -> Unit, byDay: Map<LocalDate, I
     }
 }
 
+private fun burdenMarks(level: Int) = "•".repeat(level.coerceIn(1, 3))
+
 @Composable
 private fun Legend() {
     val b = LocalBurden.current
     Row(Modifier.fillMaxWidth().padding(horizontal = 4.dp), horizontalArrangement = Arrangement.spacedBy(14.dp), verticalAlignment = Alignment.CenterVertically) {
-        listOf(b.none to R.string.legend_good, b.mild to R.string.int_mild, b.moderate to R.string.int_moderate, b.strong to R.string.int_strong).forEach { (c, l) ->
+        listOf(b.none to R.string.legend_good, b.mild to R.string.int_mild, b.moderate to R.string.int_moderate, b.strong to R.string.int_strong).forEachIndexed { i, (c, l) ->
             Row(verticalAlignment = Alignment.CenterVertically) {
                 BurdenDot(c, 12); Spacer(Modifier.width(6.dp))
-                Text(stringResource(l), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                Text(stringResource(l) + (if (i > 0) " " + burdenMarks(i) else ""), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
         }
     }

@@ -44,14 +44,27 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
     }
 
     fun delete(id: Long) = viewModelScope.launch { repo.delete(id) }
+
+    /** Gelöschter Eintrag, der sich kurz rückgängig machen lässt (statt Nachfrage-Dialog). */
+    private var lastDeleted: Entry? = null
+    val deletedEvents = kotlinx.coroutines.flow.MutableSharedFlow<Unit>(extraBufferCapacity = 1)
+    fun delete(e: Entry) = viewModelScope.launch {
+        repo.delete(e.id)
+        lastDeleted = e
+        deletedEvents.tryEmit(Unit)
+    }
+    fun undoDelete() = viewModelScope.launch {
+        lastDeleted?.let { repo.save(it.copy(id = 0)) }
+        lastDeleted = null
+    }
     fun saveMed(m: Medication) = viewModelScope.launch { repo.saveMed(m) }
     fun deleteMed(id: Long) = viewModelScope.launch { repo.deleteMed(id) }
 
-    fun export(format: ExportFormat, from: LocalDate, to: LocalDate, uri: Uri, result: (Boolean) -> Unit) = viewModelScope.launch {
+    fun export(format: ExportFormat, from: LocalDate, to: LocalDate, uri: Uri, migraineOnly: Boolean = false, result: (Boolean) -> Unit) = viewModelScope.launch {
         val ok = withContext(Dispatchers.IO) {
             runCatching {
                 getApplication<Application>().contentResolver.openOutputStream(uri, "wt")!!.use { out ->
-                    Exporter(getApplication()).write(format, entries.value, from, to, out)
+                    Exporter(getApplication()).write(format, entries.value, from, to, out, migraineOnly)
                 }
             }.isSuccess
         }

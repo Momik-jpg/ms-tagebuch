@@ -66,6 +66,7 @@ class MainActivity : AppCompatActivity() {
                 mode = s?.theme ?: ThemeMode.SYSTEM,
                 calm = s?.calmMode ?: false,
                 largeText = s?.largeText ?: false,
+                highContrast = s?.highContrast ?: false,
             ) {
                 // Alles liegt auf einer Fläche mit passender Textfarbe: so gibt es nie dunklen Text auf dunklem Grund.
                 Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background, contentColor = MaterialTheme.colorScheme.onBackground) {

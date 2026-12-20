@@ -320,4 +320,21 @@
     <string name="sex_female">Weiblich</string>
     <string name="sex_male">Männlich</string>
     <string name="sex_diverse">Divers</string>
+    <string name="col_head_kind">Art</string>
+    <string name="report_title_migraine">Kopfschmerz- &amp; Migräne-Tagebuch</string>
+    <string name="mig_days">Kopfschmerztage: %1$d, davon Migräne: %2$d</string>
+    <string name="mig_avg_pain">Durchschnittliche Stärke: %1$s/10 (höchstens %2$d/10)</string>
+    <string name="mig_med_days">Tage mit Akutmedikament: %1$d (im Schnitt %2$s pro Monat)</string>
+    <string name="exp_kind">Was exportieren</string>
+    <string name="exp_kind_all">Ganzes Tagebuch</string>
+    <string name="exp_kind_all_sub">Alle Einträge mit allen Angaben</string>
+    <string name="exp_kind_migraine">Migräne-Tagebuch</string>
+    <string name="exp_kind_migraine_sub">Nur Kopfschmerz- und Migränetage, wie es Ärztinnen und Ärzte gewohnt sind</string>
+    <string name="entry_deleted">Eintrag gelöscht</string>
+    <string name="undo">Rückgängig</string>
+    <string name="readback_prefix">Ich habe verstanden:</string>
+    <string name="set_contrast">Hoher Kontrast</string>
+    <string name="set_contrast_sub">Schwarz-Weiss mit kräftigen Farben, besser lesbar</string>
+    <string name="set_readback">Vorlesen</string>
+    <string name="set_readback_sub">Nach dem Sprechen liest Ruhepol vor, was erkannt wurde</string>
 </resources>

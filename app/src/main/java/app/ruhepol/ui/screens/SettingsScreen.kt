@@ -39,6 +39,8 @@ import androidx.compose.material.icons.outlined.Restore
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Spa
 import androidx.compose.material.icons.outlined.Tune
+import androidx.compose.material.icons.outlined.Contrast
+import androidx.compose.material.icons.outlined.RecordVoiceOver
 import androidx.compose.material.icons.outlined.Screenshot
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
@@ -118,6 +120,8 @@ fun SettingsScreen(vm: AppViewModel, s: AppSettings, nav: NavController) {
             Spacer(Modifier.height(8.dp))
             SwitchRow(stringResource(R.string.set_calm), stringResource(R.string.set_calm_sub), Icons.Outlined.Spa, s.calmMode) { v -> vm.updateSettings { it.copy(calmMode = v) } }
             SwitchRow(stringResource(R.string.set_large), null, Icons.Outlined.FormatSize, s.largeText) { v -> vm.updateSettings { it.copy(largeText = v) } }
+            SwitchRow(stringResource(R.string.set_contrast), stringResource(R.string.set_contrast_sub), Icons.Outlined.Contrast, s.highContrast) { v -> vm.updateSettings { it.copy(highContrast = v) } }
+            SwitchRow(stringResource(R.string.set_readback), stringResource(R.string.set_readback_sub), Icons.Outlined.RecordVoiceOver, s.readBack) { v -> vm.updateSettings { it.copy(readBack = v) } }
             SwitchRow(stringResource(R.string.set_headache), stringResource(R.string.set_headache_sub), Icons.Outlined.Psychology, s.showHeadache) { v -> vm.updateSettings { it.copy(showHeadache = v) } }
             SettingRow(stringResource(R.string.set_language), stringResource(R.string.set_language_sub), Icons.Outlined.Language, onClick = {
                 val intent = if (Build.VERSION.SDK_INT >= 33) Intent(Settings.ACTION_APP_LOCALE_SETTINGS, Uri.fromParts("package", ctx.packageName, null))

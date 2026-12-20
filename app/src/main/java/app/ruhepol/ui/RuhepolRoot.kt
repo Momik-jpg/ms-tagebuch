@@ -89,6 +89,17 @@ fun RuhepolRoot(vm: AppViewModel, settings: AppSettings, locked: Boolean, onUnlo
 
     LaunchedEffect(openEntryRequest) { if (openEntryRequest > 0) nav.navigate(Routes.entry()) }
 
+    val snackbar = androidx.compose.runtime.remember { androidx.compose.material3.SnackbarHostState() }
+    val deletedMsg = stringResource(R.string.entry_deleted)
+    val undoLabel = stringResource(R.string.undo)
+    LaunchedEffect(Unit) {
+        vm.deletedEvents.collect {
+            val r = snackbar.showSnackbar(deletedMsg, actionLabel = undoLabel, withDismissAction = true,
+                duration = androidx.compose.material3.SnackbarDuration.Long)
+            if (r == androidx.compose.material3.SnackbarResult.ActionPerformed) vm.undoDelete()
+        }
+    }
+
     data class Tab(val route: String, val label: Int, val icon: androidx.compose.ui.graphics.vector.ImageVector)
     val tabs = listOf(
         Tab(Routes.TODAY, R.string.tab_today, Icons.Outlined.WbTwilight),
@@ -99,6 +110,7 @@ fun RuhepolRoot(vm: AppViewModel, settings: AppSettings, locked: Boolean, onUnlo
 
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
+        snackbarHost = { androidx.compose.material3.SnackbarHost(snackbar) },
         bottomBar = {
             if (showBar) NavigationBar(containerColor = MaterialTheme.colorScheme.surfaceContainer, tonalElevation = 0.dp) {
                 tabs.forEach { t ->

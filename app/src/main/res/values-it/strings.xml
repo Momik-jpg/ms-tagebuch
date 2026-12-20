@@ -320,4 +320,21 @@
     <string name="sex_female">Femmina</string>
     <string name="sex_male">Maschio</string>
     <string name="sex_diverse">Altro</string>
+    <string name="col_head_kind">Tipo</string>
+    <string name="report_title_migraine">Diario di cefalea ed emicrania</string>
+    <string name="mig_days">Giorni con mal di testa: %1$d, di cui emicrania: %2$d</string>
+    <string name="mig_avg_pain">Intensità media: %1$s/10 (massimo %2$d/10)</string>
+    <string name="mig_med_days">Giorni con farmaco acuto: %1$d (in media %2$s al mese)</string>
+    <string name="exp_kind">Cosa esportare</string>
+    <string name="exp_kind_all">Diario completo</string>
+    <string name="exp_kind_all_sub">Tutte le registrazioni con tutti i dettagli</string>
+    <string name="exp_kind_migraine">Diario dell\'emicrania</string>
+    <string name="exp_kind_migraine_sub">Solo i giorni con mal di testa ed emicrania, come sono abituati i medici</string>
+    <string name="entry_deleted">Registrazione eliminata</string>
+    <string name="undo">Annulla</string>
+    <string name="readback_prefix">Ho capito:</string>
+    <string name="set_contrast">Contrasto elevato</string>
+    <string name="set_contrast_sub">Bianco e nero con colori forti, più leggibile</string>
+    <string name="set_readback">Lettura ad alta voce</string>
+    <string name="set_readback_sub">Dopo aver parlato, Ruhepol legge ciò che ha capito</string>
 </resources>

@@ -87,7 +87,9 @@ import app.ruhepol.ui.components.MoodSelector
 import app.ruhepol.ui.components.Pill
 import app.ruhepol.ui.components.PillFlow
 import app.ruhepol.ui.components.SectionCard
+import app.ruhepol.ui.components.ValuePills
 import app.ruhepol.ui.theme.LocalBurden
+import app.ruhepol.voice.ReadBack
 import app.ruhepol.voice.SpeechParser
 import app.ruhepol.voice.VoiceRecognizer
 import java.time.Instant
@@ -124,7 +126,6 @@ fun EntryScreen(
     var e by remember(id) { mutableStateOf(initial) }
     var showHead by rememberSaveable { mutableStateOf(focusHeadache || initial.headache != null) }
     var showMore by rememberSaveable { mutableStateOf(initial.sleepHours > 0 || initial.fatigue > 0) }
-    var confirmDelete by remember { mutableStateOf(false) }
     var pickDate by remember { mutableStateOf(false) }
     var pickTime by remember { mutableStateOf(false) }
     var recognized by remember { mutableStateOf<SpeechParser.Result?>(null) }
@@ -133,9 +134,13 @@ fun EntryScreen(
     // ---- Sprache ----
     val voice = remember { VoiceRecognizer(ctx) }
     DisposableEffect(Unit) { onDispose { voice.stop() } }
+    var speakNow by remember { mutableStateOf(0) }
+    val tts = remember { if (settings.readBack) ReadBack(ctx) else null }
+    DisposableEffect(Unit) { onDispose { tts?.shutdown() } }
     fun applyVoice(text: String) {
         val r = SpeechParser.parse(text)
         recognized = r
+        speakNow++
         e = merge(e, r, text)
         if (r.headache != null) showHead = true
         if (r.sleepHours > 0 || r.fatigue > 0) showMore = true
@@ -160,7 +165,7 @@ fun EntryScreen(
                 title = { Text(stringResource(if (id == 0L) R.string.entry_new else R.string.entry_edit)) },
                 navigationIcon = { IconButton(onClick = onDone) { Icon(Icons.AutoMirrored.Rounded.ArrowBack, stringResource(R.string.back)) } },
                 actions = {
-                    if (id != 0L) IconButton(onClick = { confirmDelete = true }) { Icon(Icons.Rounded.DeleteOutline, stringResource(R.string.delete)) }
+                    if (id != 0L) IconButton(onClick = { vm.delete(e); onDone() }) { Icon(Icons.Rounded.DeleteOutline, stringResource(R.string.delete)) }
                 },
                 colors = TopAppBarDefaults.topAppBarColors(containerColor = MaterialTheme.colorScheme.background),
             )
@@ -189,7 +194,13 @@ fun EntryScreen(
             if (voice.available) VoiceHero(voice, onStart = ::startVoiceInput, recognized = recognized)
 
             // 2. Was erkannt wurde – antippen zum Entfernen
-            Summary(e) { e = it }
+            val summaryLabels = summaryItems(e) { e = it }
+            Summary(summaryLabels)
+            val heard = stringResource(R.string.readback_prefix)
+            val nothing = stringResource(R.string.voice_nothing)
+            LaunchedEffect(speakNow) {
+                if (speakNow > 0) tts?.speak(if (summaryLabels.isEmpty()) nothing else heard + " " + summaryLabels.joinToString(", ") { it.first })
+            }
 
             // 3. Eine einzige Frage
             SectionCard(title = stringResource(R.string.q_wellbeing)) {
@@ -260,7 +271,8 @@ fun EntryScreen(
                     e = e.copy(headache = nh, symptoms = if (!hasSym && nh.pain > 0) e.symptoms + SymptomEntry("headache") else e.symptoms)
                 }
                 Text(stringResource(R.string.head_pain, h.pain), style = MaterialTheme.typography.bodyLarge)
-                Slider(value = h.pain.toFloat(), onValueChange = { v -> upd { it.copy(pain = v.toInt()) } }, valueRange = 0f..10f, steps = 9)
+                Spacer(Modifier.height(8.dp))
+                ValuePills((1..10).map { it.toFloat() to it.toString() }, h.pain.toFloat()) { v -> upd { it.copy(pain = v.toInt()) } }
                 Text(stringResource(R.string.head_location), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(vertical = 8.dp))
                 PillFlow {
                     listOf("left" to R.string.side_left, "right" to R.string.side_right, "both" to R.string.side_both,
@@ -277,7 +289,11 @@ fun EntryScreen(
                 }
                 Spacer(Modifier.height(14.dp))
                 Text(stringResource(R.string.head_duration, if (h.durationHours % 1f == 0f) h.durationHours.toInt().toString() else h.durationHours.toString()), style = MaterialTheme.typography.bodyLarge)
-                Slider(value = h.durationHours.coerceIn(0f, 72f), onValueChange = { v -> upd { it.copy(durationHours = (v * 2).toInt() / 2f) } }, valueRange = 0f..72f)
+                Spacer(Modifier.height(8.dp))
+                ValuePills(listOf(0.5f, 1f, 2f, 3f, 4f, 6f, 8f, 12f, 24f, 48f, 72f).map { it to (if (it == 0.5f) "½ h" else "${it.toInt()} h") }, h.durationHours) { v ->
+                    upd { it.copy(durationHours = v) }
+                }
+                Spacer(Modifier.height(12.dp))
                 OutlinedTextField(h.acuteMed, { v -> upd { it.copy(acuteMed = v) } }, label = { Text(stringResource(R.string.col_acute_med)) },
                     modifier = Modifier.fillMaxWidth(), singleLine = true, shape = MaterialTheme.shapes.medium)
                 if (h.acuteMed.isNotBlank()) {
@@ -316,10 +332,10 @@ fun EntryScreen(
                 Text(stringResource(R.string.fatigue_scale), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp))
                 Spacer(Modifier.height(16.dp))
                 Text(stringResource(R.string.q_sleep, if (e.sleepHours % 1f == 0f) e.sleepHours.toInt().toString() else e.sleepHours.toString()), style = MaterialTheme.typography.bodyLarge)
-                Slider(value = e.sleepHours, onValueChange = { v ->
-                    val hours = (v * 2).toInt() / 2f
+                Spacer(Modifier.height(8.dp))
+                ValuePills((1..12).map { it.toFloat() to "$it h" }, e.sleepHours) { hours ->
                     e = e.copy(sleepHours = hours, sleepQuality = if (hours <= 0f) 0 else e.sleepQuality)
-                }, valueRange = 0f..14f, steps = 27)
+                }
                 // Schlafqualität ergibt nur Sinn, wenn überhaupt geschlafen wurde
                 if (e.sleepHours > 0f) {
                     Text(stringResource(R.string.q_sleep_quality), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(vertical = 8.dp))
@@ -346,14 +362,6 @@ fun EntryScreen(
             Spacer(Modifier.height(24.dp))
         }
     }
-
-    if (confirmDelete) AlertDialog(
-        onDismissRequest = { confirmDelete = false },
-        title = { Text(stringResource(R.string.delete_entry_q)) },
-        text = { Text(stringResource(R.string.delete_entry_text)) },
-        confirmButton = { TextButton({ vm.delete(e.id); confirmDelete = false; onDone() }) { Text(stringResource(R.string.delete)) } },
-        dismissButton = { TextButton({ confirmDelete = false }) { Text(stringResource(R.string.cancel)) } },
-    )
 
     if (pickDate) {
         val st = rememberDatePickerState(initialSelectedDateMillis = e.date.atStartOfDay().toInstant(ZoneOffset.UTC).toEpochMilli())
@@ -455,9 +463,9 @@ private fun VoiceHero(voice: VoiceRecognizer, onStart: () -> Unit, recognized: S
     }
 }
 
-/** Übersicht über alles, was eingetragen ist. Antippen entfernt eine Angabe wieder. */
+/** Alle Angaben eines Eintrags als kurze Texte, jeweils mit einer Aktion zum Entfernen. */
 @Composable
-private fun Summary(e: Entry, onChange: (Entry) -> Unit) {
+private fun summaryItems(e: Entry, onChange: (Entry) -> Unit): List<Pair<String, () -> Unit>> {
     val items = mutableListOf<Pair<String, () -> Unit>>()
     val moods = listOf(R.string.mood_1, R.string.mood_2, R.string.mood_3, R.string.mood_4, R.string.mood_5).map { stringResource(it) }
     val ints = listOf(stringResource(R.string.int_mild), stringResource(R.string.int_moderate), stringResource(R.string.int_strong))
@@ -475,6 +483,12 @@ private fun Summary(e: Entry, onChange: (Entry) -> Unit) {
     }
     if (e.sleepHours > 0) items += stringResource(R.string.summary_sleep, if (e.sleepHours % 1f == 0f) e.sleepHours.toInt().toString() else e.sleepHours.toString()) to { onChange(e.copy(sleepHours = 0f)) }
     if (e.relapse) items += stringResource(R.string.summary_relapse) to { onChange(e.copy(relapse = false)) }
+    return items
+}
+
+/** Übersicht über alles, was eingetragen ist. Antippen entfernt eine Angabe wieder. */
+@Composable
+private fun Summary(items: List<Pair<String, () -> Unit>>) {
     if (items.isEmpty()) return
     SectionCard(title = stringResource(R.string.summary_title), subtitle = stringResource(R.string.summary_sub)) {
         PillFlow {

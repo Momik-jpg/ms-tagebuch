@@ -70,6 +70,36 @@ private val Calm = darkColorScheme(
     error = Color(0xFFC08A8E), errorContainer = Color(0xFF452428),
 )
 
+/** Hoher Kontrast: fast reines Schwarz/Weiss, kräftige Akzente (für Sehschwäche, helles Licht draussen). */
+private val HcLight = lightColorScheme(
+    primary = Color(0xFF00473C), onPrimary = Color.White,
+    primaryContainer = Color(0xFFB8EDE0), onPrimaryContainer = Color.Black,
+    secondary = Color(0xFF2E2766), onSecondary = Color.White,
+    secondaryContainer = Color(0xFFDCD8FF), onSecondaryContainer = Color.Black,
+    tertiary = Color(0xFF5A3410), tertiaryContainer = Color(0xFFFFDDBE), onTertiaryContainer = Color.Black,
+    background = Color.White, onBackground = Color.Black,
+    surface = Color.White, onSurface = Color.Black,
+    surfaceVariant = Color(0xFFE8E8E8), onSurfaceVariant = Color(0xFF1F1F1F),
+    surfaceContainerLowest = Color.White, surfaceContainerLow = Color(0xFFF2F2F2),
+    surfaceContainer = Color(0xFFEDEDED), surfaceContainerHigh = Color(0xFFE3E3E3), surfaceContainerHighest = Color(0xFFD9D9D9),
+    outline = Color(0xFF000000), outlineVariant = Color(0xFF5C5C5C),
+    error = Color(0xFF8C0009), errorContainer = Color(0xFFFFDAD6),
+)
+private val HcDark = darkColorScheme(
+    primary = Color(0xFF8FF5DD), onPrimary = Color.Black,
+    primaryContainer = Color(0xFF00382F), onPrimaryContainer = Color.White,
+    secondary = Color(0xFFD9D4FF), onSecondary = Color.Black,
+    secondaryContainer = Color(0xFF2A2456), onSecondaryContainer = Color.White,
+    tertiary = Color(0xFFFFD2A8), tertiaryContainer = Color(0xFF4A2A0C), onTertiaryContainer = Color.White,
+    background = Color.Black, onBackground = Color.White,
+    surface = Color.Black, onSurface = Color.White,
+    surfaceVariant = Color(0xFF1E1E1E), onSurfaceVariant = Color(0xFFEAEAEA),
+    surfaceContainerLowest = Color.Black, surfaceContainerLow = Color(0xFF121212),
+    surfaceContainer = Color(0xFF181818), surfaceContainerHigh = Color(0xFF222222), surfaceContainerHighest = Color(0xFF2C2C2C),
+    outline = Color.White, outlineVariant = Color(0xFFAAAAAA),
+    error = Color(0xFFFFB4AB), errorContainer = Color(0xFF690005),
+)
+
 /** Belastungsfarben (Kalender, Jahresansicht): gedämpft, auch für Farbsehschwäche gut unterscheidbar (Helligkeitsstufen). */
 data class BurdenColors(val none: Color, val mild: Color, val moderate: Color, val strong: Color, val empty: Color) {
     fun of(level: Int?) = when (level) { null -> empty; 0 -> none; 1 -> mild; 2 -> moderate; else -> strong }
@@ -105,15 +135,20 @@ private val AppShapes = Shapes(
 )
 
 @Composable
-fun RuhepolTheme(mode: ThemeMode, calm: Boolean, largeText: Boolean, content: @Composable () -> Unit) {
+fun RuhepolTheme(mode: ThemeMode, calm: Boolean, largeText: Boolean, highContrast: Boolean = false, content: @Composable () -> Unit) {
     val dark = when (mode) { ThemeMode.SYSTEM -> isSystemInDarkTheme(); ThemeMode.LIGHT -> false; ThemeMode.DARK -> true }
-    val scheme: ColorScheme = when { calm -> Calm; dark -> Dark; else -> Light }
+    val scheme: ColorScheme = when { highContrast && dark -> HcDark; highContrast -> HcLight; calm -> Calm; dark -> Dark; else -> Light }
+    // "Animationen entfernen" in den Android-Einstellungen wird respektiert
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    val systemNoAnim = androidx.compose.runtime.remember {
+        android.provider.Settings.Global.getFloat(ctx.contentResolver, android.provider.Settings.Global.ANIMATOR_DURATION_SCALE, 1f) == 0f
+    }
     val burden = when {
         calm -> BurdenColors(Color(0xFF3E5A52), Color(0xFF6B6045), Color(0xFF6E5040), Color(0xFF64414A), Color(0xFF1C2124))
         dark -> BurdenColors(Color(0xFF4F7A6E), Color(0xFF9C8752), Color(0xFFA9714F), Color(0xFF9A5A69), Color(0xFF23292C))
         else -> BurdenColors(Color(0xFFB9D3C8), Color(0xFFE6CF94), Color(0xFFDDA47E), Color(0xFFB97A86), Color(0xFFE8E4DE))
     }
-    CompositionLocalProvider(LocalBurden provides burden, LocalReduceMotion provides calm) {
+    CompositionLocalProvider(LocalBurden provides burden, LocalReduceMotion provides (calm || systemNoAnim)) {
         MaterialTheme(colorScheme = scheme, typography = typography(if (largeText) 1.15f else 1f), shapes = AppShapes, content = content)
     }
 }

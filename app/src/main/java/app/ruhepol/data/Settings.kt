@@ -44,6 +44,8 @@ data class AppSettings(
     val sex: Sex = Sex.UNSET,
     /** Screenshots sind aus Datenschutzgründen standardmässig gesperrt. */
     val allowScreenshots: Boolean = false,
+    val highContrast: Boolean = false,
+    val readBack: Boolean = false,
 ) {
     /** Auslöser, die für diese Person in Frage kommen. */
     fun triggerApplies(key: String) = !(key == "cycle" && sex == Sex.MALE)
@@ -70,6 +72,8 @@ class SettingsStore(private val context: Context) {
         val hiddenTrg = androidx.datastore.preferences.core.stringSetPreferencesKey("hidden_trg")
         val sex = stringPreferencesKey("sex")
         val shots = booleanPreferencesKey("allow_screenshots")
+        val hc = booleanPreferencesKey("high_contrast")
+        val readBack = booleanPreferencesKey("read_back")
         val remMissing = booleanPreferencesKey("rem_missing")
         val med = booleanPreferencesKey("med_rem")
         val medH = intPreferencesKey("med_h")
@@ -103,6 +107,8 @@ class SettingsStore(private val context: Context) {
         hiddenTriggers = this[K.hiddenTrg] ?: emptySet(),
         sex = runCatching { Sex.valueOf(this[K.sex] ?: "UNSET") }.getOrDefault(Sex.UNSET),
         allowScreenshots = this[K.shots] ?: false,
+        highContrast = this[K.hc] ?: false,
+        readBack = this[K.readBack] ?: false,
     )
 
     suspend fun update(transform: (AppSettings) -> AppSettings) {
@@ -121,6 +127,8 @@ class SettingsStore(private val context: Context) {
             p[K.hiddenTrg] = s.hiddenTriggers
             p[K.sex] = s.sex.name
             p[K.shots] = s.allowScreenshots
+            p[K.hc] = s.highContrast
+            p[K.readBack] = s.readBack
             p[K.remMissing] = s.reminderOnlyIfMissing
             p[K.med] = s.medReminderEnabled
             p[K.medH] = s.medReminderHour

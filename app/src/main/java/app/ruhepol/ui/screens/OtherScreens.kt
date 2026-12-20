@@ -29,6 +29,7 @@ import androidx.compose.material.icons.outlined.Spa
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material.icons.rounded.Description
+import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.GridOn
 import androidx.compose.material.icons.rounded.PictureAsPdf
 import androidx.compose.material.icons.rounded.TableChart
@@ -100,6 +101,7 @@ private fun SubScaffold(title: String, onBack: () -> Unit, bottom: @Composable (
 fun ExportScreen(vm: AppViewModel, entries: List<Entry>, onBack: () -> Unit) {
     var range by rememberSaveable { mutableIntStateOf(2) }
     var format by rememberSaveable { mutableStateOf(ExportFormat.PDF) }
+    var migraineOnly by rememberSaveable { mutableStateOf(false) }
     var result by remember { mutableStateOf<Boolean?>(null) }
     val today = LocalDate.now()
     val first = entries.minOfOrNull { it.date } ?: today
@@ -111,22 +113,27 @@ fun ExportScreen(vm: AppViewModel, entries: List<Entry>, onBack: () -> Unit) {
         R.string.exp_all to (first to today),
     )
     val (from, to) = ranges[range].second
-    val count = entries.count { !it.date.isBefore(from) && !it.date.isAfter(to) }
+    val isHead = { e: Entry -> (e.headache?.pain ?: 0) > 0 || e.symptoms.any { it.key == "headache" || it.key == "migraine" } }
+    val count = entries.count { !it.date.isBefore(from) && !it.date.isAfter(to) && (!migraineOnly || isHead(it)) }
 
     val launchers = ExportFormat.entries.associateWith { f ->
         rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(f.mime)) { uri ->
-            if (uri != null) vm.export(f, from, to, uri) { ok -> result = ok }
+            if (uri != null) vm.export(f, from, to, uri, migraineOnly) { ok -> result = ok }
         }
     }
 
     SubScaffold(stringResource(R.string.set_export), onBack, bottom = {
         Button(
-            onClick = { launchers.getValue(format).launch("ruhepol-${from}_${to}.${format.ext}") },
+            onClick = { launchers.getValue(format).launch("ruhepol-${if (migraineOnly) "migraene-" else ""}${from}_${to}.${format.ext}") },
             enabled = count > 0,
             modifier = Modifier.fillMaxWidth().navigationBarsPadding().padding(20.dp).height(56.dp),
             shape = MaterialTheme.shapes.large,
         ) { Text(stringResource(R.string.exp_button, count)) }
     }) {
+        SectionCard(title = stringResource(R.string.exp_kind)) {
+            FormatRow(Icons.Rounded.Description, stringResource(R.string.exp_kind_all), stringResource(R.string.exp_kind_all_sub), !migraineOnly) { migraineOnly = false }
+            FormatRow(Icons.Rounded.Bolt, stringResource(R.string.exp_kind_migraine), stringResource(R.string.exp_kind_migraine_sub), migraineOnly) { migraineOnly = true }
+        }
         SectionCard(title = stringResource(R.string.exp_period)) {
             PillFlow { ranges.forEachIndexed { i, (l, _) -> Pill(stringResource(l), range == i, { range = i }) } }
         }
