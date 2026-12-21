@@ -1,5 +1,6 @@
 package app.ruhepol.reminder
 
+import app.ruhepol.sync.SyncService
 import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
@@ -61,7 +62,7 @@ class BootReceiver : BroadcastReceiver() {
         CoroutineScope(Dispatchers.Default).launch {
             try {
                 Reminders.scheduleAll(context, app.settings.current())
-                app.ruhepol.sync.SyncService.start(context) // nur wenn gekoppelt
+                SyncService.start(context) // nur wenn gekoppelt
             } finally { pending.finish() }
         }
     }
