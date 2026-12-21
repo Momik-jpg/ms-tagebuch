@@ -167,7 +167,7 @@ object Reminders {
             .setAutoCancel(true)
             .setContentIntent(open)
             .build()
-        try { NotificationManagerCompat.from(ctx).notify(ID_MED, n); if (cat) CatSound.play(ctx, CH_MEDS, 2) } catch (_: SecurityException) {}
+        try { NotificationManagerCompat.from(ctx).notify(ID_MED, n); CatSound.playMed(ctx, cat, if (cat) CH_MEDS else CH_MEDS_PLAIN) } catch (_: SecurityException) {}
     }
 
     fun dismissDiary(ctx: Context) = NotificationManagerCompat.from(ctx).cancel(ID_DIARY)
