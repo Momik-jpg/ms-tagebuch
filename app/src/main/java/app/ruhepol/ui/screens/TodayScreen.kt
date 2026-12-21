@@ -69,6 +69,7 @@ fun TodayScreen(entries: List<Entry>, settings: AppSettings, nav: NavController)
     val greeting = stringResource(when { hour < 5 -> R.string.greet_night; hour < 11 -> R.string.greet_morning; hour < 17 -> R.string.greet_day; hour < 22 -> R.string.greet_evening; else -> R.string.greet_night })
     val dateText = remember(today) { today.format(DateTimeFormatter.ofLocalizedDate(FormatStyle.FULL)) }
 
+    val catStyle = app.ruhepol.ui.theme.LocalCatStyle.current
     LazyColumn(
         Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars),
         contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 20.dp, vertical = 16.dp),
@@ -123,7 +124,7 @@ fun TodayScreen(entries: List<Entry>, settings: AppSettings, nav: NavController)
         }
         item { WeekStrip(entries, nav) }
         // Katzen-Stil: jeden Tag ein anderes Foto, antippen zeigt das nächste
-        if (app.ruhepol.ui.theme.LocalCatStyle.current) item {
+        if (catStyle) item {
             val cards = app.ruhepol.ui.theme.CatPhotos.cards
             var idx by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableIntStateOf(today.dayOfYear % cards.size) }
             Surface(
