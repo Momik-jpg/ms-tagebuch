@@ -15,7 +15,7 @@ android {
         // In GitHub Actions steigt die Nummer mit jedem Build, damit sich die Testversion
         // einfach über die installierte App aktualisieren lässt.
         versionCode = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull()?.plus(100) ?: 3
-        versionName = "1.5.0"
+        versionName = "1.6.0"
     }
 
     // Release-Signatur wird nur gesetzt, wenn die Schlüssel als Umgebungsvariablen
@@ -89,6 +89,10 @@ dependencies {
     // Verschlüsselte Datenbank (AES-256), Open Source, keine Netzwerkfunktionen
     implementation("net.zetetic:sqlcipher-android:4.12.0")
     implementation("androidx.sqlite:sqlite-ktx:2.4.0")
+
+    // QR-Code für die Kopplung zweier Geräte (offline, keine Netzwerkfunktionen)
+    implementation("com.google.zxing:core:3.5.3")
+    implementation("com.journeyapps:zxing-android-embedded:4.3.0") { isTransitive = false }
 
     testImplementation("junit:junit:4.13.2")
 }

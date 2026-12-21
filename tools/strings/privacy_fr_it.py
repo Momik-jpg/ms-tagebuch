@@ -1,7 +1,7 @@
 FR_PRIV = """Dernière mise à jour : décembre 2026
 
 1. En bref
-Ruhepol enregistre tout ce que vous saisissez uniquement sur cet appareil, de façon chiffrée. L'app n'a pas d'autorisation Internet, pas de compte, pas de publicité, pas de pistage ni d'outils d'analyse ou de rapports de plantage. L'éditeur de l'app n'a aucun accès à vos données.
+Ruhepol enregistre tout ce que vous saisissez uniquement sur cet appareil, de façon chiffrée. L'app n'envoie rien sur Internet et n'a pas de serveur, pas de compte, pas de publicité, pas de pistage ni d'outils d'analyse ou de rapports de plantage. L'éditeur de l'app n'a aucun accès à vos données.
 
 2. Responsable
 Momik, Aarau, Suisse – momik69420@gmail.com
@@ -27,6 +27,9 @@ Le micro n'est utilisé que lorsque vous touchez le bouton micro. Si possible (A
 7. Export et sauvegarde
 Les exports (PDF, Excel, Word, CSV) ne sont créés qu'à votre demande et ne sont pas chiffrés. Les fichiers de sauvegarde sont chiffrés avec votre mot de passe (AES-256-GCM, PBKDF2).
 
+Synchronisation entre vos appareils (facultative)
+Si vous associez deux appareils par code QR, ils échangent vos entrées uniquement directement via votre propre Wi-Fi, chiffrées avec la clé d'association (AES-256-GCM). Aucun serveur ni cloud, rien ne passe par les données mobiles et l'éditeur n'y a pas accès. Pour cela, l'app a besoin de l'accès réseau et, pour scanner le code QR, de la caméra. « Dissocier » arrête la synchro à tout moment.
+
 8. Communication
 Vos données ne sont communiquées à personne ni transférées à l'étranger.
 
@@ -41,7 +44,7 @@ En cas de modification, la nouvelle version sera affichée dans l'app."""
 IT_PRIV = """Ultimo aggiornamento: dicembre 2026
 
 1. In breve
-Ruhepol salva tutto ciò che inserisci solo su questo dispositivo, in forma cifrata. L'app non ha autorizzazione Internet, account, pubblicità, tracciamento né strumenti di analisi o segnalazione di arresti anomali. L'editore dell'app non ha accesso ai tuoi dati.
+Ruhepol salva tutto ciò che inserisci solo su questo dispositivo, in forma cifrata. L'app non invia nulla su Internet e non ha server, account, pubblicità, tracciamento né strumenti di analisi o segnalazione di arresti anomali. L'editore dell'app non ha accesso ai tuoi dati.
 
 2. Titolare
 Momik, Aarau, Svizzera – momik69420@gmail.com
@@ -66,6 +69,9 @@ Il microfono viene usato solo mentre tocchi il pulsante del microfono. Se possib
 
 7. Esportazione e backup
 Le esportazioni (PDF, Excel, Word, CSV) vengono create solo su tua richiesta e non sono cifrate. I file di backup sono cifrati con la tua password (AES-256-GCM, PBKDF2).
+
+Sincronizzazione tra i tuoi dispositivi (facoltativa)
+Se abbini due dispositivi con un codice QR, si scambiano le voci solo direttamente tramite la tua Wi-Fi, cifrate con la chiave di abbinamento (AES-256-GCM). Nessun server né cloud, nulla passa dalla rete mobile e l'editore non ha accesso. Per questo l'app richiede l'accesso alla rete e, per scansionare il codice QR, la fotocamera. «Annulla abbinamento» ferma la sincronizzazione in ogni momento.
 
 8. Comunicazione
 I tuoi dati non vengono comunicati a nessuno né trasferiti all'estero.

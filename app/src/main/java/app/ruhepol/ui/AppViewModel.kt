@@ -12,6 +12,8 @@ import app.ruhepol.export.ExportFormat
 import app.ruhepol.export.Exporter
 import app.ruhepol.reminder.Reminders
 import app.ruhepol.security.BackupCrypto
+import app.ruhepol.sync.SyncCrypto
+import app.ruhepol.sync.SyncService
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -97,7 +99,55 @@ class AppViewModel(app: Application) : AndroidViewModel(app) {
         result(ok)
     }
 
+    // ---------- Abgleich zwischen zwei Geräten ----------
+    val paired = kotlinx.coroutines.flow.MutableStateFlow(SyncService.isPaired(app))
+
+    /** Dieses Gerät zeigt den QR-Code. Rückgabe: Inhalt des QR-Codes. */
+    fun startPairing(result: (String) -> Unit) = viewModelScope.launch {
+        val id = java.util.UUID.randomUUID().toString().replace("-", "").take(16)
+        val code = SyncCrypto.newCode()
+        val key = withContext(Dispatchers.Default) { SyncCrypto.key(code, id.toByteArray()).encoded }
+        repo.open(); repo.setPair(id, key); key.fill(0)
+        SyncService.setPairedFlag(getApplication(), true)
+        SyncService.stop(getApplication())
+        SyncService.start(getApplication())
+        paired.value = true
+        result("$PAIR_PREFIX$id:$code")
+    }
+
+    /** Dieses Gerät hat den QR-Code gescannt (oder den Code eingetippt). */
+    fun joinPairing(content: String, result: (Boolean) -> Unit) = viewModelScope.launch {
+        val parts = content.trim().removePrefix(PAIR_PREFIX).split(":")
+        val ok = content.trim().startsWith(PAIR_PREFIX) && parts.size == 2 && parts[0].length == 16 &&
+            SyncCrypto.normalize(parts[1]).length == SyncCrypto.CODE_LEN
+        if (ok) {
+            val key = withContext(Dispatchers.Default) {
+                SyncCrypto.key(SyncCrypto.normalize(parts[1]), parts[0].toByteArray()).encoded
+            }
+            repo.open(); repo.setPair(parts[0], key); key.fill(0)
+            SyncService.setPairedFlag(getApplication(), true)
+            SyncService.stop(getApplication())
+            SyncService.start(getApplication())
+            SyncService.syncNow(getApplication())
+            paired.value = true
+        }
+        result(ok)
+    }
+
+    fun unpair() = viewModelScope.launch {
+        SyncService.setPairedFlag(getApplication(), false)
+        SyncService.stop(getApplication())
+        repo.clearPair()
+        paired.value = false
+    }
+
+    fun syncNow() = SyncService.syncNow(getApplication())
+
+    companion object { const val PAIR_PREFIX = "RUHEPOL-PAIR:1:" }
+
     fun wipe(done: () -> Unit) = viewModelScope.launch {
+        SyncService.setPairedFlag(getApplication(), false)
+        SyncService.stop(getApplication())
         repo.wipeEverything()
         Reminders.scheduleAll(getApplication(), AppSettings(reminderEnabled = false))
         done()

@@ -72,7 +72,7 @@ class MainActivity : AppCompatActivity() {
                 Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background, contentColor = MaterialTheme.colorScheme.onBackground) {
                 if (s != null) {
                     val locked = s.appLock && !unlocked
-                    LaunchedEffect(locked) { if (!locked) vm.open() }
+                    LaunchedEffect(locked) { if (!locked) { vm.open(); app.ruhepol.sync.SyncService.start(this@MainActivity); app.ruhepol.sync.SyncService.syncNow(this@MainActivity) } }
                     LaunchedEffect(s.allowScreenshots) { applyScreenshotPolicy(s.allowScreenshots) }
                     RuhepolRoot(
                         vm = vm,

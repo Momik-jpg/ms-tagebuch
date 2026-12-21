@@ -11,7 +11,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 
-enum class ThemeMode { SYSTEM, LIGHT, DARK }
+enum class ThemeMode { SYSTEM, LIGHT, DARK, CAT }
 
 /** Nur dafür, passende Auswahl zu zeigen (z. B. Periode). Freiwillig. */
 enum class Sex { UNSET, FEMALE, MALE, DIVERSE }

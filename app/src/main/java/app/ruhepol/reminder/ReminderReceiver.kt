@@ -59,7 +59,10 @@ class BootReceiver : BroadcastReceiver() {
         val app = context.applicationContext as RuhepolApp
         val pending = goAsync()
         CoroutineScope(Dispatchers.Default).launch {
-            try { Reminders.scheduleAll(context, app.settings.current()) } finally { pending.finish() }
+            try {
+                Reminders.scheduleAll(context, app.settings.current())
+                app.ruhepol.sync.SyncService.start(context) // nur wenn gekoppelt
+            } finally { pending.finish() }
         }
     }
 }

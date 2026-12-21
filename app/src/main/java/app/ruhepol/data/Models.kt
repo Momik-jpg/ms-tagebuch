@@ -42,6 +42,10 @@ data class Entry(
     val relapse: Boolean = false,
     val note: String = "",
     val voiceTranscript: String = "",
+    /** Geräteübergreifende Kennung für den Abgleich (zufällig, ohne Personenbezug). */
+    val uid: String = "",
+    /** Letzte Änderung (Millisekunden), entscheidet beim Abgleich. */
+    val updated: Long = 0,
 ) {
     val date: LocalDate get() = dateTime.toLocalDate()
 
@@ -80,6 +84,8 @@ data class Medication(
     val active: Boolean = true,
     /** Wie viel pro Einnahme, z. B. "1" oder "½" (Stück/Spritze). */
     val amount: String = "",
+    val uid: String = "",
+    val updated: Long = 0,
 ) {
     /** Nach festem Plan (z. B. 2× täglich, alle 6 Monate): zählt automatisch als genommen. "Bei Bedarf" und Schubtherapie nicht. */
     fun isRegular(): Boolean {

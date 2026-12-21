@@ -36,6 +36,7 @@ import androidx.compose.material.icons.outlined.NotificationsActive
 import androidx.compose.material.icons.outlined.Policy
 import androidx.compose.material.icons.outlined.Psychology
 import androidx.compose.material.icons.outlined.Restore
+import androidx.compose.material.icons.outlined.Sync
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Spa
 import androidx.compose.material.icons.outlined.Tune
@@ -137,7 +138,7 @@ fun SettingsScreen(vm: AppViewModel, s: AppSettings, nav: NavController, section
 
         if (section == "appearance") SectionCard {
             PillFlow {
-                listOf(ThemeMode.SYSTEM to R.string.theme_system, ThemeMode.LIGHT to R.string.theme_light, ThemeMode.DARK to R.string.theme_dark).forEach { (m, l) ->
+                listOf(ThemeMode.SYSTEM to R.string.theme_system, ThemeMode.LIGHT to R.string.theme_light, ThemeMode.DARK to R.string.theme_dark, ThemeMode.CAT to R.string.theme_cat).forEach { (m, l) ->
                     Pill(stringResource(l), s.theme == m, { vm.updateSettings { it.copy(theme = m) } })
                 }
             }
@@ -217,6 +218,7 @@ fun SettingsScreen(vm: AppViewModel, s: AppSettings, nav: NavController, section
             SettingRow(stringResource(R.string.set_backup), backupStatus(s) + "\n" + stringResource(R.string.set_backup_sub), Icons.Outlined.Backup, onClick = {
                 backupLauncher.launch("ruhepol-${LocalDate.now()}.ruhepol")
             })
+            SettingRow(stringResource(R.string.sync_title), stringResource(R.string.sync_row_sub), Icons.Outlined.Sync, onClick = { nav.navigate(Routes.SYNC) })
             SettingRow(stringResource(R.string.set_restore), stringResource(R.string.set_restore_sub), Icons.Outlined.Restore, onClick = { restoreLauncher.launch(arrayOf("*/*")) })
             SettingRow(stringResource(R.string.set_wipe), stringResource(R.string.set_wipe_sub), Icons.Outlined.DeleteForever, onClick = { wipeStep = 1 })
         }

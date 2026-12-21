@@ -38,7 +38,7 @@ EN = {
 "notif_title":"A quiet moment for you","notif_text":"How was your day? A short entry is enough.","notif_now":"Enter now","notif_later":"In 1 hour",
 "notif_med_title":"Medication","notif_med_text":"Time for your medication.",
 "ob1_title":"Welcome to Ruhepol","ob1_text":"Your calm diary for multiple sclerosis and headaches. Record symptoms in seconds, by tapping or by voice, and take a clear report to your next appointment.",
-"ob2_title":"Your data stays with you","ob2_text":"Everything is stored encrypted on this phone only. Ruhepol has no internet access, no account, no advertising and no tracking. Nobody but you can read your entries.",
+"ob2_title":"Your data stays with you","ob2_text":"Everything is stored encrypted on this phone only. Ruhepol sends nothing to the internet, has no account, no advertising and no tracking. Nobody but you can read your entries.",
 "ob2_consent":"I agree that Ruhepol stores my health information encrypted on this device. I can revoke this at any time by deleting the data.",
 "ob2_disclaimer":"I understand that Ruhepol is a personal diary, not a medical device, and does not replace medical advice.",
 "ob3_title":"A gentle reminder","ob3_text":"Ruhepol reminds you every evening at %1$s if you have not made an entry yet. You can change the time or switch it off in the settings.",
@@ -87,11 +87,11 @@ EN = {
 "privacy_text":"""Last updated: December 2026
 
 1. In short
-Ruhepol stores everything you enter only on this device, encrypted. The app has no internet permission, no user account, no advertising, no tracking and no analytics or crash reporting tools. The publisher of the app has no access to your data.
+Ruhepol stores everything you enter only on this device, encrypted. The app sends nothing to the internet and has no server, no user account, no advertising, no tracking and no analytics or crash reporting tools. The publisher of the app has no access to your data.
 
 2. Controller
 Momik, Aarau, Switzerland – momik69420@gmail.com
-Because the data never leaves your device, you alone decide what happens to it.
+Because the data never leaves your devices, you alone decide what happens to it.
 
 3. Which data
 Only what you enter yourself: wellbeing, symptoms and their intensity, headache details, possible triggers, medication, sleep, notes and the text of your voice input. These are health data and therefore particularly sensitive personal data (Art. 5 let. c Swiss FADP, Art. 9 GDPR).
@@ -112,6 +112,9 @@ The microphone is only used while you tap the microphone button. Where available
 
 7. Export and backup
 Exports (PDF, Excel, Word, CSV) are only created when you request them and are not encrypted. You decide where to save them and with whom to share them. Backup files are encrypted with your password (AES-256-GCM, PBKDF2).
+
+Sync between your own devices (optional)
+If you pair two devices with a QR code, they exchange your entries directly through your own Wi-Fi only, encrypted with the pairing key (AES-256-GCM). No server or cloud is involved, nothing is sent over mobile data, and the publisher has no access. To do this the app needs network access and, for scanning the QR code, the camera. Unpairing stops the sync at any time.
 
 8. Disclosure
 Your data is not disclosed to anyone and not transferred abroad.
@@ -166,7 +169,7 @@ DE = {
 "notif_title":"Ein ruhiger Moment für dich","notif_text":"Wie war dein Tag? Ein kurzer Eintrag genügt.","notif_now":"Jetzt eintragen","notif_later":"In 1 Stunde",
 "notif_med_title":"Medikamente","notif_med_text":"Zeit für deine Medikamente.",
 "ob1_title":"Willkommen bei Ruhepol","ob1_text":"Dein ruhiges Tagebuch für Multiple Sklerose und Kopfschmerzen. Erfasse Symptome in Sekunden, per Fingertipp oder Sprache, und nimm einen klaren Bericht zum nächsten Termin mit.",
-"ob2_title":"Deine Daten bleiben bei dir","ob2_text":"Alles wird nur auf diesem Handy gespeichert, verschlüsselt. Ruhepol hat keinen Internetzugang, kein Konto, keine Werbung und kein Tracking. Niemand ausser dir kann deine Einträge lesen.",
+"ob2_title":"Deine Daten bleiben bei dir","ob2_text":"Alles wird nur auf diesem Handy gespeichert, verschlüsselt. Ruhepol sendet nichts ins Internet, hat kein Konto, keine Werbung und kein Tracking. Niemand ausser dir kann deine Einträge lesen.",
 "ob2_consent":"Ich bin einverstanden, dass Ruhepol meine Gesundheitsangaben verschlüsselt auf diesem Gerät speichert. Ich kann das jederzeit widerrufen, indem ich die Daten lösche.",
 "ob2_disclaimer":"Mir ist bewusst, dass Ruhepol ein persönliches Tagebuch und kein Medizinprodukt ist und keine ärztliche Beratung ersetzt.",
 "ob3_title":"Eine sanfte Erinnerung","ob3_text":"Ruhepol erinnert dich jeden Abend um %1$s, falls du noch keinen Eintrag gemacht hast. Zeit und Erinnerung kannst du in den Einstellungen ändern.",
@@ -215,11 +218,11 @@ DE = {
 "privacy_text":"""Stand: Dezember 2026
 
 1. Kurz gesagt
-Ruhepol speichert alles, was du eingibst, ausschliesslich verschlüsselt auf diesem Gerät. Die App hat keine Internet-Berechtigung, kein Benutzerkonto, keine Werbung, kein Tracking und keine Analyse- oder Absturzmelde-Dienste. Der Herausgeber der App hat keinen Zugriff auf deine Daten.
+Ruhepol speichert alles, was du eingibst, ausschliesslich verschlüsselt auf diesem Gerät. Die App sendet nichts ins Internet und hat keinen Server, kein Benutzerkonto, keine Werbung, kein Tracking und keine Analyse- oder Absturzmelde-Dienste. Der Herausgeber der App hat keinen Zugriff auf deine Daten.
 
 2. Verantwortlich
 Momik, Aarau, Schweiz – momik69420@gmail.com
-Da die Daten dein Gerät nie verlassen, entscheidest allein du, was mit ihnen geschieht.
+Da die Daten deine Geräte nie verlassen, entscheidest allein du, was mit ihnen geschieht.
 
 3. Welche Daten
 Nur was du selbst eingibst: Befinden, Symptome und deren Stärke, Angaben zu Kopfschmerzen, mögliche Auslöser, Medikamente, Schlaf, Notizen und den Text deiner Spracheingaben. Das sind Gesundheitsdaten und damit besonders schützenswerte Personendaten (Art. 5 lit. c DSG, Art. 9 DSGVO).
@@ -240,6 +243,9 @@ Das Mikrofon wird nur benutzt, solange du den Mikrofon-Knopf antippst. Wo mögli
 
 7. Export und Sicherung
 Exporte (PDF, Excel, Word, CSV) entstehen nur auf deinen Wunsch und sind nicht verschlüsselt. Du entscheidest, wo du sie speicherst und mit wem du sie teilst. Sicherungsdateien werden mit deinem Passwort verschlüsselt (AES-256-GCM, PBKDF2).
+
+Abgleich zwischen deinen Geräten (freiwillig)
+Wenn du zwei Geräte per QR-Code koppelst, tauschen sie deine Einträge nur direkt über dein eigenes WLAN aus, verschlüsselt mit dem Kopplungsschlüssel (AES-256-GCM). Es gibt keinen Server und keine Cloud, nichts geht über Mobilfunk, und der Herausgeber hat keinen Zugriff. Dafür braucht die App Netzwerkzugriff und zum Scannen des QR-Codes die Kamera. Mit „Kopplung aufheben“ endet der Abgleich jederzeit.
 
 8. Weitergabe
 Deine Daten werden an niemanden weitergegeben und nicht ins Ausland übermittelt.

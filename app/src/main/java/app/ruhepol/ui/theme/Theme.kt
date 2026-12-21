@@ -100,6 +100,26 @@ private val HcDark = darkColorScheme(
     error = Color(0xFFFFB4AB), errorContainer = Color(0xFF690005),
 )
 
+/** Katzen-Stil (hell): cremefarbener Grund, Akzente in Katzenschwarz und Bernstein wie ihre Augen. */
+private val CatLight = lightColorScheme(
+    primary = Color(0xFF221E1B), onPrimary = Color(0xFFFFF8EC),
+    primaryContainer = Color(0xFFEFE4D2), onPrimaryContainer = Color(0xFF221E1B),
+    secondary = Color(0xFF7A5A10), onSecondary = Color(0xFFFFF8EC),
+    secondaryContainer = Color(0xFFF7E4B0), onSecondaryContainer = Color(0xFF2E2100),
+    tertiary = Color(0xFF8E4A57), onTertiary = Color(0xFFFFF8EC),
+    tertiaryContainer = Color(0xFFF8DCE1), onTertiaryContainer = Color(0xFF3A1019),
+    background = Color(0xFFFCF7EE), onBackground = Color(0xFF1E1B18),
+    surface = Color(0xFFFCF7EE), onSurface = Color(0xFF1E1B18),
+    surfaceVariant = Color(0xFFEFE7DA), onSurfaceVariant = Color(0xFF4A443D),
+    surfaceContainerLowest = Color(0xFFFFFCF6), surfaceContainerLow = Color(0xFFFAF4EA),
+    surfaceContainer = Color(0xFFF5EEE2), surfaceContainerHigh = Color(0xFFF0E8DB), surfaceContainerHighest = Color(0xFFEAE1D3),
+    outline = Color(0xFF8C8478), outlineVariant = Color(0xFFDDD3C4),
+    error = Color(0xFFA2484F), errorContainer = Color(0xFFF6DADC),
+)
+
+/** true im Katzen-Stil: Startseite zeigt Fotos der Katze und Pfoten-Symbole. */
+val LocalCatStyle = staticCompositionLocalOf { false }
+
 /** Belastungsfarben (Kalender, Jahresansicht): gedämpft, auch für Farbsehschwäche gut unterscheidbar (Helligkeitsstufen). */
 data class BurdenColors(val none: Color, val mild: Color, val moderate: Color, val strong: Color, val empty: Color) {
     fun of(level: Int?) = when (level) { null -> empty; 0 -> none; 1 -> mild; 2 -> moderate; else -> strong }
@@ -136,8 +156,9 @@ private val AppShapes = Shapes(
 
 @Composable
 fun RuhepolTheme(mode: ThemeMode, calm: Boolean, largeText: Boolean, highContrast: Boolean = false, content: @Composable () -> Unit) {
-    val dark = when (mode) { ThemeMode.SYSTEM -> isSystemInDarkTheme(); ThemeMode.LIGHT -> false; ThemeMode.DARK -> true }
-    val scheme: ColorScheme = when { highContrast && dark -> HcDark; highContrast -> HcLight; calm -> Calm; dark -> Dark; else -> Light }
+    val dark = when (mode) { ThemeMode.SYSTEM -> isSystemInDarkTheme(); ThemeMode.LIGHT, ThemeMode.CAT -> false; ThemeMode.DARK -> true }
+    val cat = mode == ThemeMode.CAT
+    val scheme: ColorScheme = when { highContrast && dark -> HcDark; highContrast -> HcLight; calm -> Calm; dark -> Dark; cat -> CatLight; else -> Light }
     // "Animationen entfernen" in den Android-Einstellungen wird respektiert
     val ctx = androidx.compose.ui.platform.LocalContext.current
     val systemNoAnim = androidx.compose.runtime.remember {
@@ -148,7 +169,7 @@ fun RuhepolTheme(mode: ThemeMode, calm: Boolean, largeText: Boolean, highContras
         dark -> BurdenColors(Color(0xFF4F7A6E), Color(0xFF9C8752), Color(0xFFA9714F), Color(0xFF9A5A69), Color(0xFF23292C))
         else -> BurdenColors(Color(0xFFB9D3C8), Color(0xFFE6CF94), Color(0xFFDDA47E), Color(0xFFB97A86), Color(0xFFE8E4DE))
     }
-    CompositionLocalProvider(LocalBurden provides burden, LocalReduceMotion provides (calm || systemNoAnim)) {
+    CompositionLocalProvider(LocalBurden provides burden, LocalReduceMotion provides (calm || systemNoAnim), LocalCatStyle provides (cat && !calm)) {
         MaterialTheme(colorScheme = scheme, typography = typography(if (largeText) 1.15f else 1f), shapes = AppShapes, content = content)
     }
 }

@@ -27,7 +27,13 @@ object Json {
         put("relapse", e.relapse)
         put("note", e.note)
         put("voice", e.voiceTranscript)
+        if (e.uid.isNotEmpty()) put("uid", e.uid)
+        if (e.updated != 0L) put("upd", e.updated)
     }
+
+    /** Inhalt ohne Abgleich-Kennung: gleich = derselbe Eintrag. */
+    fun entryFingerprint(e: Entry): String = entryTo(e.copy(uid = "", updated = 0)).toString()
+    fun medFingerprint(m: Medication): String = medTo(m.copy(uid = "", updated = 0)).toString()
 
     fun entryFrom(s: String): Entry = entryFrom(JSONObject(s))
 
@@ -58,11 +64,17 @@ object Json {
         relapse = o.optBoolean("relapse"),
         note = o.optString("note"),
         voiceTranscript = o.optString("voice"),
+        uid = o.optString("uid"),
+        updated = o.optLong("upd"),
     )
 
-    fun medTo(m: Medication) = JSONObject().put("name", m.name).put("dose", m.dose).put("schedule", m.schedule).put("active", m.active).put("amount", m.amount)
+    fun medTo(m: Medication): JSONObject = JSONObject().put("name", m.name).put("dose", m.dose).put("schedule", m.schedule).put("active", m.active).put("amount", m.amount).apply {
+        if (m.uid.isNotEmpty()) put("uid", m.uid)
+        if (m.updated != 0L) put("upd", m.updated)
+    }
     fun medFrom(s: String): Medication = medFrom(JSONObject(s))
-    fun medFrom(o: JSONObject) = Medication(name = o.getString("name"), dose = o.optString("dose"), schedule = o.optString("schedule"), active = o.optBoolean("active", true), amount = o.optString("amount"))
+    fun medFrom(o: JSONObject) = Medication(name = o.getString("name"), dose = o.optString("dose"), schedule = o.optString("schedule"), active = o.optBoolean("active", true), amount = o.optString("amount"),
+        uid = o.optString("uid"), updated = o.optLong("upd"))
 
     fun backup(entries: List<Entry>, meds: List<Medication>): String = JSONObject().apply {
         put("format", "ruhepol-backup"); put("version", 1)

@@ -27,6 +27,8 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Bolt
 import androidx.compose.material.icons.rounded.EditNote
 import androidx.compose.material.icons.rounded.Mic
+import androidx.compose.material.icons.rounded.Pets
+import androidx.compose.foundation.border
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
@@ -71,10 +73,25 @@ fun TodayScreen(entries: List<Entry>, settings: AppSettings, nav: NavController)
         verticalArrangement = Arrangement.spacedBy(16.dp),
     ) {
         item {
-            Column(Modifier.padding(top = 12.dp, bottom = 4.dp)) {
-                Text(dateText, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                Spacer(Modifier.height(4.dp))
-                Text(greeting, style = MaterialTheme.typography.headlineLarge, color = MaterialTheme.colorScheme.onBackground)
+            val cat = app.ruhepol.ui.theme.LocalCatStyle.current
+            Row(Modifier.padding(top = 12.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                if (cat) {
+                    // Jeden Tag ein anderes Foto der Katze
+                    val photos = listOf(R.drawable.cat_face_1, R.drawable.cat_face_2, R.drawable.cat_lying)
+                    androidx.compose.foundation.Image(
+                        androidx.compose.ui.res.painterResource(photos[today.dayOfYear % photos.size]), null,
+                        Modifier.size(72.dp).clip(CircleShape)
+                            .background(MaterialTheme.colorScheme.secondaryContainer)
+                            .border(3.dp, MaterialTheme.colorScheme.secondaryContainer, CircleShape),
+                        contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                    )
+                    Spacer(Modifier.width(16.dp))
+                }
+                Column(Modifier.weight(1f)) {
+                    Text(dateText, style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Spacer(Modifier.height(4.dp))
+                    Text(greeting, style = MaterialTheme.typography.headlineLarge, color = MaterialTheme.colorScheme.onBackground)
+                }
             }
         }
         // Ein grosser Knopf: Eintrag machen (antippen)
@@ -86,7 +103,7 @@ fun TodayScreen(entries: List<Entry>, settings: AppSettings, nav: NavController)
             ) {
                 Row(Modifier.padding(horizontal = 20.dp, vertical = 24.dp), verticalAlignment = Alignment.CenterVertically) {
                     Box(Modifier.size(56.dp).clip(CircleShape).background(MaterialTheme.colorScheme.onPrimary.copy(alpha = 0.16f)), contentAlignment = Alignment.Center) {
-                        Icon(Icons.Rounded.EditNote, null, Modifier.size(34.dp))
+                        Icon(if (app.ruhepol.ui.theme.LocalCatStyle.current) Icons.Rounded.Pets else Icons.Rounded.EditNote, null, Modifier.size(34.dp))
                     }
                     Spacer(Modifier.width(18.dp))
                     Column {

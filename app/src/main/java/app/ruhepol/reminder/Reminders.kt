@@ -23,8 +23,8 @@ import java.time.LocalTime
 import java.time.ZoneId
 
 object Reminders {
-    const val CH_DIARY = "diary_meow"
-    const val CH_MEDS = "meds_meow"
+    const val CH_DIARY = "diary_cat"
+    const val CH_MEDS = "meds_cat"
     const val ACTION_DIARY = "app.ruhepol.DIARY"
     const val ACTION_MED = "app.ruhepol.MED"
     const val ACTION_SNOOZE = "app.ruhepol.SNOOZE"
@@ -39,8 +39,10 @@ object Reminders {
     fun createChannels(ctx: Context) {
         val nm = ctx.getSystemService(NotificationManager::class.java)
         // Kanal-Ton laesst sich nach dem Anlegen nicht mehr aendern -> neue Kanaele mit Miau-Ton, alte entfernen
-        listOf("diary", "meds").forEach { nm.deleteNotificationChannel(it) }
+        listOf("diary", "meds", "diary_meow", "meds_meow").forEach { nm.deleteNotificationChannel(it) }
+        // Echte Aufnahmen der Katze (nur Miauen, etwas höher und lauter)
         val meow = Uri.parse("android.resource://${ctx.packageName}/${R.raw.meow}")
+        val meowMeds = Uri.parse("android.resource://${ctx.packageName}/${R.raw.meow_meds}")
         val audio = AudioAttributes.Builder()
             .setUsage(AudioAttributes.USAGE_NOTIFICATION)
             .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
@@ -55,7 +57,7 @@ object Reminders {
         nm.createNotificationChannel(NotificationChannel(CH_MEDS, ctx.getString(R.string.ch_meds), NotificationManager.IMPORTANCE_HIGH).apply {
             description = ctx.getString(R.string.ch_meds_desc)
             lockscreenVisibility = NotificationCompat.VISIBILITY_PRIVATE
-            setSound(meow, audio)
+            setSound(meowMeds, audio)
         })
     }
 
