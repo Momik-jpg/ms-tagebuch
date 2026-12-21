@@ -346,3 +346,12 @@ _r10 = {
  "IT": {"theme_cat_dark":"Gatto scuro", "tut_6_plain":"Un suono significa: è ora di una breve voce."},
 }
 EN2.update(_r10["EN"]); DE2.update(_r10["DE"]); FR2.update(_r10["FR"]); IT2.update(_r10["IT"])
+
+# Runde 11: Easter Egg Miau-Sammlung
+_r11 = {
+ "EN": {"meow_title":"Meow collection", "meow_sub":"You found it! All the cat's meows.", "meow_n":"Meow %1$d", "meow_all":"Play all"},
+ "DE": {"meow_title":"Miau-Sammlung", "meow_sub":"Gefunden! Alle Miaus der Katze.", "meow_n":"Miau %1$d", "meow_all":"Alle abspielen"},
+ "FR": {"meow_title":"Collection de miaous", "meow_sub":"Trouvé ! Tous les miaous du chat.", "meow_n":"Miaou %1$d", "meow_all":"Tout écouter"},
+ "IT": {"meow_title":"Raccolta di miao", "meow_sub":"Trovato! Tutti i miao del gatto.", "meow_n":"Miao %1$d", "meow_all":"Ascolta tutti"},
+}
+EN2.update(_r11["EN"]); DE2.update(_r11["DE"]); FR2.update(_r11["FR"]); IT2.update(_r11["IT"])

@@ -454,4 +454,8 @@
     <string name="tut_cat_on">Attiva lo stile gatto</string>
     <string name="theme_cat_dark">Gatto scuro</string>
     <string name="tut_6_plain">Un suono significa: è ora di una breve voce.</string>
+    <string name="meow_title">Raccolta di miao</string>
+    <string name="meow_sub">Trovato! Tutti i miao del gatto.</string>
+    <string name="meow_n">Miao %1$d</string>
+    <string name="meow_all">Ascolta tutti</string>
 </resources>

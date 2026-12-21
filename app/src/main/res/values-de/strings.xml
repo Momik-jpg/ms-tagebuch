@@ -454,4 +454,8 @@
     <string name="tut_cat_on">Katzen-Stil einschalten</string>
     <string name="theme_cat_dark">Katze dunkel</string>
     <string name="tut_6_plain">Ein Ton heisst: Zeit für einen kurzen Eintrag.</string>
+    <string name="meow_title">Miau-Sammlung</string>
+    <string name="meow_sub">Gefunden! Alle Miaus der Katze.</string>
+    <string name="meow_n">Miau %1$d</string>
+    <string name="meow_all">Alle abspielen</string>
 </resources>

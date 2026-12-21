@@ -149,7 +149,7 @@ object Reminders {
             .addAction(0, ctx.getString(R.string.notif_now), open)
             .addAction(0, ctx.getString(R.string.notif_later), later)
             .build()
-        try { NotificationManagerCompat.from(ctx).notify(ID_DIARY, n); if (cat) CatSound.play(ctx, CH_DIARY, 1) } catch (_: SecurityException) {}
+        try { NotificationManagerCompat.from(ctx).notify(ID_DIARY, n); CatSound.remind(ctx, cat, 1) } catch (_: SecurityException) {}
     }
 
     fun showMed(ctx: Context, cat: Boolean = false) {
@@ -167,7 +167,7 @@ object Reminders {
             .setAutoCancel(true)
             .setContentIntent(open)
             .build()
-        try { NotificationManagerCompat.from(ctx).notify(ID_MED, n); CatSound.playMed(ctx, cat, if (cat) CH_MEDS else CH_MEDS_PLAIN) } catch (_: SecurityException) {}
+        try { NotificationManagerCompat.from(ctx).notify(ID_MED, n); CatSound.remind(ctx, cat, 2) } catch (_: SecurityException) {}
     }
 
     fun dismissDiary(ctx: Context) = NotificationManagerCompat.from(ctx).cancel(ID_DIARY)

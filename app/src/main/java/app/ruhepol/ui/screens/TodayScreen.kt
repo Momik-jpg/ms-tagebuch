@@ -77,6 +77,9 @@ fun TodayScreen(entries: List<Entry>, settings: AppSettings, nav: NavController)
     ) {
         item {
             val cat = app.ruhepol.ui.theme.LocalCatStyle.current
+            var taps by androidx.compose.runtime.remember { androidx.compose.runtime.mutableIntStateOf(0) }
+            var meowBox by androidx.compose.runtime.remember { androidx.compose.runtime.mutableStateOf(false) }
+            if (meowBox) MeowCollection { meowBox = false }
             Row(Modifier.padding(top = 12.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                 if (cat) {
                     // Jeden Tag ein anderes Foto der Katze
@@ -84,6 +87,8 @@ fun TodayScreen(entries: List<Entry>, settings: AppSettings, nav: NavController)
                     androidx.compose.foundation.Image(
                         androidx.compose.ui.res.painterResource(photos[today.dayOfYear % photos.size]), null,
                         Modifier.size(72.dp).clip(CircleShape)
+                            // Easter Egg: 5x auf die Katze tippen öffnet die Miau-Sammlung
+                            .clickable(interactionSource = null, indication = null) { if (++taps >= 5) { taps = 0; meowBox = true } }
                             .background(MaterialTheme.colorScheme.secondaryContainer)
                             .border(3.dp, MaterialTheme.colorScheme.secondaryContainer, CircleShape),
                         contentScale = androidx.compose.ui.layout.ContentScale.Crop,
@@ -133,12 +138,15 @@ fun TodayScreen(entries: List<Entry>, settings: AppSettings, nav: NavController)
                 modifier = Modifier.fillMaxWidth(),
             ) {
                 Column {
-                    androidx.compose.foundation.Image(
-                        androidx.compose.ui.res.painterResource(cards[idx]), stringResource(R.string.cat_photo_desc),
-                        // Auf Tablets nicht riesig: höchstens 240 dp hoch, Bild wird zugeschnitten
-                        Modifier.fillMaxWidth().height(minOf((androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp.coerceAtMost(720) - 40).dp * 0.75f, 240.dp)),
-                        contentScale = androidx.compose.ui.layout.ContentScale.Crop,
-                    )
+                    // Ganzes Foto zeigen (nichts abschneiden); auf Tablets höchstens 360 dp hoch und mittig
+                    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+                        val w = minOf(maxWidth, 480.dp)
+                        androidx.compose.foundation.Image(
+                            androidx.compose.ui.res.painterResource(cards[idx]), stringResource(R.string.cat_photo_desc),
+                            Modifier.width(w).height(w * 0.75f).clip(if (w < maxWidth) RoundedCornerShape(24.dp) else RoundedCornerShape(0.dp)),
+                            contentScale = androidx.compose.ui.layout.ContentScale.Fit,
+                        )
+                    }
                     Row(Modifier.padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
                         Icon(Icons.Rounded.Pets, null, tint = MaterialTheme.colorScheme.onSecondaryContainer)
                         Spacer(Modifier.width(10.dp))
@@ -215,4 +223,35 @@ fun EntryCard(e: Entry, onClick: () -> Unit) {
             }
         }
     }
+}
+
+
+/** Easter Egg: alle Miaus der Katze zum Anhören. */
+@Composable
+private fun MeowCollection(onClose: () -> Unit) {
+    val ctx = androidx.compose.ui.platform.LocalContext.current
+    androidx.compose.material3.AlertDialog(
+        onDismissRequest = onClose,
+        icon = { Icon(Icons.Rounded.Pets, null) },
+        title = { Text(stringResource(R.string.meow_title)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                Text(stringResource(R.string.meow_sub), style = MaterialTheme.typography.bodyMedium)
+                app.ruhepol.reminder.CatSound.MEOWS.forEachIndexed { i, res ->
+                    androidx.compose.material3.OutlinedButton(
+                        onClick = { app.ruhepol.reminder.CatSound.preview(ctx, res) },
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                    ) {
+                        Icon(Icons.Rounded.Pets, null); Spacer(Modifier.width(8.dp))
+                        Text(stringResource(R.string.meow_n, i + 1))
+                    }
+                }
+                androidx.compose.material3.Button(
+                    onClick = { app.ruhepol.reminder.CatSound.previewAll(ctx) },
+                    modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                ) { Text(stringResource(R.string.meow_all)) }
+            }
+        },
+        confirmButton = { androidx.compose.material3.TextButton(onClick = onClose) { Text(stringResource(R.string.ok)) } },
+    )
 }

@@ -90,7 +90,8 @@ fun TutorialScreen(catOn: Boolean = true, onDone: () -> Unit) {
             // Passt sich jeder Grösse an: Bild wird kleiner statt dass man scrollen muss.
             BoxWithConstraints(Modifier.fillMaxSize()) {
                 val wide = maxWidth > maxHeight && maxWidth >= 560.dp
-                val picH = if (wide) minOf(maxHeight * 0.8f, 360.dp) else minOf(maxHeight * 0.45f, 320.dp)
+                val picH = if (wide) minOf(maxHeight * 0.8f, 360.dp, (maxWidth * 0.5f) * 0.75f)
+                    else minOf(maxHeight * 0.45f, 320.dp, (maxWidth - 16.dp) * 0.75f) // nie breiter als der Bildschirm
                 val pic: @Composable () -> Unit = {
                     if (catOn && st.photo != null) Box(Modifier.height(picH).aspectRatio(4f / 3f)) {
                         Image(
