@@ -8,6 +8,8 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
+import android.media.AudioAttributes
+import android.net.Uri
 import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
@@ -21,8 +23,8 @@ import java.time.LocalTime
 import java.time.ZoneId
 
 object Reminders {
-    const val CH_DIARY = "diary"
-    const val CH_MEDS = "meds"
+    const val CH_DIARY = "diary_meow"
+    const val CH_MEDS = "meds_meow"
     const val ACTION_DIARY = "app.ruhepol.DIARY"
     const val ACTION_MED = "app.ruhepol.MED"
     const val ACTION_SNOOZE = "app.ruhepol.SNOOZE"
@@ -36,15 +38,24 @@ object Reminders {
 
     fun createChannels(ctx: Context) {
         val nm = ctx.getSystemService(NotificationManager::class.java)
+        // Kanal-Ton laesst sich nach dem Anlegen nicht mehr aendern -> neue Kanaele mit Miau-Ton, alte entfernen
+        listOf("diary", "meds").forEach { nm.deleteNotificationChannel(it) }
+        val meow = Uri.parse("android.resource://${ctx.packageName}/${R.raw.meow}")
+        val audio = AudioAttributes.Builder()
+            .setUsage(AudioAttributes.USAGE_NOTIFICATION)
+            .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
+            .build()
         // IMPORTANCE_HIGH: Erinnerung erscheint als Pop-up oben auf dem Bildschirm
         nm.createNotificationChannel(NotificationChannel(CH_DIARY, ctx.getString(R.string.ch_diary), NotificationManager.IMPORTANCE_HIGH).apply {
             description = ctx.getString(R.string.ch_diary_desc)
             lockscreenVisibility = NotificationCompat.VISIBILITY_PRIVATE
             enableVibration(true)
+            setSound(meow, audio)
         })
         nm.createNotificationChannel(NotificationChannel(CH_MEDS, ctx.getString(R.string.ch_meds), NotificationManager.IMPORTANCE_HIGH).apply {
             description = ctx.getString(R.string.ch_meds_desc)
             lockscreenVisibility = NotificationCompat.VISIBILITY_PRIVATE
+            setSound(meow, audio)
         })
     }
 
