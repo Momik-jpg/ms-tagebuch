@@ -44,11 +44,18 @@ jobs:
                    RUHEPOL_KEY_ALIAS=ruhepoltest RUHEPOL_KEY_PASSWORD="$RUHEPOL_TEST_KEYSTORE_PASSWORD"
           fi
           ./gradlew --no-daemon assembleRelease bundleRelease
-      - name: Verify no INTERNET permission
+      - name: Verify permissions (allowlist)
+        # Netzwerk nur für den WLAN-Abgleich gekoppelter Geräte; jede andere neue Berechtigung lässt den Build scheitern.
         run: |
           AAPT=$(ls $ANDROID_HOME/build-tools/*/aapt2 | tail -1)
           $AAPT dump permissions app/build/outputs/apk/debug/app-debug.apk | tee perms.txt
-          if grep -q "android.permission.INTERNET" perms.txt; then echo "INTERNET permission found!"; exit 1; fi
+          ALLOWED="RECORD_AUDIO POST_NOTIFICATIONS RECEIVE_BOOT_COMPLETED USE_BIOMETRIC USE_FINGERPRINT INTERNET ACCESS_NETWORK_STATE CHANGE_NETWORK_STATE FOREGROUND_SERVICE FOREGROUND_SERVICE_CONNECTED_DEVICE CAMERA SCHEDULE_EXACT_ALARM USE_EXACT_ALARM WAKE_LOCK DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+          bad=0
+          for p in $(grep -oE "name='[^']+'" perms.txt | sed "s/name='//;s/'//" | grep -v "^app.ruhepol"); do
+            short=${p##*.}
+            echo " $ALLOWED " | grep -q " $short " || { echo "Unexpected permission: $p"; bad=1; }
+          done
+          exit $bad
       - uses: actions/upload-artifact@v4
         with:
           name: ruhepol-debug-apk
