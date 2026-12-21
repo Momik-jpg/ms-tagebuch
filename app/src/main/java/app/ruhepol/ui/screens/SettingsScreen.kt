@@ -36,6 +36,7 @@ import androidx.compose.material.icons.outlined.NotificationsActive
 import androidx.compose.material.icons.outlined.Policy
 import androidx.compose.material.icons.outlined.Psychology
 import androidx.compose.material.icons.outlined.Restore
+import androidx.compose.material.icons.outlined.School
 import androidx.compose.material.icons.outlined.Sync
 import androidx.compose.material.icons.outlined.Schedule
 import androidx.compose.material.icons.outlined.Spa
@@ -224,6 +225,7 @@ fun SettingsScreen(vm: AppViewModel, s: AppSettings, nav: NavController, section
         }
 
         if (section == "about") SectionCard {
+            SettingRow(stringResource(R.string.tut_title), stringResource(R.string.tut_title_sub), Icons.Outlined.School, onClick = { nav.navigate(Routes.TUTORIAL) })
             SettingRow(stringResource(R.string.privacy_title), null, Icons.Outlined.Policy, onClick = { nav.navigate(Routes.PRIVACY) })
             SettingRow(stringResource(R.string.about_title), stringResource(R.string.about_text, BuildConfig.VERSION_NAME), Icons.Outlined.Info)
         }

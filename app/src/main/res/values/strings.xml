@@ -438,4 +438,16 @@
     <string name="sync_channel">Sync</string>
     <string name="sync_notif_title">Sync ready</string>
     <string name="sync_notif_text">Syncs with your second device on the same Wi-Fi</string>
+    <string name="tut_title">Quick guide</string>
+    <string name="tut_title_sub">Ruhepol in 7 short cards</string>
+    <string name="tut_skip">Skip</string>
+    <string name="tut_done">Let\'s go</string>
+    <string name="tut_pos">Card %1$d of %2$d</string>
+    <string name="tut_1">Hi! This is how Ruhepol works.</string>
+    <string name="tut_2">Tap the big button to add an entry.</string>
+    <string name="tut_3">Tap what you feel. Save. Done.</string>
+    <string name="tut_4">Add your medications once. They count by themselves.</string>
+    <string name="tut_5">The calendar shows all your days.</string>
+    <string name="tut_6">Meow means: time for a short entry.</string>
+    <string name="tut_7">Report for the doctor: Settings, Data, Export.</string>
 </resources>

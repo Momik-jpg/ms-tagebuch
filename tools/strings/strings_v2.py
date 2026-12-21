@@ -307,3 +307,24 @@ _r7 = {
   "sync_channel":"Sincronizzazione", "sync_notif_title":"Sincronizzazione pronta", "sync_notif_text":"Si sincronizza con il 2° dispositivo sulla stessa Wi-Fi"},
 }
 EN2.update(_r7["EN"]); DE2.update(_r7["DE"]); FR2.update(_r7["FR"]); IT2.update(_r7["IT"])
+
+# Runde 8: Kurze Einführung (wenig Text, ADHS-freundlich)
+_r8 = {
+ "EN": {"tut_title":"Quick guide", "tut_title_sub":"Ruhepol in 7 short cards", "tut_skip":"Skip", "tut_done":"Let's go", "tut_pos":"Card %1$d of %2$d",
+  "tut_1":"Hi! This is how Ruhepol works.", "tut_2":"Tap the big button to add an entry.", "tut_3":"Tap what you feel. Save. Done.",
+  "tut_4":"Add your medications once. They count by themselves.", "tut_5":"The calendar shows all your days.",
+  "tut_6":"Meow means: time for a short entry.", "tut_7":"Report for the doctor: Settings, Data, Export."},
+ "DE": {"tut_title":"Kurz erklärt", "tut_title_sub":"Ruhepol in 7 kurzen Karten", "tut_skip":"Überspringen", "tut_done":"Los geht's", "tut_pos":"Karte %1$d von %2$d",
+  "tut_1":"Hallo! So geht Ruhepol.", "tut_2":"Tippe auf den grossen Knopf für einen Eintrag.", "tut_3":"Tippe an, was du spürst. Speichern. Fertig.",
+  "tut_4":"Medikamente einmal eintragen. Sie zählen von selbst.", "tut_5":"Im Kalender siehst du alle Tage.",
+  "tut_6":"Miau heisst: Zeit für einen kurzen Eintrag.", "tut_7":"Bericht für den Arzt: Einstellungen, Daten, Export."},
+ "FR": {"tut_title":"En bref", "tut_title_sub":"Ruhepol en 7 petites cartes", "tut_skip":"Passer", "tut_done":"C'est parti", "tut_pos":"Carte %1$d sur %2$d",
+  "tut_1":"Bonjour ! Voici comment marche Ruhepol.", "tut_2":"Touchez le grand bouton pour une entrée.", "tut_3":"Touchez ce que vous ressentez. Enregistrer. Terminé.",
+  "tut_4":"Saisissez vos médicaments une fois. Ils comptent tout seuls.", "tut_5":"Le calendrier montre tous vos jours.",
+  "tut_6":"Miaou veut dire : moment pour une courte entrée.", "tut_7":"Rapport pour le médecin : Réglages, Données, Export."},
+ "IT": {"tut_title":"In breve", "tut_title_sub":"Ruhepol in 7 schede brevi", "tut_skip":"Salta", "tut_done":"Iniziamo", "tut_pos":"Scheda %1$d di %2$d",
+  "tut_1":"Ciao! Ecco come funziona Ruhepol.", "tut_2":"Tocca il pulsante grande per una voce.", "tut_3":"Tocca ciò che senti. Salva. Fatto.",
+  "tut_4":"Inserisci i farmaci una volta. Contano da soli.", "tut_5":"Il calendario mostra tutti i tuoi giorni.",
+  "tut_6":"Miao significa: tempo per una breve voce.", "tut_7":"Rapporto per il medico: Impostazioni, Dati, Esporta."},
+}
+EN2.update(_r8["EN"]); DE2.update(_r8["DE"]); FR2.update(_r8["FR"]); IT2.update(_r8["IT"])

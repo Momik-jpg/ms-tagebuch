@@ -437,4 +437,16 @@
     <string name="sync_channel">Abgleich</string>
     <string name="sync_notif_title">Abgleich bereit</string>
     <string name="sync_notif_text">Gleicht im gleichen WLAN mit deinem zweiten Gerät ab</string>
+    <string name="tut_title">Kurz erklärt</string>
+    <string name="tut_title_sub">Ruhepol in 7 kurzen Karten</string>
+    <string name="tut_skip">Überspringen</string>
+    <string name="tut_done">Los geht\'s</string>
+    <string name="tut_pos">Karte %1$d von %2$d</string>
+    <string name="tut_1">Hallo! So geht Ruhepol.</string>
+    <string name="tut_2">Tippe auf den grossen Knopf für einen Eintrag.</string>
+    <string name="tut_3">Tippe an, was du spürst. Speichern. Fertig.</string>
+    <string name="tut_4">Medikamente einmal eintragen. Sie zählen von selbst.</string>
+    <string name="tut_5">Im Kalender siehst du alle Tage.</string>
+    <string name="tut_6">Miau heisst: Zeit für einen kurzen Eintrag.</string>
+    <string name="tut_7">Bericht für den Arzt: Einstellungen, Daten, Export.</string>
 </resources>

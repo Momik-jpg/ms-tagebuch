@@ -437,4 +437,16 @@
     <string name="sync_channel">Synchronisation</string>
     <string name="sync_notif_title">Synchro prête</string>
     <string name="sync_notif_text">Se synchronise avec votre 2e appareil sur le même Wi-Fi</string>
+    <string name="tut_title">En bref</string>
+    <string name="tut_title_sub">Ruhepol en 7 petites cartes</string>
+    <string name="tut_skip">Passer</string>
+    <string name="tut_done">C\'est parti</string>
+    <string name="tut_pos">Carte %1$d sur %2$d</string>
+    <string name="tut_1">Bonjour ! Voici comment marche Ruhepol.</string>
+    <string name="tut_2">Touchez le grand bouton pour une entrée.</string>
+    <string name="tut_3">Touchez ce que vous ressentez. Enregistrer. Terminé.</string>
+    <string name="tut_4">Saisissez vos médicaments une fois. Ils comptent tout seuls.</string>
+    <string name="tut_5">Le calendrier montre tous vos jours.</string>
+    <string name="tut_6">Miaou veut dire : moment pour une courte entrée.</string>
+    <string name="tut_7">Rapport pour le médecin : Réglages, Données, Export.</string>
 </resources>

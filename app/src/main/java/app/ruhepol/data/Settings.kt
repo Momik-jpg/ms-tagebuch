@@ -48,6 +48,7 @@ data class AppSettings(
     val allowScreenshots: Boolean = false,
     val highContrast: Boolean = false,
     val readBack: Boolean = false,
+    val tutorialSeen: Boolean = false,
 ) {
     /** Auslöser, die für diese Person in Frage kommen. */
     fun triggerApplies(key: String) = !(key == "cycle" && sex == Sex.MALE)
@@ -77,6 +78,7 @@ class SettingsStore(private val context: Context) {
         val shots = booleanPreferencesKey("allow_screenshots")
         val hc = booleanPreferencesKey("high_contrast")
         val readBack = booleanPreferencesKey("read_back")
+        val tutorial = booleanPreferencesKey("tutorial_seen")
         val remMissing = booleanPreferencesKey("rem_missing")
         val med = booleanPreferencesKey("med_rem")
         val medH = intPreferencesKey("med_h")
@@ -113,6 +115,7 @@ class SettingsStore(private val context: Context) {
         allowScreenshots = this[K.shots] ?: false,
         highContrast = this[K.hc] ?: false,
         readBack = this[K.readBack] ?: false,
+        tutorialSeen = this[K.tutorial] ?: false,
     )
 
     suspend fun update(transform: (AppSettings) -> AppSettings) {
@@ -134,6 +137,7 @@ class SettingsStore(private val context: Context) {
             p[K.shots] = s.allowScreenshots
             p[K.hc] = s.highContrast
             p[K.readBack] = s.readBack
+            p[K.tutorial] = s.tutorialSeen
             p[K.remMissing] = s.reminderOnlyIfMissing
             p[K.med] = s.medReminderEnabled
             p[K.medH] = s.medReminderHour
