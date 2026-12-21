@@ -102,6 +102,8 @@ private fun MonthView(ym: YearMonth, onChange: (YearMonth) -> Unit, byDay: Map<L
     val locale = Locale.getDefault()
     val firstDow = WeekFields.of(locale).firstDayOfWeek
     val today = LocalDate.now()
+    // Tablet: flachere Felder, damit der ganze Monat ohne Scrollen sichtbar ist
+    val cellRatio = if (androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp >= 600) 1.5f else 1f
     SectionCard {
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconButton({ onChange(ym.minusMonths(1)) }) { Icon(Icons.Rounded.ChevronLeft, stringResource(R.string.previous)) }
@@ -128,7 +130,7 @@ private fun MonthView(ym: YearMonth, onChange: (YearMonth) -> Unit, byDay: Map<L
             Row(Modifier.fillMaxWidth()) {
                 (0 until 7).forEach { c ->
                     val idx = r * 7 + c - offset
-                    Box(Modifier.weight(1f).aspectRatio(1f).padding(3.dp), contentAlignment = Alignment.Center) {
+                    Box(Modifier.weight(1f).aspectRatio(cellRatio).padding(3.dp), contentAlignment = Alignment.Center) {
                         if (idx in 0 until ym.lengthOfMonth()) {
                             val d = ym.atDay(idx + 1)
                             val level = byDay[d]
@@ -161,6 +163,7 @@ private fun YearView(year: Int, onChange: (Int) -> Unit, byDay: Map<LocalDate, I
     val locale = Locale.getDefault()
     val today = LocalDate.now()
     val inYear = byDay.filterKeys { it.year == year }
+    val dayRatio = if (androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp >= 600) 1f else 0.62f
     SectionCard {
         Row(verticalAlignment = Alignment.CenterVertically) {
             IconButton({ onChange(year - 1) }) { Icon(Icons.Rounded.ChevronLeft, stringResource(R.string.previous)) }
@@ -175,7 +178,7 @@ private fun YearView(year: Int, onChange: (Int) -> Unit, byDay: Map<LocalDate, I
                     style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                 Row(Modifier.weight(1f), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
                     (1..31).forEach { d ->
-                        Box(Modifier.weight(1f).aspectRatio(0.62f)) {
+                        Box(Modifier.weight(1f).aspectRatio(dayRatio)) {
                             if (d <= ym.lengthOfMonth()) {
                                 val date = ym.atDay(d)
                                 val level = byDay[date]

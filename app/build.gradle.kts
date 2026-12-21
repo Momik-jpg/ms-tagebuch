@@ -15,7 +15,7 @@ android {
         // In GitHub Actions steigt die Nummer mit jedem Build, damit sich die Testversion
         // einfach über die installierte App aktualisieren lässt.
         versionCode = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull()?.plus(100) ?: 3
-        versionName = "1.6.0"
+        versionName = "1.7.0"
     }
 
     // Release-Signatur wird nur gesetzt, wenn die Schlüssel als Umgebungsvariablen

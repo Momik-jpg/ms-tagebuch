@@ -452,4 +452,6 @@
     <string name="cat_moment">Katzenmoment. Tippen für ein anderes Foto.</string>
     <string name="cat_photo_desc">Foto der schwarzen Katze</string>
     <string name="tut_cat_on">Katzen-Stil einschalten</string>
+    <string name="theme_cat_dark">Katze dunkel</string>
+    <string name="tut_6_plain">Ein Ton heisst: Zeit für einen kurzen Eintrag.</string>
 </resources>

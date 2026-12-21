@@ -453,4 +453,6 @@
     <string name="cat_moment">Cat moment. Tap for another photo.</string>
     <string name="cat_photo_desc">Photo of the black cat</string>
     <string name="tut_cat_on">Turn on cat style</string>
+    <string name="theme_cat_dark">Cat dark</string>
+    <string name="tut_6_plain">A sound means: time for a short entry.</string>
 </resources>

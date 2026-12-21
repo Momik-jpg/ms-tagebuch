@@ -28,21 +28,21 @@ class ReminderReceiver : BroadcastReceiver() {
                         if (s.reminderEnabled && !skip) {
                             if (slot == ReminderSlot.NIGHT) {
                                 // Nachts nur, wenn das Handy gerade benutzt wird – sonst später nochmals schauen.
-                                if (Reminders.deviceInUse(context)) Reminders.showDiary(context, night = true)
+                                if (Reminders.deviceInUse(context)) Reminders.showDiary(context, night = true, cat = s.theme.isCat)
                                 else Reminders.retryNight(context, System.currentTimeMillis() + 4 * 3600_000L)
-                            } else Reminders.showDiary(context)
+                            } else Reminders.showDiary(context, cat = s.theme.isCat)
                         }
                         if (intent.action == Reminders.ACTION_DIARY) Reminders.scheduleAll(context, s)
                     }
                     Reminders.ACTION_NIGHT_RETRY -> {
                         val recent = System.currentTimeMillis() - s.lastEntryAt < 3 * 3600_000L
                         if (s.reminderEnabled && s.isOn(ReminderSlot.NIGHT) && !(s.reminderOnlyIfMissing && recent)) {
-                            if (Reminders.deviceInUse(context)) Reminders.showDiary(context, night = true)
+                            if (Reminders.deviceInUse(context)) Reminders.showDiary(context, night = true, cat = s.theme.isCat)
                             else Reminders.retryNight(context, intent.getLongExtra("until", 0L))
                         }
                     }
                     Reminders.ACTION_MED -> {
-                        if (s.medReminderEnabled) Reminders.showMed(context)
+                        if (s.medReminderEnabled) Reminders.showMed(context, cat = s.theme.isCat)
                         Reminders.scheduleAll(context, s)
                     }
                     ACTION_LATER -> {

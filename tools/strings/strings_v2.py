@@ -337,3 +337,12 @@ _r9 = {
  "IT": {"cat_moment":"Momento gatto. Tocca per un'altra foto.", "cat_photo_desc":"Foto del gatto nero", "tut_cat_on":"Attiva lo stile gatto"},
 }
 EN2.update(_r9["EN"]); DE2.update(_r9["DE"]); FR2.update(_r9["FR"]); IT2.update(_r9["IT"])
+
+# Runde 10: dunkler Katzen-Stil, Einführung ohne Katze
+_r10 = {
+ "EN": {"theme_cat_dark":"Cat dark", "tut_6_plain":"A sound means: time for a short entry."},
+ "DE": {"theme_cat_dark":"Katze dunkel", "tut_6_plain":"Ein Ton heisst: Zeit für einen kurzen Eintrag."},
+ "FR": {"theme_cat_dark":"Chat sombre", "tut_6_plain":"Un son signifie : le moment d'une courte note."},
+ "IT": {"theme_cat_dark":"Gatto scuro", "tut_6_plain":"Un suono significa: è ora di una breve voce."},
+}
+EN2.update(_r10["EN"]); DE2.update(_r10["DE"]); FR2.update(_r10["FR"]); IT2.update(_r10["IT"])

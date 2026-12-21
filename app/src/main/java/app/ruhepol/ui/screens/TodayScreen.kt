@@ -135,7 +135,8 @@ fun TodayScreen(entries: List<Entry>, settings: AppSettings, nav: NavController)
                 Column {
                     androidx.compose.foundation.Image(
                         androidx.compose.ui.res.painterResource(cards[idx]), stringResource(R.string.cat_photo_desc),
-                        Modifier.fillMaxWidth().aspectRatio(4f / 3f),
+                        // Auf Tablets nicht riesig: höchstens 240 dp hoch, Bild wird zugeschnitten
+                        Modifier.fillMaxWidth().height(minOf((androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp.coerceAtMost(720) - 40).dp * 0.75f, 240.dp)),
                         contentScale = androidx.compose.ui.layout.ContentScale.Crop,
                     )
                     Row(Modifier.padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {

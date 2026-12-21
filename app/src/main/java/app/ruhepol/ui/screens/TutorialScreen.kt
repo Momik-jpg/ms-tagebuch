@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -30,7 +31,7 @@ import androidx.compose.material.icons.rounded.EditNote
 import androidx.compose.material.icons.rounded.Medication
 import androidx.compose.material.icons.rounded.NotificationsActive
 import androidx.compose.material.icons.rounded.TouchApp
-import androidx.compose.material.icons.rounded.Pets
+import androidx.compose.material.icons.rounded.Spa
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -60,9 +61,9 @@ private data class Step(@StringRes val text: Int, val icon: ImageVector? = null,
 
 /** Kurze Einführung: pro Karte ein Bild und ein Satz. Gut für ADHS und Tage mit wenig Kraft. */
 @Composable
-fun TutorialScreen(catOn: Boolean = true, onCatStyle: (() -> Unit)? = null, onDone: () -> Unit) {
+fun TutorialScreen(catOn: Boolean = true, onDone: () -> Unit) {
     val steps = listOf(
-        Step(R.string.tut_1, photo = R.drawable.cat_card_bed),
+        Step(R.string.tut_1, Icons.Rounded.Spa, R.drawable.cat_card_bed),
         Step(R.string.tut_2, Icons.Rounded.EditNote, R.drawable.cat_card_door),
         Step(R.string.tut_3, Icons.Rounded.TouchApp, R.drawable.cat_card_lookup),
         Step(R.string.tut_4, Icons.Rounded.Medication, R.drawable.cat_card_feather),
@@ -85,33 +86,43 @@ fun TutorialScreen(catOn: Boolean = true, onCatStyle: (() -> Unit)? = null, onDo
         }
         HorizontalPager(pager, Modifier.weight(1f).fillMaxWidth()) { i ->
             val st = steps[i]
-            Column(
-                Modifier.fillMaxSize().verticalScroll(androidx.compose.foundation.rememberScrollState()).padding(horizontal = 8.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center,
-            ) {
-                Box(Modifier.fillMaxWidth().widthIn(max = 420.dp)) {
-                    Image(
-                        painterResource(st.photo!!), null,
-                        Modifier.fillMaxWidth().aspectRatio(4f / 3f).clip(RoundedCornerShape(28.dp)),
-                        contentScale = ContentScale.Crop,
-                    )
-                    if (st.icon != null) Box(
-                        Modifier.align(Alignment.BottomEnd).padding(12.dp).size(64.dp).clip(CircleShape)
-                            .background(MaterialTheme.colorScheme.secondaryContainer),
+            val text = if (!catOn && i == 5) R.string.tut_6_plain else st.text
+            // Passt sich jeder Grösse an: Bild wird kleiner statt dass man scrollen muss.
+            BoxWithConstraints(Modifier.fillMaxSize()) {
+                val wide = maxWidth > maxHeight && maxWidth >= 560.dp
+                val picH = if (wide) minOf(maxHeight * 0.8f, 360.dp) else minOf(maxHeight * 0.45f, 320.dp)
+                val pic: @Composable () -> Unit = {
+                    if (catOn && st.photo != null) Box(Modifier.height(picH).aspectRatio(4f / 3f)) {
+                        Image(
+                            painterResource(st.photo), null,
+                            Modifier.fillMaxSize().clip(RoundedCornerShape(28.dp)),
+                            contentScale = ContentScale.Crop,
+                        )
+                        if (i > 0 && st.icon != null) Box(
+                            Modifier.align(Alignment.BottomEnd).padding(12.dp).size(56.dp).clip(CircleShape)
+                                .background(MaterialTheme.colorScheme.secondaryContainer),
+                            contentAlignment = Alignment.Center,
+                        ) { Icon(st.icon, null, Modifier.size(32.dp), tint = MaterialTheme.colorScheme.onSecondaryContainer) }
+                    } else if (st.icon != null) Box(
+                        Modifier.size(minOf(picH, 140.dp)).clip(CircleShape).background(MaterialTheme.colorScheme.primaryContainer),
                         contentAlignment = Alignment.Center,
-                    ) { Icon(st.icon, null, Modifier.size(36.dp), tint = MaterialTheme.colorScheme.onSecondaryContainer) }
+                    ) { Icon(st.icon, null, Modifier.size(minOf(picH, 140.dp) / 2), tint = MaterialTheme.colorScheme.onPrimaryContainer) }
                 }
-                Spacer(Modifier.height(32.dp))
-                Text(
-                    stringResource(st.text), style = MaterialTheme.typography.headlineSmall, textAlign = TextAlign.Center,
-                    modifier = Modifier.widthIn(max = 420.dp),
-                )
-                if (i == 0 && !catOn && onCatStyle != null) {
-                    Spacer(Modifier.height(16.dp))
-                    androidx.compose.material3.OutlinedButton(onClick = onCatStyle) {
-                        Icon(Icons.Rounded.Pets, null); Spacer(Modifier.width(8.dp)); Text(stringResource(R.string.tut_cat_on))
-                    }
+                val label: @Composable (Modifier) -> Unit = { m ->
+                    Text(stringResource(text), style = MaterialTheme.typography.headlineSmall, textAlign = if (wide) TextAlign.Start else TextAlign.Center, modifier = m)
+                }
+                if (wide) Row(
+                    Modifier.fillMaxSize().verticalScroll(androidx.compose.foundation.rememberScrollState()).padding(horizontal = 8.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.Center,
+                ) {
+                    pic(); Spacer(Modifier.width(32.dp)); label(Modifier.widthIn(max = 420.dp))
+                } else Column(
+                    Modifier.fillMaxSize().verticalScroll(androidx.compose.foundation.rememberScrollState()).padding(horizontal = 8.dp),
+                    horizontalAlignment = Alignment.CenterHorizontally,
+                    verticalArrangement = Arrangement.Center,
+                ) {
+                    pic(); Spacer(Modifier.height(28.dp)); label(Modifier.widthIn(max = 420.dp))
                 }
             }
         }

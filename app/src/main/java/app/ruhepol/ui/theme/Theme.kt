@@ -117,6 +117,23 @@ private val CatLight = lightColorScheme(
     error = Color(0xFFA2484F), errorContainer = Color(0xFFF6DADC),
 )
 
+/** Katzen-Stil (dunkel): warmes Katzenschwarz, Akzente in Bernstein wie ihre Augen. */
+private val CatDark = darkColorScheme(
+    primary = Color(0xFFF2C26B), onPrimary = Color(0xFF2A1E00),
+    primaryContainer = Color(0xFF3A3020), onPrimaryContainer = Color(0xFFF7E4B0),
+    secondary = Color(0xFFE0C9A6), onSecondary = Color(0xFF2B2216),
+    secondaryContainer = Color(0xFF332A1F), onSecondaryContainer = Color(0xFFF3E6D2),
+    tertiary = Color(0xFFE6B3BC), onTertiary = Color(0xFF3A1019),
+    tertiaryContainer = Color(0xFF4A2A31), onTertiaryContainer = Color(0xFFF8DCE1),
+    background = Color(0xFF141210), onBackground = Color(0xFFEDE4D8),
+    surface = Color(0xFF141210), onSurface = Color(0xFFEDE4D8),
+    surfaceVariant = Color(0xFF2A2620), onSurfaceVariant = Color(0xFFCFC5B7),
+    surfaceContainerLowest = Color(0xFF0E0C0B), surfaceContainerLow = Color(0xFF1A1714),
+    surfaceContainer = Color(0xFF1E1B17), surfaceContainerHigh = Color(0xFF25211C), surfaceContainerHighest = Color(0xFF2E2923),
+    outline = Color(0xFF8E8578), outlineVariant = Color(0xFF3B352D),
+    error = Color(0xFFF2B8B5), errorContainer = Color(0xFF5C2228),
+)
+
 /** true im Katzen-Stil: Startseite zeigt Fotos der Katze und Pfoten-Symbole. */
 val LocalCatStyle = staticCompositionLocalOf { false }
 
@@ -156,9 +173,9 @@ private val AppShapes = Shapes(
 
 @Composable
 fun RuhepolTheme(mode: ThemeMode, calm: Boolean, largeText: Boolean, highContrast: Boolean = false, content: @Composable () -> Unit) {
-    val dark = when (mode) { ThemeMode.SYSTEM -> isSystemInDarkTheme(); ThemeMode.LIGHT, ThemeMode.CAT -> false; ThemeMode.DARK -> true }
-    val cat = mode == ThemeMode.CAT
-    val scheme: ColorScheme = when { highContrast && dark -> HcDark; highContrast -> HcLight; calm -> Calm; dark -> Dark; cat -> CatLight; else -> Light }
+    val dark = when (mode) { ThemeMode.SYSTEM -> isSystemInDarkTheme(); ThemeMode.LIGHT, ThemeMode.CAT -> false; ThemeMode.DARK, ThemeMode.CAT_DARK -> true }
+    val cat = mode == ThemeMode.CAT || mode == ThemeMode.CAT_DARK
+    val scheme: ColorScheme = when { highContrast && dark -> HcDark; highContrast -> HcLight; calm -> Calm; cat && dark -> CatDark; dark -> Dark; cat -> CatLight; else -> Light }
     // "Animationen entfernen" in den Android-Einstellungen wird respektiert
     val ctx = androidx.compose.ui.platform.LocalContext.current
     val systemNoAnim = androidx.compose.runtime.remember {

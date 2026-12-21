@@ -452,4 +452,6 @@
     <string name="cat_moment">Moment chat. Touchez pour une autre photo.</string>
     <string name="cat_photo_desc">Photo du chat noir</string>
     <string name="tut_cat_on">Activer le style chat</string>
+    <string name="theme_cat_dark">Chat sombre</string>
+    <string name="tut_6_plain">Un son signifie : le moment d\'une courte note.</string>
 </resources>

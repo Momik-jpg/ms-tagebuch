@@ -139,7 +139,7 @@ fun SettingsScreen(vm: AppViewModel, s: AppSettings, nav: NavController, section
 
         if (section == "appearance") SectionCard {
             PillFlow {
-                listOf(ThemeMode.SYSTEM to R.string.theme_system, ThemeMode.LIGHT to R.string.theme_light, ThemeMode.DARK to R.string.theme_dark, ThemeMode.CAT to R.string.theme_cat).forEach { (m, l) ->
+                listOf(ThemeMode.SYSTEM to R.string.theme_system, ThemeMode.LIGHT to R.string.theme_light, ThemeMode.DARK to R.string.theme_dark, ThemeMode.CAT to R.string.theme_cat, ThemeMode.CAT_DARK to R.string.theme_cat_dark).forEach { (m, l) ->
                     Pill(stringResource(l), s.theme == m, { vm.updateSettings { it.copy(theme = m) } })
                 }
             }
@@ -185,7 +185,7 @@ fun SettingsScreen(vm: AppViewModel, s: AppSettings, nav: NavController, section
                 vm.updateSettings { it.copy(medReminderEnabled = v) }
             }
             if (s.medReminderEnabled) SettingRow(stringResource(R.string.set_time), "%02d:%02d".format(s.medReminderHour, s.medReminderMinute), Icons.Outlined.Schedule, onClick = { timeDialog = 2 })
-            TextButton({ Reminders.showDiary(ctx) }) { Text(stringResource(R.string.set_test_notification)) }
+            TextButton({ Reminders.showDiary(ctx, cat = s.theme.isCat) }) { Text(stringResource(R.string.set_test_notification)) }
         }
 
         if (section == "choices") SectionCard {

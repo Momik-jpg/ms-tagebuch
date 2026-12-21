@@ -23,6 +23,9 @@ import java.time.ZoneId
 object Reminders {
     const val CH_DIARY = "diary_meow5"
     const val CH_MEDS = "meds_meow5"
+    // Ohne Katzen-Modus: normale Kanäle mit dem Standardton des Handys
+    const val CH_DIARY_PLAIN = "diary_plain"
+    const val CH_MEDS_PLAIN = "meds_plain"
     const val ACTION_DIARY = "app.ruhepol.DIARY"
     const val ACTION_MED = "app.ruhepol.MED"
     const val ACTION_SNOOZE = "app.ruhepol.SNOOZE"
@@ -51,6 +54,16 @@ object Reminders {
             lockscreenVisibility = NotificationCompat.VISIBILITY_PRIVATE
             enableVibration(true)
             setSound(null, null)
+        })
+        nm.createNotificationChannel(NotificationChannel(CH_DIARY_PLAIN, ctx.getString(R.string.ch_diary), NotificationManager.IMPORTANCE_HIGH).apply {
+            description = ctx.getString(R.string.ch_diary_desc)
+            lockscreenVisibility = NotificationCompat.VISIBILITY_PRIVATE
+            enableVibration(true)
+        })
+        nm.createNotificationChannel(NotificationChannel(CH_MEDS_PLAIN, ctx.getString(R.string.ch_meds), NotificationManager.IMPORTANCE_HIGH).apply {
+            description = ctx.getString(R.string.ch_meds_desc)
+            lockscreenVisibility = NotificationCompat.VISIBILITY_PRIVATE
+            enableVibration(true)
         })
     }
 
@@ -115,7 +128,7 @@ object Reminders {
     fun canNotify(ctx: Context) = Build.VERSION.SDK_INT < 33 ||
         ContextCompat.checkSelfPermission(ctx, Manifest.permission.POST_NOTIFICATIONS) == PackageManager.PERMISSION_GRANTED
 
-    fun showDiary(ctx: Context, night: Boolean = false) {
+    fun showDiary(ctx: Context, night: Boolean = false, cat: Boolean = false) {
         if (!canNotify(ctx)) return
         val open = PendingIntent.getActivity(ctx, 10,
             Intent(ctx, MainActivity::class.java).putExtra(EXTRA_OPEN_ENTRY, true).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
@@ -124,7 +137,7 @@ object Reminders {
             Intent(ctx, ReminderReceiver::class.java).setAction(ReminderReceiver.ACTION_LATER),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         // Bewusst neutraler Text: keine Gesundheitsinformationen in der Benachrichtigung
-        val n = NotificationCompat.Builder(ctx, CH_DIARY)
+        val n = NotificationCompat.Builder(ctx, if (cat) CH_DIARY else CH_DIARY_PLAIN)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(ctx.getString(R.string.notif_title))
             .setContentText(ctx.getString(if (night) R.string.notif_night_text else R.string.notif_text))
@@ -136,15 +149,15 @@ object Reminders {
             .addAction(0, ctx.getString(R.string.notif_now), open)
             .addAction(0, ctx.getString(R.string.notif_later), later)
             .build()
-        try { NotificationManagerCompat.from(ctx).notify(ID_DIARY, n); CatSound.play(ctx, CH_DIARY, 1) } catch (_: SecurityException) {}
+        try { NotificationManagerCompat.from(ctx).notify(ID_DIARY, n); if (cat) CatSound.play(ctx, CH_DIARY, 1) } catch (_: SecurityException) {}
     }
 
-    fun showMed(ctx: Context) {
+    fun showMed(ctx: Context, cat: Boolean = false) {
         if (!canNotify(ctx)) return
         val open = PendingIntent.getActivity(ctx, 12,
             Intent(ctx, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TOP),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
-        val n = NotificationCompat.Builder(ctx, CH_MEDS)
+        val n = NotificationCompat.Builder(ctx, if (cat) CH_MEDS else CH_MEDS_PLAIN)
             .setSmallIcon(R.drawable.ic_notification)
             .setContentTitle(ctx.getString(R.string.notif_med_title))
             .setContentText(ctx.getString(R.string.notif_med_text))
@@ -154,7 +167,7 @@ object Reminders {
             .setAutoCancel(true)
             .setContentIntent(open)
             .build()
-        try { NotificationManagerCompat.from(ctx).notify(ID_MED, n); CatSound.play(ctx, CH_MEDS, 2) } catch (_: SecurityException) {}
+        try { NotificationManagerCompat.from(ctx).notify(ID_MED, n); if (cat) CatSound.play(ctx, CH_MEDS, 2) } catch (_: SecurityException) {}
     }
 
     fun dismissDiary(ctx: Context) = NotificationManagerCompat.from(ctx).cancel(ID_DIARY)

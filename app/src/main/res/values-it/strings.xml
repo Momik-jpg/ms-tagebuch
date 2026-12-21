@@ -452,4 +452,6 @@
     <string name="cat_moment">Momento gatto. Tocca per un\'altra foto.</string>
     <string name="cat_photo_desc">Foto del gatto nero</string>
     <string name="tut_cat_on">Attiva lo stile gatto</string>
+    <string name="theme_cat_dark">Gatto scuro</string>
+    <string name="tut_6_plain">Un suono significa: è ora di una breve voce.</string>
 </resources>
