@@ -8,8 +8,6 @@ import android.app.PendingIntent
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
-import android.media.AudioAttributes
-import android.net.Uri
 import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
@@ -23,8 +21,8 @@ import java.time.LocalTime
 import java.time.ZoneId
 
 object Reminders {
-    const val CH_DIARY = "diary_cat"
-    const val CH_MEDS = "meds_cat"
+    const val CH_DIARY = "diary_meow5"
+    const val CH_MEDS = "meds_meow5"
     const val ACTION_DIARY = "app.ruhepol.DIARY"
     const val ACTION_MED = "app.ruhepol.MED"
     const val ACTION_SNOOZE = "app.ruhepol.SNOOZE"
@@ -38,26 +36,21 @@ object Reminders {
 
     fun createChannels(ctx: Context) {
         val nm = ctx.getSystemService(NotificationManager::class.java)
-        // Kanal-Ton laesst sich nach dem Anlegen nicht mehr aendern -> neue Kanaele mit Miau-Ton, alte entfernen
-        listOf("diary", "meds", "diary_meow", "meds_meow").forEach { nm.deleteNotificationChannel(it) }
-        // Echte Aufnahmen der Katze (nur Miauen, etwas höher und lauter)
-        val meow = Uri.parse("android.resource://${ctx.packageName}/${R.raw.meow}")
-        val meowMeds = Uri.parse("android.resource://${ctx.packageName}/${R.raw.meow_meds}")
-        val audio = AudioAttributes.Builder()
-            .setUsage(AudioAttributes.USAGE_NOTIFICATION)
-            .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION)
-            .build()
+        // Frühere Kanäle mit festem Ton entfernen. Neu: Kanal ohne eigenen Ton, die App spielt
+        // abwechselnd eines von fünf echten Miaus (siehe CatSound).
+        listOf("diary", "meds", "diary_meow", "meds_meow", "diary_cat", "meds_cat").forEach { nm.deleteNotificationChannel(it) }
         // IMPORTANCE_HIGH: Erinnerung erscheint als Pop-up oben auf dem Bildschirm
         nm.createNotificationChannel(NotificationChannel(CH_DIARY, ctx.getString(R.string.ch_diary), NotificationManager.IMPORTANCE_HIGH).apply {
             description = ctx.getString(R.string.ch_diary_desc)
             lockscreenVisibility = NotificationCompat.VISIBILITY_PRIVATE
             enableVibration(true)
-            setSound(meow, audio)
+            setSound(null, null)
         })
         nm.createNotificationChannel(NotificationChannel(CH_MEDS, ctx.getString(R.string.ch_meds), NotificationManager.IMPORTANCE_HIGH).apply {
             description = ctx.getString(R.string.ch_meds_desc)
             lockscreenVisibility = NotificationCompat.VISIBILITY_PRIVATE
-            setSound(meowMeds, audio)
+            enableVibration(true)
+            setSound(null, null)
         })
     }
 
@@ -143,7 +136,7 @@ object Reminders {
             .addAction(0, ctx.getString(R.string.notif_now), open)
             .addAction(0, ctx.getString(R.string.notif_later), later)
             .build()
-        try { NotificationManagerCompat.from(ctx).notify(ID_DIARY, n) } catch (_: SecurityException) {}
+        try { NotificationManagerCompat.from(ctx).notify(ID_DIARY, n); CatSound.play(ctx, CH_DIARY, 1) } catch (_: SecurityException) {}
     }
 
     fun showMed(ctx: Context) {
@@ -161,7 +154,7 @@ object Reminders {
             .setAutoCancel(true)
             .setContentIntent(open)
             .build()
-        try { NotificationManagerCompat.from(ctx).notify(ID_MED, n) } catch (_: SecurityException) {}
+        try { NotificationManagerCompat.from(ctx).notify(ID_MED, n); CatSound.play(ctx, CH_MEDS, 2) } catch (_: SecurityException) {}
     }
 
     fun dismissDiary(ctx: Context) = NotificationManagerCompat.from(ctx).cancel(ID_DIARY)
