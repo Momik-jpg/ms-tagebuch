@@ -450,4 +450,7 @@
     <string name="tut_5">The calendar shows all your days.</string>
     <string name="tut_6">Meow means: time for a short entry.</string>
     <string name="tut_7">Report for the doctor: Settings, Data, Export.</string>
+    <string name="cat_moment">Cat moment. Tap for another photo.</string>
+    <string name="cat_photo_desc">Photo of the black cat</string>
+    <string name="tut_cat_on">Turn on cat style</string>
 </resources>

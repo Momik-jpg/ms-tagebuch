@@ -328,3 +328,12 @@ _r8 = {
   "tut_6":"Miao significa: tempo per una breve voce.", "tut_7":"Rapporto per il medico: Impostazioni, Dati, Esporta."},
 }
 EN2.update(_r8["EN"]); DE2.update(_r8["DE"]); FR2.update(_r8["FR"]); IT2.update(_r8["IT"])
+
+# Runde 9: mehr Katze
+_r9 = {
+ "EN": {"cat_moment":"Cat moment. Tap for another photo.", "cat_photo_desc":"Photo of the black cat", "tut_cat_on":"Turn on cat style"},
+ "DE": {"cat_moment":"Katzenmoment. Tippen für ein anderes Foto.", "cat_photo_desc":"Foto der schwarzen Katze", "tut_cat_on":"Katzen-Stil einschalten"},
+ "FR": {"cat_moment":"Moment chat. Touchez pour une autre photo.", "cat_photo_desc":"Photo du chat noir", "tut_cat_on":"Activer le style chat"},
+ "IT": {"cat_moment":"Momento gatto. Tocca per un'altra foto.", "cat_photo_desc":"Foto del gatto nero", "tut_cat_on":"Attiva lo stile gatto"},
+}
+EN2.update(_r9["EN"]); DE2.update(_r9["DE"]); FR2.update(_r9["FR"]); IT2.update(_r9["IT"])

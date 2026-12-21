@@ -449,4 +449,7 @@
     <string name="tut_5">Im Kalender siehst du alle Tage.</string>
     <string name="tut_6">Miau heisst: Zeit für einen kurzen Eintrag.</string>
     <string name="tut_7">Bericht für den Arzt: Einstellungen, Daten, Export.</string>
+    <string name="cat_moment">Katzenmoment. Tippen für ein anderes Foto.</string>
+    <string name="cat_photo_desc">Foto der schwarzen Katze</string>
+    <string name="tut_cat_on">Katzen-Stil einschalten</string>
 </resources>

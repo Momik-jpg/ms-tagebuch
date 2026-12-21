@@ -24,7 +24,7 @@ enum class ReminderSlot(val key: String, val defaultMinutes: Int) {
 data class AppSettings(
     val onboarded: Boolean = false,
     val consentVersion: Int = 0,
-    val theme: ThemeMode = ThemeMode.SYSTEM,
+    val theme: ThemeMode = ThemeMode.CAT,
     val calmMode: Boolean = false,
     val largeText: Boolean = false,
     val appLock: Boolean = false,
@@ -78,7 +78,7 @@ class SettingsStore(private val context: Context) {
         val shots = booleanPreferencesKey("allow_screenshots")
         val hc = booleanPreferencesKey("high_contrast")
         val readBack = booleanPreferencesKey("read_back")
-        val tutorial = booleanPreferencesKey("tutorial_seen")
+        val tutorial = booleanPreferencesKey("tutorial_seen_2")
         val remMissing = booleanPreferencesKey("rem_missing")
         val med = booleanPreferencesKey("med_rem")
         val medH = intPreferencesKey("med_h")
@@ -94,7 +94,7 @@ class SettingsStore(private val context: Context) {
     private fun Preferences.toSettings() = AppSettings(
         onboarded = this[K.onboarded] ?: false,
         consentVersion = this[K.consent] ?: 0,
-        theme = runCatching { ThemeMode.valueOf(this[K.theme] ?: "SYSTEM") }.getOrDefault(ThemeMode.SYSTEM),
+        theme = runCatching { ThemeMode.valueOf(this[K.theme] ?: "CAT") }.getOrDefault(ThemeMode.SYSTEM),
         calmMode = this[K.calm] ?: false,
         largeText = this[K.large] ?: false,
         appLock = this[K.lock] ?: false,

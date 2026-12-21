@@ -449,4 +449,7 @@
     <string name="tut_5">Le calendrier montre tous vos jours.</string>
     <string name="tut_6">Miaou veut dire : moment pour une courte entrée.</string>
     <string name="tut_7">Rapport pour le médecin : Réglages, Données, Export.</string>
+    <string name="cat_moment">Moment chat. Touchez pour une autre photo.</string>
+    <string name="cat_photo_desc">Photo du chat noir</string>
+    <string name="tut_cat_on">Activer le style chat</string>
 </resources>

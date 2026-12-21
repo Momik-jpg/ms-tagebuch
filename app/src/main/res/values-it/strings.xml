@@ -449,4 +449,7 @@
     <string name="tut_5">Il calendario mostra tutti i tuoi giorni.</string>
     <string name="tut_6">Miao significa: tempo per una breve voce.</string>
     <string name="tut_7">Rapporto per il medico: Impostazioni, Dati, Esporta.</string>
+    <string name="cat_moment">Momento gatto. Tocca per un\'altra foto.</string>
+    <string name="cat_photo_desc">Foto del gatto nero</string>
+    <string name="tut_cat_on">Attiva lo stile gatto</string>
 </resources>

@@ -84,7 +84,7 @@ fun RuhepolRoot(vm: AppViewModel, settings: AppSettings, locked: Boolean, onUnlo
     }
     // Kurze Einführung einmal nach dem Einrichten (und einmal nach diesem Update)
     if (!settings.tutorialSeen) {
-        app.ruhepol.ui.screens.TutorialScreen { vm.updateSettings { it.copy(tutorialSeen = true) } }
+        app.ruhepol.ui.screens.TutorialScreen(settings.theme == app.ruhepol.data.ThemeMode.CAT, { vm.updateSettings { it.copy(theme = app.ruhepol.data.ThemeMode.CAT) } }) { vm.updateSettings { it.copy(tutorialSeen = true) } }
         return
     }
 
@@ -179,7 +179,7 @@ fun RuhepolRoot(vm: AppViewModel, settings: AppSettings, locked: Boolean, onUnlo
                 composable(Routes.PRIVACY) { PrivacyScreen { nav.popBackStack() } }
                 composable(Routes.MEDS) { MedicationsScreen(meds, vm) { nav.popBackStack() } }
                 composable(Routes.CUSTOMIZE) { app.ruhepol.ui.screens.CustomizeScreen(vm, settings, onMeds = { nav.navigate(Routes.MEDS) }) { nav.popBackStack() } }
-                composable(Routes.TUTORIAL) { app.ruhepol.ui.screens.TutorialScreen { nav.popBackStack() } }
+                composable(Routes.TUTORIAL) { app.ruhepol.ui.screens.TutorialScreen(settings.theme == app.ruhepol.data.ThemeMode.CAT, { vm.updateSettings { it.copy(theme = app.ruhepol.data.ThemeMode.CAT) } }) { nav.popBackStack() } }
                 composable(Routes.SYNC) { app.ruhepol.ui.screens.SyncScreen(vm) { nav.popBackStack() } }
                 composable(Routes.EXPORT) { ExportScreen(vm, entries) { nav.popBackStack() } }
             }

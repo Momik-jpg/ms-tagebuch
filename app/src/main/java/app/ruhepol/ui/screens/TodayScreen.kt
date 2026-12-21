@@ -35,6 +35,8 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -77,7 +79,7 @@ fun TodayScreen(entries: List<Entry>, settings: AppSettings, nav: NavController)
             Row(Modifier.padding(top = 12.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                 if (cat) {
                     // Jeden Tag ein anderes Foto der Katze
-                    val photos = listOf(R.drawable.cat_face_1, R.drawable.cat_face_2, R.drawable.cat_lying)
+                    val photos = app.ruhepol.ui.theme.CatPhotos.faces
                     androidx.compose.foundation.Image(
                         androidx.compose.ui.res.painterResource(photos[today.dayOfYear % photos.size]), null,
                         Modifier.size(72.dp).clip(CircleShape)
@@ -120,6 +122,29 @@ fun TodayScreen(entries: List<Entry>, settings: AppSettings, nav: NavController)
             }
         }
         item { WeekStrip(entries, nav) }
+        // Katzen-Stil: jeden Tag ein anderes Foto, antippen zeigt das nächste
+        if (app.ruhepol.ui.theme.LocalCatStyle.current) item {
+            val cards = app.ruhepol.ui.theme.CatPhotos.cards
+            var idx by androidx.compose.runtime.saveable.rememberSaveable { androidx.compose.runtime.mutableIntStateOf(today.dayOfYear % cards.size) }
+            Surface(
+                onClick = { idx = (idx + 1) % cards.size },
+                shape = MaterialTheme.shapes.extraLarge, color = MaterialTheme.colorScheme.secondaryContainer,
+                modifier = Modifier.fillMaxWidth(),
+            ) {
+                Column {
+                    androidx.compose.foundation.Image(
+                        androidx.compose.ui.res.painterResource(cards[idx]), stringResource(R.string.cat_photo_desc),
+                        Modifier.fillMaxWidth().aspectRatio(4f / 3f),
+                        contentScale = androidx.compose.ui.layout.ContentScale.Crop,
+                    )
+                    Row(Modifier.padding(horizontal = 16.dp, vertical = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Icon(Icons.Rounded.Pets, null, tint = MaterialTheme.colorScheme.onSecondaryContainer)
+                        Spacer(Modifier.width(10.dp))
+                        Text(stringResource(R.string.cat_moment), style = MaterialTheme.typography.titleMedium, color = MaterialTheme.colorScheme.onSecondaryContainer)
+                    }
+                }
+            }
+        }
         item {
             Text(
                 if (todays.isEmpty()) stringResource(R.string.today_empty) else stringResource(R.string.today_entries),
