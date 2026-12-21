@@ -51,7 +51,7 @@ jobs:
           $AAPT dump permissions app/build/outputs/apk/debug/app-debug.apk | tee perms.txt
           ALLOWED="RECORD_AUDIO POST_NOTIFICATIONS RECEIVE_BOOT_COMPLETED USE_BIOMETRIC USE_FINGERPRINT INTERNET ACCESS_NETWORK_STATE CHANGE_NETWORK_STATE FOREGROUND_SERVICE FOREGROUND_SERVICE_CONNECTED_DEVICE CAMERA SCHEDULE_EXACT_ALARM USE_EXACT_ALARM WAKE_LOCK DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
           bad=0
-          for p in $(grep -oE "name='[^']+'" perms.txt | sed "s/name='//;s/'//" | grep -v "^app.ruhepol"); do
+          for p in $(grep -E "^uses-permission" perms.txt | grep -oE "name='[^']+'" | sed "s/name='//;s/'//" | grep -v "^app.ruhepol"); do
             short=${p##*.}
             echo " $ALLOWED " | grep -q " $short " || { echo "Unexpected permission: $p"; bad=1; }
           done
