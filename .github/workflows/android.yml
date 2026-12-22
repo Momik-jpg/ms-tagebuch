@@ -9,6 +9,12 @@ on:
 permissions:
   contents: write
 
+# Builds desselben Branches nacheinander: sonst löschen und veröffentlichen zwei Läufe
+# gleichzeitig dieselbe Testversion ("Published releases must have a valid tag").
+concurrency:
+  group: android-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: false
+
 jobs:
   build:
     runs-on: ubuntu-latest
