@@ -26,6 +26,7 @@ import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.ChevronLeft
 import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.material.icons.rounded.FilterList
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
@@ -55,7 +56,8 @@ import androidx.navigation.NavController
 import androidx.compose.material.icons.outlined.Insights
 import app.ruhepol.R
 import app.ruhepol.data.Entry
-import app.ruhepol.ui.AppViewModel
+import app.ruhepol.data.Medication
+import app.ruhepol.data.uncoveredMeds
 import app.ruhepol.ui.Routes
 import app.ruhepol.ui.components.BurdenDot
 import app.ruhepol.ui.components.SectionCard
@@ -72,11 +74,17 @@ import java.time.temporal.WeekFields
 import java.util.Locale
 
 @Composable
-fun CalendarScreen(entries: List<Entry>, nav: NavController) {
+fun CalendarScreen(entries: List<Entry>, showHeadache: Boolean, nav: NavController) {
     var yearView by rememberSaveable { mutableStateOf(false) }
     var month by rememberSaveable { mutableStateOf(YearMonth.now().toString()) }
     var year by rememberSaveable { mutableIntStateOf(LocalDate.now().year) }
-    val byDay = remember(entries) { entries.groupBy { it.date }.mapValues { (_, v) -> v.maxOf { it.burden() } } }
+    var headFilter by rememberSaveable { mutableStateOf(false) }
+    val headOnly = headFilter && showHeadache
+    // Filter "Nur Kopfweh": nur Tage mit Kopfschmerz/Migräne, Farbe = Stärke des Kopfwehs
+    val byDay = remember(entries, headOnly) {
+        entries.mapNotNull { e -> (if (headOnly) e.headacheLevel() else e.burden())?.let { e.date to it } }
+            .groupBy({ it.first }, { it.second }).mapValues { (_, v) -> v.max() }
+    }
 
     Column(
         Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars).verticalScroll(rememberScrollState()).padding(20.dp),
@@ -89,9 +97,16 @@ fun CalendarScreen(entries: List<Entry>, nav: NavController) {
             Pill(stringResource(R.string.view_year), yearView, { yearView = true })
             Pill(stringResource(R.string.tab_insights), false, { nav.navigate(Routes.INSIGHTS) }, leading = androidx.compose.material.icons.Icons.Outlined.Insights)
         }
-        if (yearView) YearView(year, { year = it }, byDay) { d -> nav.navigate(Routes.day(d.toString())) }
+        if (showHeadache) PillFlow {
+            Pill(stringResource(R.string.filter_headache), headOnly, { headFilter = !headFilter }, leading = androidx.compose.material.icons.Icons.Rounded.FilterList)
+        }
+        if (yearView) YearView(year, { year = it }, byDay, headOnly) { d -> nav.navigate(Routes.day(d.toString())) }
         else MonthView(YearMonth.parse(month), { month = it.toString() }, byDay) { d -> nav.navigate(Routes.day(d.toString())) }
-        Legend()
+        if (headOnly && !yearView) Text(
+            stringResource(R.string.sum_headache_days, byDay.keys.count { YearMonth.from(it).toString() == month }),
+            style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(horizontal = 4.dp),
+        )
+        Legend(headOnly)
         Spacer(Modifier.height(16.dp))
     }
 }
@@ -158,7 +173,7 @@ private fun MonthView(ym: YearMonth, onChange: (YearMonth) -> Unit, byDay: Map<L
 }
 
 @Composable
-private fun YearView(year: Int, onChange: (Int) -> Unit, byDay: Map<LocalDate, Int>, onDay: (LocalDate) -> Unit) {
+private fun YearView(year: Int, onChange: (Int) -> Unit, byDay: Map<LocalDate, Int>, headOnly: Boolean, onDay: (LocalDate) -> Unit) {
     val burden = LocalBurden.current
     val locale = Locale.getDefault()
     val today = LocalDate.now()
@@ -196,7 +211,7 @@ private fun YearView(year: Int, onChange: (Int) -> Unit, byDay: Map<LocalDate, I
         }
         Spacer(Modifier.height(14.dp))
         val counts = (0..3).map { l -> inYear.values.count { it == l } }
-        Text(stringResource(R.string.year_summary, inYear.size, counts[2] + counts[3]), style = MaterialTheme.typography.bodySmall,
+        Text(if (headOnly) stringResource(R.string.sum_headache_days, inYear.size) else stringResource(R.string.year_summary, inYear.size, counts[2] + counts[3]), style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }
@@ -214,10 +229,11 @@ private fun BurdenMarks(level: Int) {
 
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
-private fun Legend() {
+private fun Legend(headOnly: Boolean) {
     val b = LocalBurden.current
     androidx.compose.foundation.layout.FlowRow(Modifier.fillMaxWidth().padding(horizontal = 4.dp), horizontalArrangement = Arrangement.spacedBy(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         listOf(b.none to R.string.legend_good, b.mild to R.string.int_mild, b.moderate to R.string.int_moderate, b.strong to R.string.int_strong).forEachIndexed { i, (c, l) ->
+            if (headOnly && i == 0) return@forEachIndexed
             Row(verticalAlignment = Alignment.CenterVertically) {
                 BurdenDot(c, 12); Spacer(Modifier.width(6.dp))
                 Text(stringResource(l) + (if (i > 0) " " + burdenMarks(i) else ""), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
@@ -228,9 +244,12 @@ private fun Legend() {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-fun DayScreen(date: String, entries: List<Entry>, vm: AppViewModel, nav: NavController) {
+fun DayScreen(date: String, entries: List<Entry>, meds: List<Medication>, nav: NavController) {
     val d = LocalDate.parse(date)
     val list = entries.filter { it.date == d }.sortedBy { it.dateTime }
+    // Medikamente ohne Startdatum nicht für Tage vor dem ersten Eintrag behaupten
+    val firstDay = entries.minOfOrNull { it.date } ?: LocalDate.now()
+    val dueMeds = uncoveredMeds(list, meds, d).filter { it.startDate() != null || !d.isBefore(firstDay) }
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
@@ -250,6 +269,9 @@ fun DayScreen(date: String, entries: List<Entry>, vm: AppViewModel, nav: NavCont
     ) { pad ->
         Column(Modifier.fillMaxSize().padding(pad).verticalScroll(rememberScrollState()).padding(20.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
             if (list.isEmpty()) Text(stringResource(R.string.day_empty), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            if (dueMeds.isNotEmpty()) SectionCard(title = stringResource(R.string.day_meds), subtitle = stringResource(R.string.day_meds_sub)) {
+                dueMeds.forEach { m -> Text(m.label(), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(vertical = 3.dp)) }
+            }
             list.forEach { e -> EntryCard(e) { nav.navigate(Routes.entry(id = e.id)) } }
             Spacer(Modifier.size(80.dp))
         }

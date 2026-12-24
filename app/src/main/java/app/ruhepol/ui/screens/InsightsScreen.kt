@@ -49,12 +49,14 @@ import java.time.LocalDate
  * Bewusst schlicht: Übersicht über das Erfasste, keine Interpretation oder Diagnose.
  */
 @Composable
-fun InsightsScreen(entries: List<Entry>, onBack: (() -> Unit)? = null) {
+fun InsightsScreen(entries: List<Entry>, showHeadache: Boolean, onBack: (() -> Unit)? = null, onEntry: (Entry) -> Unit = {}) {
     val ctx = LocalContext.current
     var range by rememberSaveable { mutableIntStateOf(1) }
     val days = listOf(30, 90, 365)[range]
     val from = LocalDate.now().minusDays(days.toLong() - 1)
-    val list = remember(entries, days) { entries.filter { !it.date.isBefore(from) } }
+    var headFilter by rememberSaveable { androidx.compose.runtime.mutableStateOf(false) }
+    val headOnly = headFilter && showHeadache
+    val list = remember(entries, days, headOnly) { entries.filter { !it.date.isBefore(from) && (!headOnly || it.headacheLevel() != null) } }
     val ex = remember { Exporter(ctx) }
 
     Column(
@@ -71,9 +73,10 @@ fun InsightsScreen(entries: List<Entry>, onBack: (() -> Unit)? = null) {
             listOf(R.string.range_30, R.string.range_90, R.string.range_365).forEachIndexed { i, l ->
                 app.ruhepol.ui.components.Pill(stringResource(l), range == i, { range = i })
             }
+            if (showHeadache) app.ruhepol.ui.components.Pill(stringResource(R.string.filter_headache), headOnly, { headFilter = !headFilter })
         }
         if (list.isEmpty()) {
-            SectionCard { Text(stringResource(R.string.insights_empty), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant) }
+            SectionCard { Text(stringResource(if (headOnly) R.string.filter_headache_none else R.string.insights_empty), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant) }
             return@Column
         }
         SectionCard(title = stringResource(R.string.insights_overview)) {
@@ -91,6 +94,14 @@ fun InsightsScreen(entries: List<Entry>, onBack: (() -> Unit)? = null) {
         if (trig.isNotEmpty()) SectionCard(title = stringResource(R.string.insights_triggers)) {
             val max = trig.first().value
             trig.forEach { (k, v) -> Bar(Catalog.triggerByKey[k]?.let { stringResource(it.label) } ?: k, v, max, MaterialTheme.colorScheme.secondary) }
+        }
+        // Kopfweh-Tagebuch: jeder Eintrag mit Kopfweh, neuster zuerst
+        if (headOnly) {
+            val fmt = remember { java.time.format.DateTimeFormatter.ofLocalizedDate(java.time.format.FormatStyle.FULL) }
+            list.sortedByDescending { it.dateTime }.groupBy { it.date }.forEach { (d, day) ->
+                Text(d.format(fmt), style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(start = 4.dp, top = 4.dp))
+                day.forEach { e -> EntryCard(e) { onEntry(e) } }
+            }
         }
         Text(stringResource(R.string.insights_note), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(Modifier.height(16.dp))

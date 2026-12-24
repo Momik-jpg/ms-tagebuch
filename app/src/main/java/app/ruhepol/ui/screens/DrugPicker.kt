@@ -4,6 +4,7 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.rounded.CalendarToday
 import androidx.compose.material.icons.rounded.DeleteOutline
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.TextButton
@@ -19,6 +20,10 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.DatePicker
+import androidx.compose.material3.DatePickerDialog
+import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.rememberDatePickerState
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -33,10 +38,16 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import app.ruhepol.R
+import app.ruhepol.data.MedSchedule
 import app.ruhepol.data.Medication
 import app.ruhepol.data.MsDrug
 import app.ruhepol.data.MsDrugs
 import app.ruhepol.ui.components.SettingRow
+import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneOffset
+import java.time.format.DateTimeFormatter
+import java.time.format.FormatStyle
 
 /** Medikament aus der Liste in einen Eintrag „Meine Medikamente“ umwandeln (Texte in der App-Sprache). */
 fun MsDrug.toMedication(ctx: android.content.Context) = Medication(
@@ -53,12 +64,18 @@ private val COMMON_FREQ = listOf(DrugFreq.DAILY, DrugFreq.TWICE_DAILY, DrugFreq.
  * Ein Medikament anlegen oder ändern: Menge pro Einnahme und Häufigkeit per Antippen,
  * Stärke und Zeitpunkt bei Bedarf als Text. Scrollt auf kleinen Bildschirmen.
  */
+@OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MedEditDialog(m: Medication, onSave: (Medication) -> Unit, onDelete: (() -> Unit)?, onDismiss: () -> Unit) {
     var name by remember(m) { mutableStateOf(m.name) }
     var dose by remember(m) { mutableStateOf(m.dose) }
     var sched by remember(m) { mutableStateOf(m.schedule) }
     var amount by remember(m) { mutableStateOf(m.amount) }
+    // Neues Medikament: gilt ab heute, damit es nicht rückwirkend eingetragen wird
+    var start by remember(m) { mutableStateOf(m.start) }
+    var pickDate by remember { mutableStateOf(false) }
+    val plan = MedSchedule.parse(sched)
+    val shownStart = start.ifEmpty { if (m.id == 0L && plan?.isDaily == true) LocalDate.now().toString() else "" }
     val freqLabels = COMMON_FREQ.map { stringResource(it.label) }
     AlertDialog(
         onDismissRequest = onDismiss,
@@ -72,6 +89,12 @@ fun MedEditDialog(m: Medication, onSave: (Medication) -> Unit, onDelete: (() -> 
                 Text(stringResource(R.string.meds_how_often), style = MaterialTheme.typography.titleSmall)
                 PillFlow { freqLabels.forEach { f -> Pill(f, sched == f, { sched = if (sched == f) "" else f }) } }
                 OutlinedTextField(sched, { sched = it }, Modifier.fillMaxWidth(), label = { Text(stringResource(R.string.meds_schedule)) }, singleLine = true)
+                if (plan != null) {
+                    Text(stringResource(if (plan.isDaily) R.string.meds_since else R.string.meds_on_day), style = MaterialTheme.typography.titleSmall)
+                    if (!plan.isDaily) Text(stringResource(R.string.meds_on_day_sub), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    val shown = runCatching { LocalDate.parse(shownStart).format(DateTimeFormatter.ofLocalizedDate(FormatStyle.MEDIUM)) }.getOrNull()
+                    PillFlow { Pill(shown ?: stringResource(R.string.meds_pick_date), shown != null, { pickDate = true }, leading = Icons.Rounded.CalendarToday) }
+                }
                 if (onDelete != null) TextButton(onDelete) {
                     Icon(Icons.Rounded.DeleteOutline, null, tint = MaterialTheme.colorScheme.error); Spacer(Modifier.width(6.dp))
                     Text(stringResource(R.string.meds_remove), color = MaterialTheme.colorScheme.error)
@@ -79,12 +102,24 @@ fun MedEditDialog(m: Medication, onSave: (Medication) -> Unit, onDelete: (() -> 
             }
         },
         confirmButton = {
-            TextButton({ onSave(m.copy(name = name.trim(), dose = dose.trim(), schedule = sched.trim(), amount = amount)) }, enabled = name.isNotBlank()) {
+            TextButton({ onSave(m.copy(name = name.trim(), dose = dose.trim(), schedule = sched.trim(), amount = amount, start = shownStart)) }, enabled = name.isNotBlank()) {
                 Text(stringResource(R.string.save))
             }
         },
         dismissButton = { TextButton(onDismiss) { Text(stringResource(R.string.cancel)) } },
     )
+    if (pickDate) {
+        val initial = runCatching { LocalDate.parse(shownStart) }.getOrDefault(LocalDate.now())
+        val st = rememberDatePickerState(initialSelectedDateMillis = initial.atStartOfDay().toInstant(ZoneOffset.UTC).toEpochMilli())
+        DatePickerDialog(
+            onDismissRequest = { pickDate = false },
+            confirmButton = { TextButton({
+                st.selectedDateMillis?.let { start = Instant.ofEpochMilli(it).atZone(ZoneOffset.UTC).toLocalDate().toString() }
+                pickDate = false
+            }) { Text(stringResource(R.string.ok)) } },
+            dismissButton = { TextButton({ pickDate = false }) { Text(stringResource(R.string.cancel)) } },
+        ) { DatePicker(st) }
+    }
 }
 
 /** Alphabetische Liste mit Suche. Ausgewählte Medikamente sind abgehakt. */

@@ -123,7 +123,7 @@
     <string name="meds_dose">Stärke (z. B. 250 mg)</string>
     <string name="meds_schedule">Wann (z. B. morgens)</string>
     <string name="meds_empty">Noch keine Medikamente erfasst.</string>
-    <string name="meds_intro">Trage hier deine regelmässigen Medikamente ein. In jedem Eintrag kannst du sie dann mit einem Tipp abhaken.</string>
+    <string name="meds_intro">Trage hier deine regelmässigen Medikamente ein. Sie stehen dann an den richtigen Tagen automatisch drin.</string>
     <string name="mood_1">sehr schlecht</string>
     <string name="mood_2">schlecht</string>
     <string name="mood_3">geht so</string>
@@ -402,9 +402,9 @@
     <string name="purpose_seizure_emergency">Notfall bei Anfall</string>
     <string name="form_buccal">in die Wangentasche</string>
     <string name="form_rectal">Rektaltube</string>
-    <string name="meds_regular_info">Deine regelmässigen Medikamente zählen automatisch als genommen. Tippe eines nur an, wenn du es ausgelassen hast.</string>
+    <string name="meds_regular_info">Für diesen Tag automatisch eingetragen. Tippe nur an, was du ausgelassen hast.</string>
     <string name="meds_missed_pill">%1$s ausgelassen</string>
-    <string name="meds_extra_title">Bei Bedarf genommen</string>
+    <string name="meds_extra_title">Noch etwas genommen? Antippen.</string>
     <string name="col_meds_missed">Ausgelassen</string>
     <string name="plan_title">Medikamentenplan (regelmässig, zählt als genommen):</string>
     <string name="plan_none_missed">Kein regelmässiges Medikament ausgelassen.</string>
@@ -458,4 +458,14 @@
     <string name="meow_sub">Gefunden! Alle Miaus der Katze.</string>
     <string name="meow_n">Miau %1$d</string>
     <string name="meow_all">Alle abspielen</string>
+    <string name="filter_headache">Nur Kopfweh</string>
+    <string name="filter_headache_none">Kein Kopfweh in diesem Zeitraum.</string>
+    <string name="day_meds">Medikamente an diesem Tag</string>
+    <string name="day_meds_sub">Automatisch eingetragen nach deinem Plan</string>
+    <string name="meds_tap_sets_date">%1$s: Tippe es an dem Tag an, an dem du es nimmst. Danach wird es automatisch eingetragen.</string>
+    <string name="meds_since">Seit wann</string>
+    <string name="meds_on_day">An welchem Tag</string>
+    <string name="meds_on_day_sub">Wähle das letzte oder nächste Mal. Die App rechnet die weiteren Tage aus.</string>
+    <string name="meds_pick_date">Datum wählen</string>
+    <string name="meds_date_missing">Datum fehlt: antippen und Tag wählen</string>
 </resources>

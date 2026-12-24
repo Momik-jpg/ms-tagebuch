@@ -81,6 +81,8 @@ import app.ruhepol.data.Medication
 import app.ruhepol.data.Side
 import app.ruhepol.data.SymptomCategory
 import app.ruhepol.data.SymptomEntry
+import app.ruhepol.data.notIn
+import app.ruhepol.data.plannedLabels
 import app.ruhepol.ui.AppViewModel
 import app.ruhepol.ui.components.LevelSegments
 import app.ruhepol.ui.components.MoodSelector
@@ -125,6 +127,8 @@ fun EntryScreen(
         }
     }
     var e by remember(id) { mutableStateOf(vm.drafts.remove(id) ?: initial) }
+    // Beim Bearbeiten bleibt stehen, was gespeichert ist; bei neuem Datum gilt der Plan dieses Tages
+    val plan = plannedLabels(if (e.date == initial.date) initial.medsPlan else emptyList(), meds, e.date)
     var finished by remember { mutableStateOf(false) }
     val leave: () -> Unit = { finished = true; onDone() }
     DisposableEffect(id) { onDispose { if (!finished) vm.drafts[id] = e } }
@@ -149,7 +153,7 @@ fun EntryScreen(
         e = merge(e, r, text)
         // Eigene Medikamente erkennen ("Kesimpta gespritzt", "Fampyra genommen")
         val low = text.lowercase()
-        val taken = meds.filter { it.active && !it.isRegular() }.filter { m ->
+        val taken = meds.filter { it.active }.notIn(plan, meds).filter { m ->
             val key = m.name.substringBefore(" (").substringBefore(" ").lowercase()
             key.length >= 4 && low.contains(key)
         }.map { listOf(it.name, it.dose).filter { x -> x.isNotBlank() }.joinToString(" ") }
@@ -194,7 +198,11 @@ fun EntryScreen(
         bottomBar = {
             Surface(color = MaterialTheme.colorScheme.background) {
                 Button(
-                    onClick = { vm.save(e.consistent().let { c -> if (settings.triggerApplies("cycle")) c else c.copy(triggers = c.triggers - "cycle") }) { leave() } },
+                    onClick = {
+                        // Wöchentliches/Monatliches ohne Datum: ab diesem Tag kennt die App den Rhythmus
+                        meds.filter { it.active && it.needsStart() && it.label() in e.medsTaken }.forEach { vm.saveMed(it.copy(start = e.date.toString())) }
+                        vm.save(e.copy(medsPlan = plan).consistent().let { c -> if (settings.triggerApplies("cycle")) c else c.copy(triggers = c.triggers - "cycle") }) { leave() }
+                    },
                     modifier = Modifier.fillMaxWidth().navigationBarsPadding().imePadding().padding(horizontal = 20.dp, vertical = 12.dp).height(56.dp),
                     shape = MaterialTheme.shapes.large,
                     enabled = !e.isEmpty(),
@@ -317,6 +325,41 @@ fun EntryScreen(
                 }
             }
 
+            // Medikamente: was laut Plan dran ist, steht schon drin
+            val activeMeds = meds.filter { it.active }
+            val regular = (plan + e.medsMissed).distinct()
+            val extraMeds = activeMeds.notIn(regular, meds)
+            SectionCard(title = stringResource(R.string.q_meds)) {
+                if (activeMeds.isEmpty() && regular.isEmpty()) Text(stringResource(R.string.meds_none_yet), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                if (regular.isNotEmpty()) {
+                    Text(stringResource(R.string.meds_regular_info), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(bottom = 8.dp))
+                    PillFlow {
+                        regular.forEach { label ->
+                            val missed = label in e.medsMissed
+                            Pill(if (missed) stringResource(R.string.meds_missed_pill, label) else label, !missed,
+                                { e = e.copy(medsMissed = if (missed) e.medsMissed - label else e.medsMissed + label) },
+                                accent = MaterialTheme.colorScheme.tertiary)
+                        }
+                    }
+                }
+                if (extraMeds.isNotEmpty()) {
+                    Text(stringResource(R.string.meds_extra_title), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        modifier = Modifier.padding(top = if (regular.isEmpty()) 0.dp else 12.dp, bottom = 8.dp))
+                    PillFlow {
+                        extraMeds.forEach { m ->
+                            val label = m.label()
+                            val sel = label in e.medsTaken
+                            Pill(label, sel, { e = e.copy(medsTaken = if (sel) e.medsTaken - label else e.medsTaken + label) }, accent = MaterialTheme.colorScheme.tertiary)
+                        }
+                    }
+                    val undated = extraMeds.filter { it.needsStart() }
+                    if (undated.isNotEmpty()) Text(stringResource(R.string.meds_tap_sets_date, undated.joinToString(", ") { it.name }),
+                        style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 8.dp))
+                }
+                TextButton(onClick = onEditMeds) { Text(stringResource(R.string.meds_edit_list)) }
+            }
+
             // Alles andere nur auf Wunsch
             TextButton(onClick = { showDetails = !showDetails }, modifier = Modifier.fillMaxWidth()) {
                 Icon(if (showDetails) Icons.Rounded.ExpandLess else Icons.Rounded.ExpandMore, null)
@@ -334,40 +377,6 @@ fun EntryScreen(
                             accent = MaterialTheme.colorScheme.secondary)
                     }
                 }
-            }
-
-            // Medikamente
-            val activeMeds = meds.filter { it.active }
-            val regularMeds = activeMeds.filter { it.isRegular() }
-            val extraMeds = activeMeds.filterNot { it.isRegular() }
-            SectionCard(title = stringResource(R.string.q_meds)) {
-                if (activeMeds.isEmpty()) Text(stringResource(R.string.meds_none_yet), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                // Regelmässige Medikamente gelten nach Plan automatisch als genommen: nur Ausnahmen antippen
-                if (regularMeds.isNotEmpty()) {
-                    Text(stringResource(R.string.meds_regular_info), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(bottom = 8.dp))
-                    PillFlow {
-                        regularMeds.forEach { m ->
-                            val label = m.label()
-                            val missed = label in e.medsMissed
-                            Pill(if (missed) stringResource(R.string.meds_missed_pill, label) else label, missed,
-                                { e = e.copy(medsMissed = if (missed) e.medsMissed - label else e.medsMissed + label) },
-                                accent = MaterialTheme.colorScheme.error)
-                        }
-                    }
-                }
-                if (extraMeds.isNotEmpty()) {
-                    Text(stringResource(R.string.meds_extra_title), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.padding(top = 12.dp, bottom = 8.dp))
-                    PillFlow {
-                        extraMeds.forEach { m ->
-                            val label = m.label()
-                            val sel = label in e.medsTaken
-                            Pill(label, sel, { e = e.copy(medsTaken = if (sel) e.medsTaken - label else e.medsTaken + label) }, accent = MaterialTheme.colorScheme.tertiary)
-                        }
-                    }
-                }
-                TextButton(onClick = onEditMeds) { Text(stringResource(R.string.meds_edit_list)) }
             }
 
             // Schlaf & Energie

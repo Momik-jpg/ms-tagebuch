@@ -36,7 +36,10 @@ data class Entry(
     val symptoms: List<SymptomEntry> = emptyList(),
     val headache: Headache? = null,
     val triggers: List<String> = emptyList(),
+    /** Zusätzlich genommen (angetippt). */
     val medsTaken: List<String> = emptyList(),
+    /** Laut Plan an diesem Tag dran, automatisch eingetragen. */
+    val medsPlan: List<String> = emptyList(),
     /** Regelmässige Medikamente, die an diesem Tag ausgelassen wurden (sonst gelten sie als genommen). */
     val medsMissed: List<String> = emptyList(),
     val relapse: Boolean = false,
@@ -52,6 +55,16 @@ data class Entry(
     /** Nichts angegeben: so ein Eintrag wird nicht gespeichert. */
     fun isEmpty(): Boolean = wellbeing == 0 && fatigue == 0 && sleepHours == 0f && symptoms.isEmpty() && headache == null &&
         triggers.isEmpty() && medsTaken.isEmpty() && medsMissed.isEmpty() && !relapse && note.isBlank()
+
+    /** Alles, was genommen wurde: Plan und Zusätzliches, ohne Ausgelassenes. */
+    fun allTaken(): List<String> = (medsPlan + medsTaken).distinct() - medsMissed.toSet()
+
+    /** Stärke von Kopfschmerz/Migräne (1–3), null = kein Kopfweh. */
+    fun headacheLevel(): Int? {
+        val sym = symptoms.filter { it.key == "headache" || it.key == "migraine" }.maxOfOrNull { it.intensity }
+        val pain = headache?.pain ?: 0
+        return when { pain >= 7 -> 3; pain >= 4 -> 2; pain > 0 -> 1; else -> sym }
+    }
 
     /** Macht widersprüchliche Angaben stimmig, bevor gespeichert wird. */
     fun consistent(): Entry {
@@ -84,21 +97,26 @@ data class Medication(
     val active: Boolean = true,
     /** Wie viel pro Einnahme, z. B. "1" oder "½" (Stück/Spritze). */
     val amount: String = "",
+    /** Täglich: seit wann. Sonst: ein Tag, an dem es dran ist (ISO-Datum, leer = unbekannt). */
+    val start: String = "",
     val uid: String = "",
     val updated: Long = 0,
 ) {
     /** Nach festem Plan (z. B. 2× täglich, alle 6 Monate): zählt automatisch als genommen. "Bei Bedarf" und Schubtherapie nicht. */
-    fun isRegular(): Boolean {
-        val s = schedule.lowercase()
-        return s.isNotBlank() && NON_REGULAR.none { s.contains(it) }
-    }
+    fun isRegular(): Boolean = schedule.isNotBlank() && !MedSchedule.isOnDemand(schedule)
+
+    fun startDate(): LocalDate? = runCatching { LocalDate.parse(start) }.getOrNull()
+
+    fun dueOn(date: LocalDate): Boolean = MedSchedule.parse(schedule)?.dueOn(date, startDate()) == true
+
+    /** Wöchentlich, monatlich usw.: ohne Datum weiss die App nicht, an welchem Tag es dran ist. */
+    fun needsStart(): Boolean = MedSchedule.parse(schedule)?.isDaily == false && startDate() == null
+
+    /** Gehört dieser Text aus einem Eintrag zu diesem Medikament (auch mit früherer Dosis)? */
+    fun matches(text: String): Boolean = text == name || text.startsWith("$name ")
 
     /** Text, wie das Medikament im Tagebuch erscheint. */
     fun label(): String = listOf(name, dose).filter { it.isNotBlank() }.joinToString(" ")
-
-    companion object {
-        private val NON_REGULAR = listOf("bedarf", "as needed", "si besoin", "al bisogno", "schub", "relapse", "poussée", "ricaduta")
-    }
 
     /** Kurzbeschreibung für Listen: "1 × 250 mg · 2× täglich". */
     fun summary(): String = listOf(

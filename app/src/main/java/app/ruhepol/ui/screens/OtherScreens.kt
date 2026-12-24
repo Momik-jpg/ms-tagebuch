@@ -116,8 +116,7 @@ fun ExportScreen(vm: AppViewModel, entries: List<Entry>, onBack: () -> Unit) {
         R.string.exp_all to (first to today),
     )
     val (from, to) = ranges[range].second
-    val isHead = { e: Entry -> (e.headache?.pain ?: 0) > 0 || e.symptoms.any { it.key == "headache" || it.key == "migraine" } }
-    val count = entries.count { !it.date.isBefore(from) && !it.date.isAfter(to) && (!migraineOnly || isHead(it)) }
+    val count = entries.count { !it.date.isBefore(from) && !it.date.isAfter(to) && (!migraineOnly || it.headacheLevel() != null) }
 
     val launchers = ExportFormat.entries.associateWith { f ->
         rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument(f.mime)) { uri ->
@@ -178,7 +177,7 @@ fun MedicationsScreen(meds: List<Medication>, vm: AppViewModel, onBack: () -> Un
         SectionCard {
             if (meds.isEmpty()) Text(stringResource(R.string.meds_empty), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
             meds.forEach { m ->
-                SettingRow(m.name, m.summary().ifBlank { null }, onClick = { edit = m }) {
+                SettingRow(m.name, listOf(m.summary(), if (m.needsStart()) stringResource(R.string.meds_date_missing) else "").filter { it.isNotBlank() }.joinToString("\n").ifBlank { null }, onClick = { edit = m }) {
                     Switch(m.active, { vm.saveMed(m.copy(active = it)) })
                 }
             }

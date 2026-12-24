@@ -148,8 +148,8 @@ fun RuhepolRoot(vm: AppViewModel, settings: AppSettings, locked: Boolean, onUnlo
                 exitTransition = { if (dur == 0) ExitTransition.None else fadeOut(tween(dur)) },
             ) {
                 composable(Routes.TODAY) { TodayScreen(entries, settings, nav) }
-                composable(Routes.CALENDAR) { CalendarScreen(entries, nav) }
-                composable(Routes.INSIGHTS) { InsightsScreen(entries) { nav.popBackStack() } }
+                composable(Routes.CALENDAR) { CalendarScreen(entries, settings.showHeadache, nav) }
+                composable(Routes.INSIGHTS) { InsightsScreen(entries, settings.showHeadache, onBack = { nav.popBackStack() }) { e -> nav.navigate(Routes.entry(id = e.id)) } }
                 composable(Routes.SETTINGS) { SettingsScreen(vm, settings, nav) }
                 composable(Routes.SETTINGS_SECTION, arguments = listOf(navArgument("section") { type = NavType.StringType })) { b ->
                     SettingsScreen(vm, settings, nav, b.arguments?.getString("section"))
@@ -174,7 +174,7 @@ fun RuhepolRoot(vm: AppViewModel, settings: AppSettings, locked: Boolean, onUnlo
                     )
                 }
                 composable(Routes.DAY, arguments = listOf(navArgument("date") { type = NavType.StringType })) { b ->
-                    DayScreen(b.arguments!!.getString("date")!!, entries, vm, nav)
+                    DayScreen(b.arguments!!.getString("date")!!, entries, meds, nav)
                 }
                 composable(Routes.PRIVACY) { PrivacyScreen { nav.popBackStack() } }
                 composable(Routes.MEDS) { MedicationsScreen(meds, vm) { nav.popBackStack() } }

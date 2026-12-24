@@ -123,7 +123,7 @@
     <string name="meds_dose">Dosage (p. ex. 250 mg)</string>
     <string name="meds_schedule">Quand (p. ex. le matin)</string>
     <string name="meds_empty">Aucun médicament enregistré.</string>
-    <string name="meds_intro">Ajoutez ici vos médicaments réguliers. Dans chaque entrée, vous pourrez les cocher d\'un geste.</string>
+    <string name="meds_intro">Ajoutez ici vos médicaments réguliers. Ils sont ensuite inscrits automatiquement aux bons jours.</string>
     <string name="mood_1">très mal</string>
     <string name="mood_2">mal</string>
     <string name="mood_3">ça va</string>
@@ -402,9 +402,9 @@
     <string name="purpose_seizure_emergency">urgence en cas de crise</string>
     <string name="form_buccal">dans la joue</string>
     <string name="form_rectal">tube rectal</string>
-    <string name="meds_regular_info">Vos médicaments réguliers comptent automatiquement comme pris. Touchez-en un seulement si vous l\'avez sauté.</string>
+    <string name="meds_regular_info">Inscrits automatiquement pour ce jour. Touchez seulement ce que vous avez sauté.</string>
     <string name="meds_missed_pill">%1$s sauté</string>
-    <string name="meds_extra_title">Pris si besoin</string>
+    <string name="meds_extra_title">Autre chose pris ? Touchez.</string>
     <string name="col_meds_missed">Sauté</string>
     <string name="plan_title">Plan de médication (régulier, compté comme pris) :</string>
     <string name="plan_none_missed">Aucun médicament régulier sauté.</string>
@@ -458,4 +458,14 @@
     <string name="meow_sub">Trouvé ! Tous les miaous du chat.</string>
     <string name="meow_n">Miaou %1$d</string>
     <string name="meow_all">Tout écouter</string>
+    <string name="filter_headache">Maux de tête seulement</string>
+    <string name="filter_headache_none">Pas de maux de tête sur cette période.</string>
+    <string name="day_meds">Médicaments de ce jour</string>
+    <string name="day_meds_sub">Inscrits automatiquement selon votre plan</string>
+    <string name="meds_tap_sets_date">%1$s : touchez-le le jour de la prise. Ensuite, il sera inscrit automatiquement.</string>
+    <string name="meds_since">Depuis quand</string>
+    <string name="meds_on_day">Quel jour</string>
+    <string name="meds_on_day_sub">Choisissez la dernière ou la prochaine prise. L\'app calcule les jours suivants.</string>
+    <string name="meds_pick_date">Choisir la date</string>
+    <string name="meds_date_missing">Date manquante : touchez et choisissez un jour</string>
 </resources>

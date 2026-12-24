@@ -24,6 +24,7 @@ object Json {
         put("triggers", JSONArray(e.triggers))
         put("meds", JSONArray(e.medsTaken))
         put("missed", JSONArray(e.medsMissed))
+        if (e.medsPlan.isNotEmpty()) put("plan", JSONArray(e.medsPlan))
         put("relapse", e.relapse)
         put("note", e.note)
         put("voice", e.voiceTranscript)
@@ -60,6 +61,7 @@ object Json {
         },
         triggers = o.optJSONArray("triggers").toStrings(),
         medsTaken = o.optJSONArray("meds").toStrings(),
+        medsPlan = o.optJSONArray("plan").toStrings(),
         medsMissed = o.optJSONArray("missed").toStrings(),
         relapse = o.optBoolean("relapse"),
         note = o.optString("note"),
@@ -69,11 +71,12 @@ object Json {
     )
 
     fun medTo(m: Medication): JSONObject = JSONObject().put("name", m.name).put("dose", m.dose).put("schedule", m.schedule).put("active", m.active).put("amount", m.amount).apply {
+        if (m.start.isNotEmpty()) put("start", m.start)
         if (m.uid.isNotEmpty()) put("uid", m.uid)
         if (m.updated != 0L) put("upd", m.updated)
     }
     fun medFrom(s: String): Medication = medFrom(JSONObject(s))
-    fun medFrom(o: JSONObject) = Medication(name = o.getString("name"), dose = o.optString("dose"), schedule = o.optString("schedule"), active = o.optBoolean("active", true), amount = o.optString("amount"),
+    fun medFrom(o: JSONObject) = Medication(name = o.getString("name"), dose = o.optString("dose"), schedule = o.optString("schedule"), active = o.optBoolean("active", true), amount = o.optString("amount"), start = o.optString("start"),
         uid = o.optString("uid"), updated = o.optLong("upd"))
 
     fun backup(entries: List<Entry>, meds: List<Medication>): String = JSONObject().apply {

@@ -37,13 +37,21 @@ class Exporter(private val ctx: Context) {
     /** Regelmässige Medikamente (Plan); erscheinen einmal im Bericht statt bei jedem Eintrag. */
     private var plan: List<app.ruhepol.data.Medication> = emptyList()
 
-    fun isHeadacheEntry(e: Entry) = (e.headache?.pain ?: 0) > 0 || e.symptoms.any { it.key == "headache" || it.key == "migraine" }
+    /** Automatisch Eingetragenes steht im Bericht pro Tag nur einmal, sonst sähe es nach doppelter Einnahme aus. */
+    private var repeated: Map<Entry, Set<String>> = emptyMap()
+    private fun taken(e: Entry) = e.allTaken().filterNot { it in repeated[e].orEmpty() && it !in e.medsTaken }
 
     fun write(format: ExportFormat, entries: List<Entry>, from: LocalDate, to: LocalDate, out: OutputStream, migraineOnly: Boolean = false,
               meds: List<app.ruhepol.data.Medication> = emptyList()) {
         migraine = migraineOnly
         plan = meds.filter { it.active && it.isRegular() }
-        val list = entries.filter { !it.date.isBefore(from) && !it.date.isAfter(to) && (!migraineOnly || isHeadacheEntry(it)) }.sortedBy { it.dateTime }
+        val list = entries.filter { !it.date.isBefore(from) && !it.date.isAfter(to) && (!migraineOnly || it.headacheLevel() != null) }.sortedBy { it.dateTime }
+        repeated = buildMap {
+            list.groupBy { it.date }.values.forEach { day ->
+                val seen = mutableSetOf<String>()
+                day.forEach { e -> put(e, seen.toSet()); seen += e.allTaken() }
+            }
+        }
         when (format) {
             ExportFormat.CSV -> csv(list, out)
             ExportFormat.XLSX -> xlsx(list, out)
@@ -111,7 +119,7 @@ class Exporter(private val ctx: Context) {
             e.date.toString(), e.dateTime.format(timeFmt), n(e.wellbeing), n(e.fatigue), num(e.sleepHours), n(e.sleepQuality),
             symptomText(e), h?.pain?.let { n(it) } ?: "", h?.let { locLabel(it.location) } ?: "", yes(h?.aura == true), yes(h?.nausea == true),
             yes(h?.lightSensitive == true), yes(h?.soundSensitive == true), h?.let { num(it.durationHours) } ?: "", h?.acuteMed ?: "",
-            h?.let { effectLabel(it.medEffect) } ?: "", e.triggers.joinToString("; ") { triggerName(it) }, e.medsTaken.joinToString("; "),
+            h?.let { effectLabel(it.medEffect) } ?: "", e.triggers.joinToString("; ") { triggerName(it) }, taken(e).joinToString("; "),
             e.medsMissed.joinToString("; "), yes(e.relapse), listOf(e.note, e.voiceTranscript.takeIf { it.isNotBlank() && it != e.note }?.let { "🎤 $it" } ?: "").filter { it.isNotBlank() }.joinToString(" | "),
         )
     }
@@ -253,7 +261,8 @@ class Exporter(private val ctx: Context) {
         }
     }
 
-    fun entryLines(e: Entry): List<String> = if (migraine) migraineLines(e) else fullLines(e)
+    fun entryLines(e: Entry, withNote: Boolean = true): List<String> =
+        (if (migraine) migraineLines(e) else fullLines(e)) + if (withNote && e.note.isNotBlank()) listOf("${s(R.string.col_note)}: ${e.note}") else emptyList()
 
     private fun migraineLines(e: Entry): List<String> = buildList {
         val h = e.headache
@@ -270,7 +279,6 @@ class Exporter(private val ctx: Context) {
         add(hp.joinToString(" · "))
         if (!h?.acuteMed.isNullOrBlank()) add("${s(R.string.col_acute_med)}: ${h!!.acuteMed}${effectLabel(h.medEffect).takeIf { it.isNotEmpty() }?.let { " ($it)" } ?: ""}")
         if (e.triggers.isNotEmpty()) add("${s(R.string.col_triggers)}: ${e.triggers.joinToString(", ") { triggerName(it) }}")
-        if (e.note.isNotBlank()) add("${s(R.string.col_note)}: ${e.note}")
     }
 
     private fun fullLines(e: Entry): List<String> = buildList {
@@ -293,9 +301,8 @@ class Exporter(private val ctx: Context) {
             add(hp.joinToString(" · "))
         }
         if (e.triggers.isNotEmpty()) add("${s(R.string.col_triggers)}: ${e.triggers.joinToString(", ") { triggerName(it) }}")
-        if (e.medsTaken.isNotEmpty()) add("${s(R.string.col_meds)}: ${e.medsTaken.joinToString(", ")}")
+        taken(e).takeIf { it.isNotEmpty() }?.let { add("${s(R.string.col_meds)}: ${it.joinToString(", ")}") }
         if (e.medsMissed.isNotEmpty()) add("${s(R.string.col_meds_missed)}: ${e.medsMissed.joinToString(", ")}")
-        if (e.note.isNotBlank()) add("${s(R.string.col_note)}: ${e.note}")
     }
 
     // ---------- PDF ----------

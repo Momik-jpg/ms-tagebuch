@@ -124,7 +124,7 @@
     <string name="meds_dose">Strength (e.g. 250 mg)</string>
     <string name="meds_schedule">When (e.g. morning)</string>
     <string name="meds_empty">No medication added yet.</string>
-    <string name="meds_intro">Add your regular medication here. In each entry you can then tick it off with one tap.</string>
+    <string name="meds_intro">Add your regular medications here. They are then entered automatically on the right days.</string>
     <string name="mood_1">very bad</string>
     <string name="mood_2">bad</string>
     <string name="mood_3">okay</string>
@@ -403,9 +403,9 @@
     <string name="purpose_seizure_emergency">emergency during a seizure</string>
     <string name="form_buccal">into the cheek</string>
     <string name="form_rectal">rectal tube</string>
-    <string name="meds_regular_info">Your regular medications count as taken automatically. Only tap one if you skipped it.</string>
+    <string name="meds_regular_info">Entered automatically for this day. Only tap what you skipped.</string>
     <string name="meds_missed_pill">%1$s skipped</string>
-    <string name="meds_extra_title">Taken as needed</string>
+    <string name="meds_extra_title">Also taken? Tap it.</string>
     <string name="col_meds_missed">Skipped</string>
     <string name="plan_title">Medication plan (regular, counted as taken):</string>
     <string name="plan_none_missed">No regular medication skipped.</string>
@@ -459,4 +459,14 @@
     <string name="meow_sub">You found it! All the cat\'s meows.</string>
     <string name="meow_n">Meow %1$d</string>
     <string name="meow_all">Play all</string>
+    <string name="filter_headache">Headache only</string>
+    <string name="filter_headache_none">No headache in this period.</string>
+    <string name="day_meds">Medication on this day</string>
+    <string name="day_meds_sub">Entered automatically from your plan</string>
+    <string name="meds_tap_sets_date">%1$s: tap it on the day you take it. After that it is entered automatically.</string>
+    <string name="meds_since">Since when</string>
+    <string name="meds_on_day">On which day</string>
+    <string name="meds_on_day_sub">Pick the last or next time. The app then works out the following days.</string>
+    <string name="meds_pick_date">Choose date</string>
+    <string name="meds_date_missing">Date missing: tap and choose a day</string>
 </resources>

@@ -123,7 +123,7 @@
     <string name="meds_dose">Dosaggio (ad es. 250 mg)</string>
     <string name="meds_schedule">Quando (es. al mattino)</string>
     <string name="meds_empty">Nessun farmaco registrato.</string>
-    <string name="meds_intro">Aggiungi qui i tuoi farmaci abituali. In ogni voce potrai spuntarli con un tocco.</string>
+    <string name="meds_intro">Inserisci qui i tuoi farmaci regolari. Poi compaiono automaticamente nei giorni giusti.</string>
     <string name="mood_1">molto male</string>
     <string name="mood_2">male</string>
     <string name="mood_3">così così</string>
@@ -402,9 +402,9 @@
     <string name="purpose_seizure_emergency">emergenza durante una crisi</string>
     <string name="form_buccal">nella guancia</string>
     <string name="form_rectal">microclisma</string>
-    <string name="meds_regular_info">I tuoi farmaci regolari contano automaticamente come presi. Toccane uno solo se l\'hai saltato.</string>
+    <string name="meds_regular_info">Inseriti automaticamente per questo giorno. Tocca solo ciò che hai saltato.</string>
     <string name="meds_missed_pill">%1$s saltato</string>
-    <string name="meds_extra_title">Presi al bisogno</string>
+    <string name="meds_extra_title">Preso altro? Tocca.</string>
     <string name="col_meds_missed">Saltati</string>
     <string name="plan_title">Piano farmaci (regolari, contati come presi):</string>
     <string name="plan_none_missed">Nessun farmaco regolare saltato.</string>
@@ -458,4 +458,14 @@
     <string name="meow_sub">Trovato! Tutti i miao del gatto.</string>
     <string name="meow_n">Miao %1$d</string>
     <string name="meow_all">Ascolta tutti</string>
+    <string name="filter_headache">Solo mal di testa</string>
+    <string name="filter_headache_none">Nessun mal di testa in questo periodo.</string>
+    <string name="day_meds">Farmaci di questo giorno</string>
+    <string name="day_meds_sub">Inseriti automaticamente secondo il tuo piano</string>
+    <string name="meds_tap_sets_date">%1$s: toccalo il giorno in cui lo prendi. Poi viene inserito automaticamente.</string>
+    <string name="meds_since">Da quando</string>
+    <string name="meds_on_day">In quale giorno</string>
+    <string name="meds_on_day_sub">Scegli l\'ultima o la prossima volta. L\'app calcola i giorni seguenti.</string>
+    <string name="meds_pick_date">Scegli la data</string>
+    <string name="meds_date_missing">Data mancante: tocca e scegli un giorno</string>
 </resources>

@@ -217,9 +217,15 @@ fun EntryCard(e: Entry, onClick: () -> Unit) {
             Spacer(Modifier.width(14.dp))
             Column {
                 Text(e.dateTime.format(DateTimeFormatter.ofPattern("HH:mm")), style = MaterialTheme.typography.labelLarge, color = MaterialTheme.colorScheme.primary)
-                val lines = ex.entryLines(e)
-                if (lines.isEmpty()) Text(stringResource(R.string.entry_no_details), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                lines.take(4).forEach { Text(it, style = MaterialTheme.typography.bodyMedium, maxLines = 2) }
+                val lines = ex.entryLines(e, withNote = false)
+                if (lines.isEmpty() && e.note.isBlank()) Text(stringResource(R.string.entry_no_details), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                lines.forEach { Text(it, style = MaterialTheme.typography.bodyMedium) }
+                // Die Notiz immer ganz zeigen, sie darf nie hinter anderen Angaben verschwinden
+                if (e.note.isNotBlank()) {
+                    Spacer(Modifier.height(8.dp))
+                    Text(stringResource(R.string.col_note), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(e.note, style = MaterialTheme.typography.bodyLarge)
+                }
             }
         }
     }

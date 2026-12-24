@@ -355,3 +355,36 @@ _r11 = {
  "IT": {"meow_title":"Raccolta di miao", "meow_sub":"Trovato! Tutti i miao del gatto.", "meow_n":"Miao %1$d", "meow_all":"Ascolta tutti"},
 }
 EN2.update(_r11["EN"]); DE2.update(_r11["DE"]); FR2.update(_r11["FR"]); IT2.update(_r11["IT"])
+
+# Runde 12: Kopfweh-Filter, Medizin nach Plan automatisch
+_r12 = {
+ "EN": {"filter_headache":"Headache only", "filter_headache_none":"No headache in this period.",
+  "day_meds":"Medication on this day", "day_meds_sub":"Entered automatically from your plan",
+  "meds_regular_info":"Entered automatically for this day. Only tap what you skipped.", "meds_extra_title":"Also taken? Tap it.",
+  "meds_tap_sets_date":"%1$s: tap it on the day you take it. After that it is entered automatically.",
+  "meds_since":"Since when", "meds_on_day":"On which day", "meds_on_day_sub":"Pick the last or next time. The app then works out the following days.",
+  "meds_pick_date":"Choose date", "meds_date_missing":"Date missing: tap and choose a day",
+  "meds_intro":"Add your regular medications here. They are then entered automatically on the right days."},
+ "DE": {"filter_headache":"Nur Kopfweh", "filter_headache_none":"Kein Kopfweh in diesem Zeitraum.",
+  "day_meds":"Medikamente an diesem Tag", "day_meds_sub":"Automatisch eingetragen nach deinem Plan",
+  "meds_regular_info":"Für diesen Tag automatisch eingetragen. Tippe nur an, was du ausgelassen hast.", "meds_extra_title":"Noch etwas genommen? Antippen.",
+  "meds_tap_sets_date":"%1$s: Tippe es an dem Tag an, an dem du es nimmst. Danach wird es automatisch eingetragen.",
+  "meds_since":"Seit wann", "meds_on_day":"An welchem Tag", "meds_on_day_sub":"Wähle das letzte oder nächste Mal. Die App rechnet die weiteren Tage aus.",
+  "meds_pick_date":"Datum wählen", "meds_date_missing":"Datum fehlt: antippen und Tag wählen",
+  "meds_intro":"Trage hier deine regelmässigen Medikamente ein. Sie stehen dann an den richtigen Tagen automatisch drin."},
+ "FR": {"filter_headache":"Maux de tête seulement", "filter_headache_none":"Pas de maux de tête sur cette période.",
+  "day_meds":"Médicaments de ce jour", "day_meds_sub":"Inscrits automatiquement selon votre plan",
+  "meds_regular_info":"Inscrits automatiquement pour ce jour. Touchez seulement ce que vous avez sauté.", "meds_extra_title":"Autre chose pris ? Touchez.",
+  "meds_tap_sets_date":"%1$s : touchez-le le jour de la prise. Ensuite, il sera inscrit automatiquement.",
+  "meds_since":"Depuis quand", "meds_on_day":"Quel jour", "meds_on_day_sub":"Choisissez la dernière ou la prochaine prise. L'app calcule les jours suivants.",
+  "meds_pick_date":"Choisir la date", "meds_date_missing":"Date manquante : touchez et choisissez un jour",
+  "meds_intro":"Ajoutez ici vos médicaments réguliers. Ils sont ensuite inscrits automatiquement aux bons jours."},
+ "IT": {"filter_headache":"Solo mal di testa", "filter_headache_none":"Nessun mal di testa in questo periodo.",
+  "day_meds":"Farmaci di questo giorno", "day_meds_sub":"Inseriti automaticamente secondo il tuo piano",
+  "meds_regular_info":"Inseriti automaticamente per questo giorno. Tocca solo ciò che hai saltato.", "meds_extra_title":"Preso altro? Tocca.",
+  "meds_tap_sets_date":"%1$s: toccalo il giorno in cui lo prendi. Poi viene inserito automaticamente.",
+  "meds_since":"Da quando", "meds_on_day":"In quale giorno", "meds_on_day_sub":"Scegli l'ultima o la prossima volta. L'app calcola i giorni seguenti.",
+  "meds_pick_date":"Scegli la data", "meds_date_missing":"Data mancante: tocca e scegli un giorno",
+  "meds_intro":"Inserisci qui i tuoi farmaci regolari. Poi compaiono automaticamente nei giorni giusti."},
+}
+EN2.update(_r12["EN"]); DE2.update(_r12["DE"]); FR2.update(_r12["FR"]); IT2.update(_r12["IT"])
