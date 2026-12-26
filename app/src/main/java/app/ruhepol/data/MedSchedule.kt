@@ -98,3 +98,16 @@ fun plannedLabels(stored: List<String>, meds: List<Medication>, date: LocalDate)
 /** Fällige Medikamente, die in keinem Eintrag dieses Tages vorkommen. */
 fun uncoveredMeds(dayEntries: List<Entry>, meds: List<Medication>, date: LocalDate): List<Medication> =
     meds.dueOn(date).notIn(dayEntries.flatMap { it.medsPlan + it.medsTaken + it.medsMissed }, meds)
+
+/**
+ * Spritzen für das Kalendersymbol: laut Plan an diesem Tag dran oder im Eintrag als genommen vermerkt,
+ * ausser sie wurden als ausgelassen markiert. Tägliche Spritzen nicht, sonst stünde das Symbol überall.
+ */
+fun injectionsOn(date: LocalDate, dayEntries: List<Entry>, meds: List<Medication>): List<Medication> {
+    val shots = meds.filter { it.isInjection() && MedSchedule.parse(it.schedule)?.isDaily != true }
+    if (shots.isEmpty()) return emptyList()
+    fun owners(texts: List<String>) = texts.mapNotNull { meds.ownerOf(it)?.name }.toSet()
+    val missed = owners(dayEntries.flatMap { it.medsMissed })
+    val taken = owners(dayEntries.flatMap { it.medsPlan + it.medsTaken })
+    return shots.filter { (it.name in taken || (it.active && it.dueOn(date))) && it.name !in missed }
+}

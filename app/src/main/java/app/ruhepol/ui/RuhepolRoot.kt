@@ -148,7 +148,7 @@ fun RuhepolRoot(vm: AppViewModel, settings: AppSettings, locked: Boolean, onUnlo
                 exitTransition = { if (dur == 0) ExitTransition.None else fadeOut(tween(dur)) },
             ) {
                 composable(Routes.TODAY) { TodayScreen(entries, settings, nav) }
-                composable(Routes.CALENDAR) { CalendarScreen(entries, settings.showHeadache, nav) }
+                composable(Routes.CALENDAR) { CalendarScreen(entries, meds, settings.showHeadache, nav) }
                 composable(Routes.INSIGHTS) { InsightsScreen(entries, settings.showHeadache, onBack = { nav.popBackStack() }) { e -> nav.navigate(Routes.entry(id = e.id)) } }
                 composable(Routes.SETTINGS) { SettingsScreen(vm, settings, nav) }
                 composable(Routes.SETTINGS_SECTION, arguments = listOf(navArgument("section") { type = NavType.StringType })) { b ->
