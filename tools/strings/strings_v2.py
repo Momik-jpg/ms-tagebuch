@@ -388,3 +388,12 @@ _r12 = {
   "meds_intro":"Inserisci qui i tuoi farmaci regolari. Poi compaiono automaticamente nei giorni giusti."},
 }
 EN2.update(_r12["EN"]); DE2.update(_r12["DE"]); FR2.update(_r12["FR"]); IT2.update(_r12["IT"])
+
+# Runde 13: Spritzen-Symbol im Kalender
+_r13 = {
+ "EN": {"cal_injection":"Injection"},
+ "DE": {"cal_injection":"Spritze"},
+ "FR": {"cal_injection":"Injection"},
+ "IT": {"cal_injection":"Iniezione"},
+}
+EN2.update(_r13["EN"]); DE2.update(_r13["DE"]); FR2.update(_r13["FR"]); IT2.update(_r13["IT"])

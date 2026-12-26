@@ -9,10 +9,10 @@ on:
 permissions:
   contents: write
 
-# Builds desselben Branches nacheinander: sonst löschen und veröffentlichen zwei Läufe
+# Alle Builds nacheinander: sonst löschen und veröffentlichen zwei Läufe
 # gleichzeitig dieselbe Testversion ("Published releases must have a valid tag").
 concurrency:
-  group: android-${{ github.event.pull_request.number || github.ref }}
+  group: android-test-build
   cancel-in-progress: false
 
 jobs:

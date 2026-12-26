@@ -27,6 +27,7 @@ import androidx.compose.material.icons.rounded.Add
 import androidx.compose.material.icons.rounded.ChevronLeft
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.FilterList
+import androidx.compose.material.icons.rounded.Vaccines
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExtendedFloatingActionButton
 import androidx.compose.material3.Icon
@@ -57,6 +58,7 @@ import androidx.compose.material.icons.outlined.Insights
 import app.ruhepol.R
 import app.ruhepol.data.Entry
 import app.ruhepol.data.Medication
+import app.ruhepol.data.injectionsOn
 import app.ruhepol.data.uncoveredMeds
 import app.ruhepol.ui.Routes
 import app.ruhepol.ui.components.BurdenDot
@@ -74,7 +76,7 @@ import java.time.temporal.WeekFields
 import java.util.Locale
 
 @Composable
-fun CalendarScreen(entries: List<Entry>, showHeadache: Boolean, nav: NavController) {
+fun CalendarScreen(entries: List<Entry>, meds: List<Medication>, showHeadache: Boolean, nav: NavController) {
     var yearView by rememberSaveable { mutableStateOf(false) }
     var month by rememberSaveable { mutableStateOf(YearMonth.now().toString()) }
     var year by rememberSaveable { mutableIntStateOf(LocalDate.now().year) }
@@ -84,6 +86,16 @@ fun CalendarScreen(entries: List<Entry>, showHeadache: Boolean, nav: NavControll
     val byDay = remember(entries, headOnly) {
         entries.mapNotNull { e -> (if (headOnly) e.headacheLevel() else e.burden())?.let { e.date to it } }
             .groupBy({ it.first }, { it.second }).mapValues { (_, v) -> v.max() }
+    }
+    // Spritzen-Medikamente (z. B. 1× pro Monat): Tage, an denen eine Spritze dran ist oder genommen wurde
+    val hasShots = remember(meds) { meds.any { it.isInjection() && app.ruhepol.data.MedSchedule.parse(it.schedule)?.isDaily != true } }
+    val shotDays = remember(entries, meds, month) {
+        if (!hasShots) emptySet() else {
+            val ym = YearMonth.parse(month)
+            val byDate = entries.groupBy { it.date }
+            (1..ym.lengthOfMonth()).map { ym.atDay(it) }
+                .filter { injectionsOn(it, byDate[it].orEmpty(), meds).isNotEmpty() }.toSet()
+        }
     }
 
     Column(
@@ -101,18 +113,18 @@ fun CalendarScreen(entries: List<Entry>, showHeadache: Boolean, nav: NavControll
             Pill(stringResource(R.string.filter_headache), headOnly, { headFilter = !headFilter }, leading = androidx.compose.material.icons.Icons.Rounded.FilterList)
         }
         if (yearView) YearView(year, { year = it }, byDay, headOnly) { d -> nav.navigate(Routes.day(d.toString())) }
-        else MonthView(YearMonth.parse(month), { month = it.toString() }, byDay) { d -> nav.navigate(Routes.day(d.toString())) }
+        else MonthView(YearMonth.parse(month), { month = it.toString() }, byDay, shotDays) { d -> nav.navigate(Routes.day(d.toString())) }
         if (headOnly && !yearView) Text(
             stringResource(R.string.sum_headache_days, byDay.keys.count { YearMonth.from(it).toString() == month }),
             style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(horizontal = 4.dp),
         )
-        Legend(headOnly)
+        Legend(headOnly, showShot = hasShots && !yearView)
         Spacer(Modifier.height(16.dp))
     }
 }
 
 @Composable
-private fun MonthView(ym: YearMonth, onChange: (YearMonth) -> Unit, byDay: Map<LocalDate, Int>, onDay: (LocalDate) -> Unit) {
+private fun MonthView(ym: YearMonth, onChange: (YearMonth) -> Unit, byDay: Map<LocalDate, Int>, shotDays: Set<LocalDate>, onDay: (LocalDate) -> Unit) {
     val burden = LocalBurden.current
     val locale = Locale.getDefault()
     val firstDow = WeekFields.of(locale).firstDayOfWeek
@@ -161,7 +173,16 @@ private fun MonthView(ym: YearMonth, onChange: (YearMonth) -> Unit, byDay: Map<L
                                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                                     Text("${idx + 1}", style = MaterialTheme.typography.bodySmall, maxLines = 1, softWrap = false,
                                         color = MaterialTheme.colorScheme.onSurface.copy(alpha = if (future) 0.38f else 1f))
-                                    if (level != null && level > 0) BurdenMarks(level)
+                                    val marks = level != null && level > 0
+                                    val shot = d in shotDays
+                                    if (marks || shot) Row(
+                                        Modifier.padding(top = 2.dp),
+                                        verticalAlignment = Alignment.CenterVertically,
+                                        horizontalArrangement = Arrangement.spacedBy(2.dp),
+                                    ) {
+                                        if (marks) BurdenMarks(level!!)
+                                        if (shot) ShotMark(alpha = if (future) 0.38f else 1f)
+                                    }
                                 }
                             }
                         }
@@ -222,14 +243,23 @@ private fun burdenMarks(level: Int) = "•".repeat(level.coerceIn(1, 3))
 @Composable
 private fun BurdenMarks(level: Int) {
     val c = MaterialTheme.colorScheme.onSurface
-    Row(Modifier.padding(top = 2.dp), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+    Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
         repeat(level.coerceIn(1, 3)) { Box(Modifier.size(4.dp).clip(androidx.compose.foundation.shape.CircleShape).background(c)) }
     }
 }
 
+/** Spritzen-Symbol (gleiche Farbe wie die Punkte, feste Grösse): an diesem Tag ist eine Spritze dran oder wurde genommen. */
+@Composable
+private fun ShotMark(size: Int = 10, alpha: Float = 1f) {
+    Icon(
+        Icons.Rounded.Vaccines, stringResource(R.string.cal_injection),
+        Modifier.size(size.dp), tint = MaterialTheme.colorScheme.onSurface.copy(alpha = alpha),
+    )
+}
+
 @OptIn(androidx.compose.foundation.layout.ExperimentalLayoutApi::class)
 @Composable
-private fun Legend(headOnly: Boolean) {
+private fun Legend(headOnly: Boolean, showShot: Boolean) {
     val b = LocalBurden.current
     androidx.compose.foundation.layout.FlowRow(Modifier.fillMaxWidth().padding(horizontal = 4.dp), horizontalArrangement = Arrangement.spacedBy(14.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         listOf(b.none to R.string.legend_good, b.mild to R.string.int_mild, b.moderate to R.string.int_moderate, b.strong to R.string.int_strong).forEachIndexed { i, (c, l) ->
@@ -238,6 +268,10 @@ private fun Legend(headOnly: Boolean) {
                 BurdenDot(c, 12); Spacer(Modifier.width(6.dp))
                 Text(stringResource(l) + (if (i > 0) " " + burdenMarks(i) else ""), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
+        }
+        if (showShot) Row(verticalAlignment = Alignment.CenterVertically) {
+            ShotMark(size = 12); Spacer(Modifier.width(6.dp))
+            Text(stringResource(R.string.cal_injection), style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
 }

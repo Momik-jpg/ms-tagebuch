@@ -89,6 +89,9 @@ data class Entry(
     }
 }
 
+/** Erkennt selbst eingetragene Spritzen (DE/EN/FR/IT), z. B. "Fertigspritze", "Pen", "s.c.". */
+private val INJECTION_WORDS = Regex("spritze|injekt|inject|iniez|siringa|seringue|subkutan|\\bpen\\b|\\bs\\.c\\.|\\bi\\.m\\.")
+
 data class Medication(
     val id: Long = 0,
     val name: String,
@@ -114,6 +117,17 @@ data class Medication(
 
     /** Gehört dieser Text aus einem Eintrag zu diesem Medikament (auch mit früherer Dosis)? */
     fun matches(text: String): Boolean = text == name || text.startsWith("$name ")
+
+    /**
+     * Wird gespritzt (Pen/Fertigspritze)? Aus der Medikamentenliste über die Form,
+     * sonst an Wörtern wie "Spritze" in Name oder Stärke (die Form steht dort mit drin).
+     */
+    fun isInjection(): Boolean {
+        MsDrugs.all.firstOrNull { it.name == name || it.brand == name }?.let {
+            return it.form == DrugForm.INJECTION_SC || it.form == DrugForm.INJECTION_IM
+        }
+        return INJECTION_WORDS.containsMatchIn("$name $dose".lowercase())
+    }
 
     /** Text, wie das Medikament im Tagebuch erscheint. */
     fun label(): String = listOf(name, dose).filter { it.isNotBlank() }.joinToString(" ")

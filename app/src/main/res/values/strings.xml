@@ -469,4 +469,5 @@
     <string name="meds_on_day_sub">Pick the last or next time. The app then works out the following days.</string>
     <string name="meds_pick_date">Choose date</string>
     <string name="meds_date_missing">Date missing: tap and choose a day</string>
+    <string name="cal_injection">Injection</string>
 </resources>

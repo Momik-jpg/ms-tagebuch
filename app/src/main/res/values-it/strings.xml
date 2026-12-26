@@ -468,4 +468,5 @@
     <string name="meds_on_day_sub">Scegli l\'ultima o la prossima volta. L\'app calcola i giorni seguenti.</string>
     <string name="meds_pick_date">Scegli la data</string>
     <string name="meds_date_missing">Data mancante: tocca e scegli un giorno</string>
+    <string name="cal_injection">Iniezione</string>
 </resources>
