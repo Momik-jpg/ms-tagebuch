@@ -1,6 +1,6 @@
 # Veröffentlichung im Google Play Store: Kosten, Dauer, Schritte
 
-Stand der Recherche: 20. Dezember 2026. Vor dem Einreichen bitte in der Play Console nochmals prüfen,
+Stand der Recherche: 26. Dezember 2026. Vor dem Einreichen bitte in der Play Console nochmals prüfen,
 Google ändert die Regeln regelmässig.
 
 ## Kosten
@@ -29,17 +29,23 @@ Tipp: Mit einem **Organisationskonto** (Firma/Verein mit D-U-N-S) entfällt der 
 ## Was Google für diese App verlangt
 
 1. **Target API 36** (Android 16): erfüllt.
-2. **Datenschutzerklärung** als öffentliche URL und in der App: Text ist in der App enthalten
-   (Einstellungen → Datenschutzerklärung). **Vorher Name, Adresse, E-Mail des Herausgebers eintragen**
-   (Platzhalter `[...]` in `privacy_text` in allen vier Sprachen).
+2. **Datenschutzerklärung** als öffentliche URL und in der App: Text ist in der App in allen vier Sprachen
+   (Einstellungen → Datenschutzerklärung) inklusive Herausgeber-Angaben (`Momik, Aarau, Schweiz – momik69420@gmail.com`)
+   und Abschnitt zum optionalen WLAN-Abgleich bereits vollständig eingetragen. Für die Play Console muss derselbe Text
+   nur noch zusätzlich unter einer öffentlichen URL (z. B. GitHub Pages) bereitgestellt werden.
 3. **Formular "Datensicherheit" (Data safety)**: Antworten für Ruhepol:
-   - Erhebt die App Nutzerdaten, die das Gerät verlassen? **Nein.**
+   - Erhebt die App Nutzerdaten, die an den Herausgeber, Server oder Dritte gehen? **Nein** (der optionale Direkt-Abgleich bleibt ausschliesslich lokal und AES-256-GCM-verschlüsselt im eigenen WLAN zwischen den eigenen Geräten).
    - Werden Daten geteilt? **Nein.**
-   - Verschlüsselung bei der Übertragung: entfällt (keine Übertragung).
+   - Verschlüsselung bei der Übertragung: entfällt (keine Server-Übertragung; lokaler WLAN-Abgleich ist AES-256-GCM-verschlüsselt).
    - Kann man die Löschung beantragen? Ja, direkt in der App ("Alle Daten löschen").
 4. **Gesundheits-App-Erklärung (Health apps declaration)** unter "App-Inhalte": Kategorie
-   "Gesundheit und Fitness / Krankheitsmanagement, persönliches Tagebuch". Keine Health-Connect-Nutzung.
-5. **Berechtigungen begründen**: Mikrofon (nur Spracheingabe auf Knopfdruck), Benachrichtigungen (Erinnerungen).
+   "Gesundheit und Fitness / Krankheitsmanagement, persönliches Tagebuch". Keine Health-Connect-Nutzung. Details in `docs/PLAY-STORE.md`.
+5. **Berechtigungen begründen**:
+   - Mikrofon (`RECORD_AUDIO`): nur optionale Spracheingabe auf Knopfdruck (mit Vorab-Hinweis).
+   - Benachrichtigungen (`POST_NOTIFICATIONS`, `RECEIVE_BOOT_COMPLETED`): lokale Erinnerungen.
+   - Biometrie (`USE_BIOMETRIC`): optionale App-Sperre.
+   - Kamera (`CAMERA`, optional): nur zum Scannen des QR-Codes beim einmaligen Koppeln zweier eigener Geräte.
+   - Lokales Netzwerk (`INTERNET`, `ACCESS_NETWORK_STATE`, `CHANGE_NETWORK_STATE`) & Vordergrunddienst (`FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_CONNECTED_DEVICE`): nur für den optionalen, verschlüsselten Direkt-Abgleich gekoppelter Geräte im eigenen WLAN. In der Play Console für `connectedDevice` ein kurzes Nachweis-Video der QR-Kopplung einreichen.
 6. **Hinweis "Kein Medizinprodukt"**: in der Einführung und in der Datenschutzerklärung vorhanden.
 7. **Signierschlüssel**: Upload-Key erstellen (`keytool`), sicher aufbewahren (Passwortmanager + Offline-Kopie),
    Play App Signing aktivieren. Der Build liest ihn aus Umgebungsvariablen (`RUHEPOL_KEYSTORE` usw.),
