@@ -1,0 +1,80 @@
+name: Android build
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+# Alle Builds nacheinander: sonst löschen und veröffentlichen zwei Läufe
+# gleichzeitig dieselbe Testversion ("Published releases must have a valid tag").
+concurrency:
+  group: android-test-build
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Fixed test signing key (from secret, never in the repo)
+        env:
+          KS_B64: ${{ secrets.RUHEPOL_TEST_KEYSTORE_B64 }}
+          KS_PW: ${{ secrets.RUHEPOL_TEST_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -n "$KS_B64" ]; then
+            echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/ruhepol-test.p12"
+            echo "RUHEPOL_TEST_KEYSTORE=$RUNNER_TEMP/ruhepol-test.p12" >> "$GITHUB_ENV"
+            echo "RUHEPOL_TEST_KEYSTORE_PASSWORD=$KS_PW" >> "$GITHUB_ENV"
+          else
+            echo "::warning::No test signing key secret set, test APK gets a random key (no in-place updates)."
+          fi
+      - name: Unit tests
+        run: ./gradlew --no-daemon testDebugUnitTest
+      - name: Build debug APK
+        run: ./gradlew --no-daemon assembleDebug
+      - name: Build release APK + Play bundle (AAB)
+        # Für Google Play: mit dem Upload-Schlüssel signiert (Play App Signing verwaltet den eigentlichen App-Schlüssel)
+        run: |
+          if [ -n "$RUHEPOL_TEST_KEYSTORE" ]; then
+            export RUHEPOL_KEYSTORE="$RUHEPOL_TEST_KEYSTORE" RUHEPOL_KEYSTORE_PASSWORD="$RUHEPOL_TEST_KEYSTORE_PASSWORD" \
+                   RUHEPOL_KEY_ALIAS=ruhepoltest RUHEPOL_KEY_PASSWORD="$RUHEPOL_TEST_KEYSTORE_PASSWORD"
+          fi
+          ./gradlew --no-daemon assembleRelease bundleRelease
+      - name: Verify permissions (allowlist)
+        # Netzwerk nur für den WLAN-Abgleich gekoppelter Geräte; jede andere neue Berechtigung lässt den Build scheitern.
+        run: |
+          AAPT=$(ls $ANDROID_HOME/build-tools/*/aapt2 | tail -1)
+          $AAPT dump permissions app/build/outputs/apk/debug/app-debug.apk | tee perms.txt
+          ALLOWED="RECORD_AUDIO POST_NOTIFICATIONS RECEIVE_BOOT_COMPLETED USE_BIOMETRIC USE_FINGERPRINT INTERNET ACCESS_NETWORK_STATE CHANGE_NETWORK_STATE FOREGROUND_SERVICE FOREGROUND_SERVICE_CONNECTED_DEVICE CAMERA SCHEDULE_EXACT_ALARM USE_EXACT_ALARM WAKE_LOCK DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"
+          bad=0
+          for p in $(grep -E "^uses-permission" perms.txt | grep -oE "name='[^']+'" | sed "s/name='//;s/'//" | grep -v "^app.ruhepol"); do
+            short=${p##*.}
+            echo " $ALLOWED " | grep -q " $short " || { echo "Unexpected permission: $p"; bad=1; }
+          done
+          exit $bad
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ruhepol-debug-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
+      - name: Publish test APK as pre-release (direct download)
+        if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp app/build/outputs/apk/debug/app-debug.apk Ruhepol-test.apk
+          cp app/build/outputs/bundle/release/app-release.aab Ruhepol-play.aab
+          gh release delete test-build --yes --cleanup-tag || true
+          gh release create test-build Ruhepol-test.apk Ruhepol-play.aab --prerelease \
+            --target "${{ github.event.pull_request.head.sha || github.sha }}" \
+            --title "Ruhepol Testversion" \
+            --notes "Testversion zum Ausprobieren. (c) Momik – proprietäre Lizenz, Weitergabe verboten. Offizielle Quelle: https://github.com/Momik-jpg/ms-tagebuch"
