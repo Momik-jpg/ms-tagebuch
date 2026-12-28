@@ -123,7 +123,7 @@
     <string name="meds_dose">Stärke (z. B. 250 mg)</string>
     <string name="meds_schedule">Wann (z. B. morgens)</string>
     <string name="meds_empty">Noch keine Medikamente erfasst.</string>
-    <string name="meds_intro">Trage hier deine regelmässigen Medikamente ein. Sie stehen dann an den richtigen Tagen automatisch drin.</string>
+    <string name="meds_intro">Trage hier deine Medikamente ein. Tägliche stehen automatisch drin. Alle anderen tippst du an, wenn du sie genommen hast.</string>
     <string name="mood_1">sehr schlecht</string>
     <string name="mood_2">schlecht</string>
     <string name="mood_3">geht so</string>
@@ -461,12 +461,13 @@
     <string name="filter_headache">Nur Kopfweh</string>
     <string name="filter_headache_none">Kein Kopfweh in diesem Zeitraum.</string>
     <string name="day_meds">Medikamente an diesem Tag</string>
-    <string name="day_meds_sub">Automatisch eingetragen nach deinem Plan</string>
-    <string name="meds_tap_sets_date">%1$s: Tippe es an dem Tag an, an dem du es nimmst. Danach wird es automatisch eingetragen.</string>
+    <string name="day_meds_sub">Tägliche Medizin, automatisch eingetragen</string>
+    <string name="meds_tap_sets_date">%1$s: Tippe es an dem Tag an, an dem du es nimmst. Danach zeigt dir die App, wann es wieder dran ist.</string>
     <string name="meds_since">Seit wann</string>
     <string name="meds_on_day">An welchem Tag</string>
     <string name="meds_on_day_sub">Wähle das letzte oder nächste Mal. Die App rechnet die weiteren Tage aus.</string>
     <string name="meds_pick_date">Datum wählen</string>
     <string name="meds_date_missing">Datum fehlt: antippen und Tag wählen</string>
     <string name="cal_injection">Spritze</string>
+    <string name="meds_planned">Geplant für diesen Tag: %1$s. Wird erst eingetragen, wenn du es im Eintrag antippst.</string>
 </resources>

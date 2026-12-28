@@ -6,7 +6,7 @@ import java.time.temporal.ChronoUnit
 
 /**
  * Rhythmus eines Medikaments, aus dem Text "Wie oft" gelesen (DE/EN/FR/IT).
- * Damit steht an jedem Tag automatisch, was laut Plan dran ist.
+ * Tägliches steht damit automatisch am Tag, Selteneres wird nur als geplant angezeigt.
  */
 data class MedSchedule(val unit: Step, val every: Int = 1, val times: Int = 1) {
     enum class Step { DAY, WEEK, MONTH }
@@ -79,6 +79,9 @@ data class MedSchedule(val unit: Step, val every: Int = 1, val times: Int = 1) {
 /** Was laut Plan an diesem Tag dran ist. */
 fun List<Medication>.dueOn(date: LocalDate): List<Medication> = filter { it.active && it.dueOn(date) }
 
+/** Automatisch eingetragen wird nur, was jeden Tag genommen wird. Alles Seltenere (z. B. Monatsspritze) erst beim Antippen. */
+private fun List<Medication>.automaticOn(date: LocalDate): List<Medication> = dueOn(date).filter { it.isDaily() }
+
 /** Zu welchem Medikament gehört ein Text aus einem Eintrag? Der längste passende Name gewinnt ("Dafalgan Forte" ist nicht "Dafalgan"). */
 fun List<Medication>.ownerOf(text: String): Medication? = filter { it.matches(text) }.maxByOrNull { it.name.length }
 
@@ -90,24 +93,30 @@ fun List<Medication>.notIn(texts: List<String>, all: List<Medication>): List<Med
 
 /**
  * Plan für einen Eintrag: was schon im Eintrag steht, bleibt (auch wenn das Medikament später geändert wurde),
- * neu dazu kommt, was an dem Tag dran ist.
+ * neu dazu kommt, was täglich genommen wird.
  */
 fun plannedLabels(stored: List<String>, meds: List<Medication>, date: LocalDate): List<String> =
-    stored + meds.dueOn(date).notIn(stored, meds).map { it.label() }
+    stored + meds.automaticOn(date).notIn(stored, meds).map { it.label() }
 
-/** Fällige Medikamente, die in keinem Eintrag dieses Tages vorkommen. */
+private fun List<Entry>.medTexts() = flatMap { it.medsPlan + it.medsTaken + it.medsMissed }
+
+/** Tägliche Medikamente, die in keinem Eintrag dieses Tages vorkommen. */
 fun uncoveredMeds(dayEntries: List<Entry>, meds: List<Medication>, date: LocalDate): List<Medication> =
-    meds.dueOn(date).notIn(dayEntries.flatMap { it.medsPlan + it.medsTaken + it.medsMissed }, meds)
+    meds.automaticOn(date).notIn(dayEntries.medTexts(), meds)
 
-/**
- * Spritzen für das Kalendersymbol: laut Plan an diesem Tag dran oder im Eintrag als genommen vermerkt,
- * ausser sie wurden als ausgelassen markiert. Tägliche Spritzen nicht, sonst stünde das Symbol überall.
- */
-fun injectionsOn(date: LocalDate, dayEntries: List<Entry>, meds: List<Medication>): List<Medication> {
-    val shots = meds.filter { it.isInjection() && MedSchedule.parse(it.schedule)?.isDaily != true }
-    if (shots.isEmpty()) return emptyList()
-    fun owners(texts: List<String>) = texts.mapNotNull { meds.ownerOf(it)?.name }.toSet()
-    val missed = owners(dayEntries.flatMap { it.medsMissed })
-    val taken = owners(dayEntries.flatMap { it.medsPlan + it.medsTaken })
-    return shots.filter { (it.name in taken || (it.active && it.dueOn(date))) && it.name !in missed }
+/** Nicht tägliche Medikamente, die an diesem Tag geplant, aber noch nicht eingetragen sind. */
+fun plannedMeds(dayEntries: List<Entry>, meds: List<Medication>, date: LocalDate): List<Medication> =
+    meds.dueOn(date).filterNot { it.isDaily() }.notIn(dayEntries.medTexts(), meds)
+
+/** Spritzen fürs Kalendersymbol. Tägliche nicht, sonst stünde das Symbol überall. */
+private fun List<Medication>.shots() = filter { it.isInjection() && !it.isDaily() }
+
+/** An diesem Tag als genommen eingetragen. */
+fun injectionsTaken(dayEntries: List<Entry>, meds: List<Medication>): List<Medication> {
+    val taken = dayEntries.flatMap { it.allTaken() }.mapNotNull { meds.ownerOf(it)?.name }.toSet()
+    return meds.shots().filter { it.name in taken }
 }
+
+/** Ab heute geplant und noch nicht eingetragen. Vergangene Tage zeigen nur, was wirklich eingetragen wurde. */
+fun injectionsPlanned(date: LocalDate, dayEntries: List<Entry>, meds: List<Medication>, today: LocalDate): List<Medication> =
+    if (date.isBefore(today)) emptyList() else plannedMeds(dayEntries, meds, date).shots()

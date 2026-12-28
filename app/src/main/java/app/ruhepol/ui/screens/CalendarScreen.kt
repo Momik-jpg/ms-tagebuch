@@ -58,7 +58,9 @@ import androidx.compose.material.icons.outlined.Insights
 import app.ruhepol.R
 import app.ruhepol.data.Entry
 import app.ruhepol.data.Medication
-import app.ruhepol.data.injectionsOn
+import app.ruhepol.data.injectionsPlanned
+import app.ruhepol.data.injectionsTaken
+import app.ruhepol.data.plannedMeds
 import app.ruhepol.data.uncoveredMeds
 import app.ruhepol.ui.Routes
 import app.ruhepol.ui.components.BurdenDot
@@ -87,14 +89,19 @@ fun CalendarScreen(entries: List<Entry>, meds: List<Medication>, showHeadache: B
         entries.mapNotNull { e -> (if (headOnly) e.headacheLevel() else e.burden())?.let { e.date to it } }
             .groupBy({ it.first }, { it.second }).mapValues { (_, v) -> v.max() }
     }
-    // Spritzen-Medikamente (z. B. 1× pro Monat): Tage, an denen eine Spritze dran ist oder genommen wurde
-    val hasShots = remember(meds) { meds.any { it.isInjection() && app.ruhepol.data.MedSchedule.parse(it.schedule)?.isDaily != true } }
+    // Spritzen-Medikamente (z. B. 1× pro Monat): Tage mit eingetragener (true) oder erst geplanter (false) Spritze
+    val hasShots = remember(meds) { meds.any { it.isInjection() && !it.isDaily() } }
     val shotDays = remember(entries, meds, month) {
-        if (!hasShots) emptySet() else {
+        if (!hasShots) emptyMap() else {
             val ym = YearMonth.parse(month)
             val byDate = entries.groupBy { it.date }
-            (1..ym.lengthOfMonth()).map { ym.atDay(it) }
-                .filter { injectionsOn(it, byDate[it].orEmpty(), meds).isNotEmpty() }.toSet()
+            buildMap {
+                (1..ym.lengthOfMonth()).map { ym.atDay(it) }.forEach { d ->
+                    val day = byDate[d].orEmpty()
+                    if (injectionsTaken(day, meds).isNotEmpty()) put(d, true)
+                    else if (injectionsPlanned(d, day, meds, LocalDate.now()).isNotEmpty()) put(d, false)
+                }
+            }
         }
     }
 
@@ -124,7 +131,7 @@ fun CalendarScreen(entries: List<Entry>, meds: List<Medication>, showHeadache: B
 }
 
 @Composable
-private fun MonthView(ym: YearMonth, onChange: (YearMonth) -> Unit, byDay: Map<LocalDate, Int>, shotDays: Set<LocalDate>, onDay: (LocalDate) -> Unit) {
+private fun MonthView(ym: YearMonth, onChange: (YearMonth) -> Unit, byDay: Map<LocalDate, Int>, shotDays: Map<LocalDate, Boolean>, onDay: (LocalDate) -> Unit) {
     val burden = LocalBurden.current
     val locale = Locale.getDefault()
     val firstDow = WeekFields.of(locale).firstDayOfWeek
@@ -174,14 +181,14 @@ private fun MonthView(ym: YearMonth, onChange: (YearMonth) -> Unit, byDay: Map<L
                                     Text("${idx + 1}", style = MaterialTheme.typography.bodySmall, maxLines = 1, softWrap = false,
                                         color = MaterialTheme.colorScheme.onSurface.copy(alpha = if (future) 0.38f else 1f))
                                     val marks = level != null && level > 0
-                                    val shot = d in shotDays
-                                    if (marks || shot) Row(
+                                    val shot = shotDays[d]
+                                    if (marks || shot != null) Row(
                                         Modifier.padding(top = 2.dp),
                                         verticalAlignment = Alignment.CenterVertically,
                                         horizontalArrangement = Arrangement.spacedBy(2.dp),
                                     ) {
                                         if (marks) BurdenMarks(level!!)
-                                        if (shot) ShotMark(alpha = if (future) 0.38f else 1f)
+                                        if (shot != null) ShotMark(alpha = if (shot) 1f else 0.38f)
                                     }
                                 }
                             }
@@ -248,7 +255,7 @@ private fun BurdenMarks(level: Int) {
     }
 }
 
-/** Spritzen-Symbol (gleiche Farbe wie die Punkte, feste Grösse): an diesem Tag ist eine Spritze dran oder wurde genommen. */
+/** Spritzen-Symbol (gleiche Farbe wie die Punkte, feste Grösse): kräftig = eingetragen, blass = erst geplant. */
 @Composable
 private fun ShotMark(size: Int = 10, alpha: Float = 1f) {
     Icon(
@@ -284,6 +291,7 @@ fun DayScreen(date: String, entries: List<Entry>, meds: List<Medication>, nav: N
     // Medikamente ohne Startdatum nicht für Tage vor dem ersten Eintrag behaupten
     val firstDay = entries.minOfOrNull { it.date } ?: LocalDate.now()
     val dueMeds = uncoveredMeds(list, meds, d).filter { it.startDate() != null || !d.isBefore(firstDay) }
+    val planned = if (d.isBefore(LocalDate.now())) emptyList() else plannedMeds(list, meds, d)
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         topBar = {
@@ -305,6 +313,9 @@ fun DayScreen(date: String, entries: List<Entry>, meds: List<Medication>, nav: N
             if (list.isEmpty()) Text(stringResource(R.string.day_empty), style = MaterialTheme.typography.bodyLarge, color = MaterialTheme.colorScheme.onSurfaceVariant)
             if (dueMeds.isNotEmpty()) SectionCard(title = stringResource(R.string.day_meds), subtitle = stringResource(R.string.day_meds_sub)) {
                 dueMeds.forEach { m -> Text(m.label(), style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(vertical = 3.dp)) }
+            }
+            if (planned.isNotEmpty()) SectionCard {
+                Text(stringResource(R.string.meds_planned, planned.joinToString(", ") { it.label() }), style = MaterialTheme.typography.bodyLarge)
             }
             list.forEach { e -> EntryCard(e) { nav.navigate(Routes.entry(id = e.id)) } }
             Spacer(Modifier.size(80.dp))

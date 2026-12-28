@@ -397,3 +397,24 @@ _r13 = {
  "IT": {"cal_injection":"Iniezione"},
 }
 EN2.update(_r13["EN"]); DE2.update(_r13["DE"]); FR2.update(_r13["FR"]); IT2.update(_r13["IT"])
+
+# Runde 14: nur Tägliches automatisch, Wöchentliches/Monatliches erst beim Antippen
+_r14 = {
+ "EN": {"meds_planned":"Planned for this day: %1$s. It is only entered once you tap it in an entry.",
+  "day_meds_sub":"Daily medication, entered automatically",
+  "meds_tap_sets_date":"%1$s: tap it on the day you take it. After that the app shows when it is due again.",
+  "meds_intro":"Add your medications here. Daily ones are entered automatically. For all others, tap them when you have taken them."},
+ "DE": {"meds_planned":"Geplant für diesen Tag: %1$s. Wird erst eingetragen, wenn du es im Eintrag antippst.",
+  "day_meds_sub":"Tägliche Medizin, automatisch eingetragen",
+  "meds_tap_sets_date":"%1$s: Tippe es an dem Tag an, an dem du es nimmst. Danach zeigt dir die App, wann es wieder dran ist.",
+  "meds_intro":"Trage hier deine Medikamente ein. Tägliche stehen automatisch drin. Alle anderen tippst du an, wenn du sie genommen hast."},
+ "FR": {"meds_planned":"Prévu ce jour : %1$s. Inscrit seulement quand vous le touchez dans une entrée.",
+  "day_meds_sub":"Médicaments quotidiens, inscrits automatiquement",
+  "meds_tap_sets_date":"%1$s : touchez-le le jour de la prise. Ensuite, l'app indique la prochaine prise prévue.",
+  "meds_intro":"Ajoutez ici vos médicaments. Les quotidiens sont inscrits automatiquement. Touchez les autres quand vous les avez pris."},
+ "IT": {"meds_planned":"Previsto per questo giorno: %1$s. Viene inserito solo quando lo tocchi in una voce.",
+  "day_meds_sub":"Farmaci quotidiani, inseriti automaticamente",
+  "meds_tap_sets_date":"%1$s: toccalo il giorno in cui lo prendi. Poi l'app mostra quando tocca di nuovo.",
+  "meds_intro":"Inserisci qui i tuoi farmaci. Quelli quotidiani compaiono automaticamente. Tocca gli altri quando li hai presi."},
+}
+EN2.update(_r14["EN"]); DE2.update(_r14["DE"]); FR2.update(_r14["FR"]); IT2.update(_r14["IT"])

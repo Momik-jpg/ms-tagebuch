@@ -16,7 +16,7 @@ zwischen zwei gekoppelten Geräten.
 | Erfassen | Befinden (5 Gesichter), 37 Symptome in 7 Gruppen, Stärke leicht/mittel/stark, Körperseite, Schub-Markierung, Notiz |
 | Migräne/Kopfschmerz | Schmerz 0–10, Ort, Aura, Übelkeit, Licht-/Lärmempfindlichkeit, Dauer, Akutmedikament und Wirkung; Schnellknopf „Attacke erfassen“ |
 | Spracheingabe | Einfach erzählen. Der Text wird **auf dem Gerät** ausgewertet und füllt Symptome, Stärke, Seite, Schlaf, Auslöser, Schmerzskala („7 von 10“) automatisch aus. Deutsch (inkl. Schweizer Wendungen), Englisch, Französisch, Italienisch. Verneinungen („kein Schwindel“) werden erkannt. |
-| Medikamente & Plan | Eigene Medikamentenliste (mit Schweizer Suchliste), Menge und Häufigkeit; regelmässige Medikamente zählen automatisch nach Plan, nur Ausgelassenes antippen |
+| Medikamente & Plan | Eigene Medikamentenliste (mit Schweizer Suchliste), Menge und Häufigkeit; tägliche Medikamente stehen automatisch drin (nur Ausgelassenes antippen), wöchentliche und monatliche erst nach dem Antippen |
 | Weitere Angaben | Müdigkeit 1–5, Schlafdauer und -qualität, 13 mögliche Auslöser |
 | Ansichten | Heute (mit 7-Tage-Streifen), Monatskalender mit **Spritzen-Symbol** für regelmässige Spritzen-Medikamente (z. B. 1× pro Monat) und Filter **„Nur Kopfweh“**, **Jahresansicht** (365 Kästchen), Übersicht mit Befindenskurve, häufigsten Symptomen und Auslösern |
 | Export | **PDF** (Arztbericht mit Jahresstreifen), **Excel** (.xlsx mit Filter + eigenem Symptom-Blatt), **Word** (.docx), **CSV** |
