@@ -64,11 +64,16 @@ class MedScheduleTest {
             Medication(name = "Dafalgan", schedule = "bei Bedarf"),
             Medication(name = "Alt", schedule = "1× täglich", active = false),
         )
-        assertEquals(listOf("Keppra 1000 mg", "Vitamin D", "Ajovy"), plannedLabels(emptyList(), meds, date))
+        assertEquals(listOf("Keppra 1000 mg", "Vitamin D"), plannedLabels(emptyList(), meds, date))
         // Dosis später geändert: der alte Eintrag behält seine Angabe, nichts steht doppelt
-        assertEquals(listOf("Keppra 500 mg", "Vitamin D", "Ajovy"), plannedLabels(listOf("Keppra 500 mg"), meds, date))
+        assertEquals(listOf("Keppra 500 mg", "Vitamin D"), plannedLabels(listOf("Keppra 500 mg"), meds, date))
+        // Schon gespeichertes Monatliches bleibt im alten Eintrag stehen
+        assertEquals(listOf("Ajovy", "Keppra 1000 mg", "Vitamin D"), plannedLabels(listOf("Ajovy"), meds, date))
         val e = Entry(dateTime = LocalDateTime.parse("2026-12-23T08:00"), medsPlan = listOf("Keppra 500 mg"), medsMissed = listOf("Vitamin D"))
-        assertEquals(listOf("Ajovy"), uncoveredMeds(listOf(e), meds, date).map { it.name })
+        assertTrue(uncoveredMeds(listOf(e), meds, date).isEmpty())
+        // Monatliches ist nur geplant, bis es angetippt wird
+        assertEquals(listOf("Ajovy"), plannedMeds(listOf(e), meds, date).map { it.name })
+        assertTrue(plannedMeds(listOf(e.copy(medsTaken = listOf("Ajovy"))), meds, date).isEmpty())
     }
 
     @Test fun similarNamesAreNotMixedUp() {

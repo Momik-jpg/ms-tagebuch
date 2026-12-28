@@ -83,6 +83,7 @@ import app.ruhepol.data.SymptomCategory
 import app.ruhepol.data.SymptomEntry
 import app.ruhepol.data.notIn
 import app.ruhepol.data.plannedLabels
+import app.ruhepol.data.plannedMeds
 import app.ruhepol.ui.AppViewModel
 import app.ruhepol.ui.components.LevelSegments
 import app.ruhepol.ui.components.MoodSelector
@@ -199,7 +200,7 @@ fun EntryScreen(
             Surface(color = MaterialTheme.colorScheme.background) {
                 Button(
                     onClick = {
-                        // Wöchentliches/Monatliches ohne Datum: ab diesem Tag kennt die App den Rhythmus
+                        // Wöchentliches/Monatliches ohne Datum: ab diesem Tag kennt die App den Rhythmus und zeigt das nächste Mal als geplant
                         meds.filter { it.active && it.needsStart() && it.label() in e.medsTaken }.forEach { vm.saveMed(it.copy(start = e.date.toString())) }
                         vm.save(e.copy(medsPlan = plan).consistent().let { c -> if (settings.triggerApplies("cycle")) c else c.copy(triggers = c.triggers - "cycle") }) { leave() }
                     },
@@ -325,7 +326,7 @@ fun EntryScreen(
                 }
             }
 
-            // Medikamente: was laut Plan dran ist, steht schon drin
+            // Medikamente: Tägliches steht schon drin, alles andere wird angetippt
             val activeMeds = meds.filter { it.active }
             val regular = (plan + e.medsMissed).distinct()
             val extraMeds = activeMeds.notIn(regular, meds)
@@ -353,6 +354,9 @@ fun EntryScreen(
                             Pill(label, sel, { e = e.copy(medsTaken = if (sel) e.medsTaken - label else e.medsTaken + label) }, accent = MaterialTheme.colorScheme.tertiary)
                         }
                     }
+                    val planned = plannedMeds(entries.filter { it.date == e.date && it.id != id } + e, meds, e.date)
+                    if (planned.isNotEmpty()) Text(stringResource(R.string.meds_planned, planned.joinToString(", ") { it.name }),
+                        style = MaterialTheme.typography.bodyMedium, modifier = Modifier.padding(top = 8.dp))
                     val undated = extraMeds.filter { it.needsStart() }
                     if (undated.isNotEmpty()) Text(stringResource(R.string.meds_tap_sets_date, undated.joinToString(", ") { it.name }),
                         style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 8.dp))

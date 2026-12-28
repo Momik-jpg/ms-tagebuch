@@ -115,6 +115,9 @@ data class Medication(
     /** Wöchentlich, monatlich usw.: ohne Datum weiss die App nicht, an welchem Tag es dran ist. */
     fun needsStart(): Boolean = MedSchedule.parse(schedule)?.isDaily == false && startDate() == null
 
+    /** Wird jeden Tag genommen; nur das trägt die App von selbst ein. */
+    fun isDaily(): Boolean = MedSchedule.parse(schedule)?.isDaily == true
+
     /** Gehört dieser Text aus einem Eintrag zu diesem Medikament (auch mit früherer Dosis)? */
     fun matches(text: String): Boolean = text == name || text.startsWith("$name ")
 

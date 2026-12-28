@@ -11,7 +11,7 @@ Ruhepol ist ein ruhiges, einfaches persönliches Gesundheitstagebuch: Du hältst
 
 • Antippen statt tippen: Befinden, Symptome, Stärke und Seite in Sekunden
 • Kopfschmerz- und Migräne-Tagebuch mit Schmerzstärke, Dauer, Aura und Akutmedikament
-• Regelmässige Medikamente zählen automatisch nach Plan, nur Ausgelassenes antippen
+• Tägliche Medikamente stehen automatisch drin, nur Ausgelassenes antippen
 • Spritzen-Symbol im Monatskalender für regelmässige Spritzen-Medikamente (z. B. 1× pro Monat)
 • Eigene Medikamente mit Menge und Häufigkeit erfassen (mit Suchliste)
 • Kalender mit Filter „Nur Kopfweh“, Jahresübersicht und Auswertung

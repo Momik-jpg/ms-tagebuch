@@ -123,7 +123,7 @@
     <string name="meds_dose">Dosage (p. ex. 250 mg)</string>
     <string name="meds_schedule">Quand (p. ex. le matin)</string>
     <string name="meds_empty">Aucun médicament enregistré.</string>
-    <string name="meds_intro">Ajoutez ici vos médicaments réguliers. Ils sont ensuite inscrits automatiquement aux bons jours.</string>
+    <string name="meds_intro">Ajoutez ici vos médicaments. Les quotidiens sont inscrits automatiquement. Touchez les autres quand vous les avez pris.</string>
     <string name="mood_1">très mal</string>
     <string name="mood_2">mal</string>
     <string name="mood_3">ça va</string>
@@ -461,12 +461,13 @@
     <string name="filter_headache">Maux de tête seulement</string>
     <string name="filter_headache_none">Pas de maux de tête sur cette période.</string>
     <string name="day_meds">Médicaments de ce jour</string>
-    <string name="day_meds_sub">Inscrits automatiquement selon votre plan</string>
-    <string name="meds_tap_sets_date">%1$s : touchez-le le jour de la prise. Ensuite, il sera inscrit automatiquement.</string>
+    <string name="day_meds_sub">Médicaments quotidiens, inscrits automatiquement</string>
+    <string name="meds_tap_sets_date">%1$s : touchez-le le jour de la prise. Ensuite, l\'app indique la prochaine prise prévue.</string>
     <string name="meds_since">Depuis quand</string>
     <string name="meds_on_day">Quel jour</string>
     <string name="meds_on_day_sub">Choisissez la dernière ou la prochaine prise. L\'app calcule les jours suivants.</string>
     <string name="meds_pick_date">Choisir la date</string>
     <string name="meds_date_missing">Date manquante : touchez et choisissez un jour</string>
     <string name="cal_injection">Injection</string>
+    <string name="meds_planned">Prévu ce jour : %1$s. Inscrit seulement quand vous le touchez dans une entrée.</string>
 </resources>

@@ -20,24 +20,33 @@ class InjectionTest {
         assertFalse(Medication(name = "Penicillin").isInjection())
     }
 
-    @Test fun monthlyShotOnPlannedDayOnly() {
-        val meds = listOf(kesimpta)
-        assertEquals(listOf(kesimpta), injectionsOn(day("2026-12-15"), emptyList(), meds))
-        assertTrue(injectionsOn(day("2026-12-16"), emptyList(), meds).isEmpty())
-        assertTrue(injectionsOn(day("2026-01-14"), emptyList(), meds).isEmpty())   // vor dem Start
+    private val today = day("2026-12-10")
+    private fun planned(date: String, entries: List<Entry> = emptyList(), meds: List<Medication> = listOf(kesimpta)) =
+        injectionsPlanned(day(date), entries, meds, today)
+
+    @Test fun monthlyShotIsOnlyPlannedAndNeverInThePast() {
+        assertEquals(listOf(kesimpta), planned("2026-12-15"))
+        assertTrue(planned("2026-12-16").isEmpty())
+        assertTrue(planned("2026-11-15").isEmpty())   // vergangen und nicht eingetragen
+        assertTrue(injectionsTaken(emptyList(), listOf(kesimpta)).isEmpty())
     }
 
-    @Test fun missedHidesAndTakenShows() {
+    @Test fun onlyWhatWasEnteredCountsAsTaken() {
         val meds = listOf(kesimpta)
         val missed = Entry(medsMissed = listOf(kesimpta.label()))
-        assertTrue(injectionsOn(day("2026-12-15"), listOf(missed), meds).isEmpty())
-        val takenLater = Entry(medsTaken = listOf(kesimpta.label()))
-        assertEquals(listOf(kesimpta), injectionsOn(day("2026-12-17"), listOf(takenLater), meds))
+        assertTrue(planned("2026-12-15", listOf(missed)).isEmpty())
+        assertTrue(injectionsTaken(listOf(missed), meds).isEmpty())
+        val taken = Entry(medsTaken = listOf(kesimpta.label()))
+        assertEquals(meds, injectionsTaken(listOf(taken), meds))
+        assertTrue(planned("2026-12-15", listOf(taken)).isEmpty())
+        // Früher automatisch Eingetragenes bleibt erhalten
+        assertEquals(meds, injectionsTaken(listOf(Entry(medsPlan = listOf(kesimpta.label()))), meds))
     }
 
     @Test fun dailyShotsAndTabletsGetNoSymbol() {
         val copaxone = Medication(name = "Copaxone 20 mg (Glatirameracetat)", dose = "20 mg · Spritze unter die Haut", schedule = "1× täglich")
         val tablet = Medication(name = "Aubagio (Teriflunomid)", schedule = "1× täglich")
-        assertTrue(injectionsOn(day("2026-12-15"), emptyList(), listOf(copaxone, tablet)).isEmpty())
+        assertTrue(planned("2026-12-15", meds = listOf(copaxone, tablet)).isEmpty())
+        assertTrue(injectionsTaken(listOf(Entry(medsTaken = listOf(copaxone.label()))), listOf(copaxone, tablet)).isEmpty())
     }
 }
